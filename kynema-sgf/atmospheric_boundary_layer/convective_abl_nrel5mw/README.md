@@ -176,3 +176,71 @@ The two-point correlation, $R_{ij}$, as a function of longitudinal and latitudin
 
 ![intL_long](postprocessing/figures/ABL_integral_lengthscale_long.png)
 ![intL_lat](postprocessing/figures/ABL_integral_lengthscale_lat.png)
+
+## Monthly regression run
+
+[`input_files/convective_abl_regression.inp`](input_files/convective_abl_regression.inp)
+is the variant used for the monthly Kynema-SGF regression runs. It has the same
+grid, time step and physics as the two inputs above, but runs as one job from
+t = 0 to 20,000 s, starting from the input-file initial condition with no
+checkpoint restart between the stages:
+
+- the boundary planes (`xlo`, `ylo`) are written from 15,000 s, as before;
+- the virtual met mast is sampled every step and the 27 m and 90 m XY planes
+  every 2.5 s (5 steps), both from 15,000 s. The temporal spectra in the
+  reference used every 5th step as well. The rotor, side-view, hub-height and
+  153 m planes are left out, since no postprocessing uses them;
+- plot files are written every 5000 s and checkpoints every 5000 s (only for
+  continuing a stopped job);
+- options renamed since the reference run use their current names, and unused
+  options are removed. One of them, `CoriolisForcing.turn_off_vertical_force`,
+  was never read by any code version, so the reference run also used the full
+  3-D Coriolis force.
+
+### Running on Kestrel
+
+Build Kynema-SGF with [`build_kynema_sgf.sh`](../../regression_tools/kestrel/build_kynema_sgf.sh)
+and run with [`run_case.sbatch`](../../regression_tools/kestrel/run_case.sbatch):
+
+```bash
+export KYNEMA_SGF_EXE=<kynema_sgf from the build>
+sbatch --nodes=8 --ntasks=768 --time=16:00:00 --qos=normal --job-name=convective-abl \
+    --export=ALL,INPUT=$PWD/input_files/convective_abl_regression.inp,RUN_DIR=<run directory> \
+    ../../regression_tools/kestrel/run_case.sbatch
+```
+
+The input sets 1536 boxes (`amr.max_grid_size = 32`). Run with **768 MPI ranks**
+(two boxes each, 96 per node on 8 nodes) so that every run starts from the
+same initial condition: the random perturbations are seeded by MPI rank. If the
+rank count changes, start a new baseline. Resubmitting the same command
+continues a stopped run from its latest checkpoint. Use `--qos=standby` for the
+regular monthly runs.
+
+At the reference run's rate (0.65 s per step on 896 Flight cores) the 40,000
+steps take about 8 h on 8 Kestrel nodes, roughly 7k core-hours; this has not
+been measured on Kestrel. The run writes about 80 GB of boundary planes, 40 GB
+of XY planes and 25 GB of plot files.
+
+### Postprocessing
+
+[`postprocessing/postprocess_convective_abl.py`](postprocessing/postprocess_convective_abl.py)
+is a scripted version of the profile, met mast and spectra notebooks. It calls
+the same [amr-wind-frontend](https://github.com/Exawind/amr-wind-frontend)
+functions with the same settings, writes CSV files with the same names and
+columns as those in [`results`](results), and plots each against `results` in
+`convective_abl.pdf`.
+
+Requirements: Python 3 with `numpy`, `scipy`, `matplotlib`, `netCDF4`,
+`xarray`, `pandas` and `pyyaml` (or `ruamel.yaml`), and a clone of
+amr-wind-frontend.
+
+```bash
+python postprocessing/postprocess_convective_abl.py <run directory> \
+    --amrwind-frontend <amr-wind-frontend> --out-dir <output directory>
+```
+
+Besides the profile, met mast and spectra CSV files, it writes
+`report_heights.csv` (the table above at 27, 90 and 153 m, with the fitted
+shear exponent and veer over the rotor) and `report_scalars.csv` ($u_*$ and
+$z_i$). `--skip-spectra` skips the slower spectra. The integral length scale
+and instantaneous-plane notebooks are not scripted.

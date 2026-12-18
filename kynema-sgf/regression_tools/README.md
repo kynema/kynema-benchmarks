@@ -37,3 +37,12 @@ requested ref. When the build finishes, the environment holds
 
 Kynema-FMB, OpenFAST and the other dependencies are not pinned to commits:
 `build_info.txt` records what was built.
+
+## Running a case on Kestrel
+
+[`kestrel/run_case.sbatch`](kestrel/run_case.sbatch) runs one input file in a
+run directory. The node count, rank count, wall time and QOS are given when
+submitting; each case's README gives them. It records the job, the executable
+and the build's `build_info.txt` in `run_info.txt`, and when the run directory
+already holds checkpoints it restarts from the latest one, so resubmitting
+continues a run that was stopped (for example on standby).
