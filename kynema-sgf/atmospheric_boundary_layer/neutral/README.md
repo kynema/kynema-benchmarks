@@ -235,6 +235,77 @@ Temporal spectra are computed in the [ABL_temporal_spectra.ipynb](postprocessing
 ![temporal_spectra_27](postprocessing/figures/ABL_temporal_spectra_z27_C_D_grids.png)
 ![temporal_spectra_90](postprocessing/figures/ABL_temporal_spectra_z90_C_D_grids.png)
 
+## Monthly regression run
+
+[`input_files/abl_neutral_regression.inp`](input_files/abl_neutral_regression.inp)
+is a cheaper variant for the monthly Kynema-SGF regression runs. It starts from
+the initial condition in the input file, not from a checkpoint. Compared with
+`abl_neutral.inp`:
+
+- the grid is that of mesh B of Berg et al. (2020): $256 \times 256 \times 128$
+  cells ($\Delta x = \Delta y = 10$ m, $\Delta z = 7$ m), 8.4M cells, 1/6 of the
+  5 m benchmark run;
+- the time step is 1.0 s, the same CFL number (about 0.6) as 0.5 s on the 5 m
+  grid;
+- the run stops at 110,500 s, i.e. 65 eddy turnover times ($T_E$ = 1700 s), so
+  the statistics can be averaged over 55–65 $T_E$, the window Berg et al. used;
+- statistics are written every 50 s, plot files at 55,250 s and at the end, and
+  checkpoints every 10,000 s (only for continuing a stopped job);
+- options renamed since the benchmark run use their current names.
+
+Because the grid matches mesh B, the results can be compared with Berg et al.'s
+mesh B profiles at the same averaging window, as well as with a baseline
+Kynema-SGF run of this input.
+
+### Running on Kestrel
+
+```bash
+export KYNEMA_SGF_EXE=<kynema_sgf from the build>
+sbatch --nodes=5 --ntasks=512 --time=48:00:00 --qos=normal --job-name=abl-neutral \
+    --export=ALL,INPUT=$PWD/input_files/abl_neutral_regression.inp,RUN_DIR=<run directory> \
+    ../../regression_tools/kestrel/run_case.sbatch
+```
+
+The random initial perturbations are seeded by MPI rank, so the initial
+condition depends on the number of ranks. The input sets 512 boxes
+(`amr.max_grid_size = 32`, `amr.max_grid_size_z = 16`); run with **512 MPI
+ranks** (5 Kestrel CPU nodes) so that every run starts from the same initial
+condition. If the rank count changes, start a new baseline. Resubmitting the
+same command continues a stopped run from its latest checkpoint; the standby
+QOS allows at most one day per job, so a monthly standby run may take more than
+one submission.
+
+The cost has not been measured on Kestrel. One step takes 14 s on one core
+(Apple M4), so the 110,500 steps are about 450 core-hours with perfect scaling.
+The 2024 Kestrel runs of the other ABL cases cost about 20 times more per cell
+and step than serial runs, which would put this run near 9k core-hours. The
+stable case's scaling test will show which end is closer.
+
+### Postprocessing
+
+[`postprocessing/plot_abl_neutral.py`](postprocessing/plot_abl_neutral.py) is a
+port of the methods paper plot routine (`neutral.py` in
+[AMRWindPaper_data_plots](https://github.com/mbkuhn/AMRWindPaper_data_plots)).
+It plots the wind direction, wind speed, $\phi_m$, potential temperature and
+resolved shear stress against $z/z_i$ with the Berg et al. (2020) profiles in
+[`results/reference_data`](results/reference_data), and writes the profiles and
+scalars ($z_i$, $u_*$, $T_E$) to CSV files. It needs
+[ABLTools](https://github.com/mchurchf/ABLTools), as described for the
+[stable case](../stable/README.md). Average over 55–65 $T_E$ (the default) and
+compare with mesh B:
+
+```bash
+python postprocessing/plot_abl_neutral.py <run directory>/post_processing \
+    --abltools <ABLTools>/python --berg-grid B --out-dir <output directory>
+```
+
+The port gives the same profiles as the paper routine (checked on the
+statistics of a 2.5 m run). Two settings differ from that routine:
+`--berg-grid` selects which of Berg et al.'s four meshes to compare with (the
+paper used C), and $\phi_m$ uses the case's $\kappa$ = 0.41 and $z_0$ = 0.05 m
+by default, where the paper routine used 0.4 and 0.1 m (`--kappa 0.4 --z0 0.1`
+reproduces it).
+
 ## References
 
 For more information on the setup and comparisons presented in this benchmark, please see the following reference:
