@@ -41,3 +41,35 @@ Outputs:
   height of minimum resolved temperature flux
 
 The digitized reference data is in [`results/reference_data`](results/reference_data).
+
+## Monthly regression run
+
+[`input_files/abl_unstable_regression.inp`](input_files/abl_unstable_regression.inp)
+is a shorter variant for the monthly Kynema-SGF regression runs. It starts from
+the initial condition in the input file, not from a checkpoint. It keeps the
+grid and time step of `abl_unstable.inp`, and:
+
+- stops at 6000 s (12,000 steps) instead of 20,000 s;
+- adds near-surface velocity perturbations (`ABL.deltaU = ABL.deltaV = 0.5`
+  m/s, peaking at 50 m) to shorten the spin-up;
+- writes plot files and checkpoints every 3000 s (checkpoints only for
+  restarting a job that was stopped);
+- uses the current names of options renamed since the paper runs.
+
+The results are compared with a baseline Kynema-SGF run of this same input, not
+with Sullivan and Patton (2011). Average over 3000 to 6000 s ($t/T$ from about
+5.6 to 11.2):
+
+```bash
+python postprocessing/plot_abl_unstable.py <run directory>/post_processing \
+    --abltools <ABLTools>/python --tstart 3000 --tend 6000 --out-dir <output directory>
+```
+
+The random temperature perturbations are seeded by MPI rank, so the initial
+condition depends on the number of ranks. The input sets 1792 boxes
+(`amr.max_grid_size = 32`); run with **1792 MPI ranks** (for example 18 Kestrel
+CPU nodes) so that every run starts from the same initial condition. If the rank
+count changes, start a new baseline.
+
+At the 100-step timing in [`performance/README.md`](performance/README.md) (3.9 s per step) the run takes about 13 h of wall
+time, about 24k core-hours on 18 nodes.
