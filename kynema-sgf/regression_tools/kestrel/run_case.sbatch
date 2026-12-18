@@ -13,6 +13,12 @@
 #   INPUT           input file (required); a copy is kept in RUN_DIR
 #   RUN_DIR         directory to run in (required); created if missing
 #   EXTRA_ARGS      extra input overrides, e.g. "time.stop_time=100"
+#   PRE_RUN         shell command run in RUN_DIR before the solver starts,
+#                   e.g. to fill the input from a precursor run's output; it
+#                   sees INPUT_LOCAL (the input file name in RUN_DIR)
+#
+# Pass PRE_RUN and EXTRA_ARGS through the environment with --export=ALL, not
+# in the --export list, which splits values at commas.
 #
 # If RUN_DIR already holds checkpoints from a stopped job, the run restarts
 # from the latest one, so the same command continues a preempted run.
@@ -27,13 +33,17 @@ set -euo pipefail
 : "${INPUT:?Set INPUT to the input file}"
 : "${RUN_DIR:?Set RUN_DIR to the run directory}"
 EXTRA_ARGS=${EXTRA_ARGS:-}
+PRE_RUN=${PRE_RUN:-}
 
 INPUT=$(readlink -f "${INPUT}")
 EXE=$(readlink -f "${KYNEMA_SGF_EXE}")
 mkdir -p "${RUN_DIR}"
 cd "${RUN_DIR}"
-cp -n "${INPUT}" .
 INPUT_LOCAL=$(basename "${INPUT}")
+if [[ "$(dirname "${INPUT}")" != "$(pwd -P)" ]]; then
+    cp -n "${INPUT}" .
+fi
+export INPUT_LOCAL
 
 RESTART_ARG=""
 LATEST_CHK=$(ls -d chk[0-9]* 2>/dev/null | sort -V | tail -n 1 || true)
@@ -52,12 +62,17 @@ export OMP_NUM_THREADS=1
     echo "executable: ${EXE}"
     echo "input:      ${INPUT}"
     echo "overrides:  ${EXTRA_ARGS}"
+    echo "pre-run:    ${PRE_RUN:-none}"
     echo "restart:    ${LATEST_CHK:-none}"
     if [[ -f "$(dirname "${KYNEMA_SGF_EXE}")/build_info.txt" ]]; then
         echo
         cat "$(dirname "${KYNEMA_SGF_EXE}")/build_info.txt"
     fi
 } >> "run_info.txt"
+
+if [[ -n "${PRE_RUN}" ]]; then
+    bash -c "${PRE_RUN}" >> "pre_run.${SLURM_JOB_ID}.log" 2>&1
+fi
 
 # shellcheck disable=SC2086
 srun --ntasks="${SLURM_NTASKS}" --cpu-bind=cores \

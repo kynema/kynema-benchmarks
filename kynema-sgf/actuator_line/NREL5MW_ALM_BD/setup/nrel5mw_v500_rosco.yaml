@@ -1,0 +1,94 @@
+# OpenFAST v5.0.0 version of nrel5mw_v402_rosco.yaml, for the monthly
+# regression run (input_files/NREL5MW_ALM_BD_regression.inp). kynema-sgf main
+# builds against OpenFAST 3.5.x or 4.1 and later, so the v4.0.2 model of the
+# reference run cannot be used with a current build. The edits are the same
+# as for v4.0.2; every parameter they change exists in the v5.0.0 files.
+# v5.0.0 also brings new defaults from the r-test model, e.g. tight
+# module coupling (ModCoupling = 3).
+#
+# The regression setup (regression_tools/kestrel/submit_convective_turbine_chain.sh)
+# replaces ROSCO_LIB_PATH with the ROSCO libdiscon.so of the kynema-sgf build
+# and runs amr-wind-frontend's utilities/downloadOFmodel.py on this file.
+
+# Download the openfast model from this repo
+modelsource:
+  gitrepo: https://github.com/OpenFAST/r-test.git
+  gitdirs:
+    - glue-codes/openfast/5MW_Baseline
+    - glue-codes/openfast-cpp/5MW_Land_DLL_WTurb_cpp
+  #downloaddir: IEA-15-240-RWT-GIT   # destination for clone (optional)
+  branch: v5.0.0
+  copyaction:                       # copy files out from git repo (optional)
+    source: r-test/glue-codes
+    dest: NREL5MW_v500_ROSCO
+  #compilecmd: "cd NREL5MW_v500_ROSCO/openfast/5MW_Baseline/ServoData/DISCON; cmake .; make"
+  deleteafterdownload: True         # Delete the git repo after d/l (optional)
+  urlfiles:
+    - ['https://raw.githubusercontent.com/NREL/ROSCO/cfda6af95cda15616b840199c24fbd208e63893c/Examples/Test_Cases/NREL-5MW/DISCON.IN', 'NREL5MW_v500_ROSCO/openfast-cpp/5MW_Land_DLL_WTurb_cpp/DISCON.IN']
+    - ['https://raw.githubusercontent.com/NREL/ROSCO/cfda6af95cda15616b840199c24fbd208e63893c/Examples/Test_Cases/NREL-5MW/Cp_Ct_Cq.NREL5MW.txt', 'NREL5MW_v500_ROSCO/openfast-cpp/5MW_Land_DLL_WTurb_cpp/Cp_Ct_Cq.NREL5MW.txt']
+  
+# Edit the model parameters in this section
+modelparams:
+  fstfilename: NREL5MW_v500_ROSCO/openfast-cpp/5MW_Land_DLL_WTurb_cpp/5MW_Land_DLL_WTurb_cpp.fst
+  postconfigcmd: |
+    sed -i -e '/RootFxb1/d' -e '/RootFyb1/d' -e '/RootFzb1/d' -e '/RootMxb1/d' -e '/RootMyb1/d' -e '/RootMzb1/d' -e '/Spn2MLxb1/d' -e '/Spn2MLyb1/d' -e '/GenSpeed/a "RotThrust"' -e '/GenSpeed/a "NacYaw"' -e '/BldPitch1/a "BldPitch2"' -e '/BldPitch1/a "BldPitch3"' -e '/END (the word/i  "TDxr"\
+    "TDyr"\
+    "TDzr"' NREL5MW_v500_ROSCO/openfast-cpp/5MW_Land_DLL_WTurb_cpp/NRELOffshrBsline5MW_Onshore_ElastoDyn.dat; sed -i -e '/0.003250/,+14d' NREL5MW_v500_ROSCO/openfast/5MW_Baseline/NRELOffshrBsline5MW_BeamDyn_Blade.dat; sed -i -e 's/1     49/1     48/g' -e '/initial_twist/!b;n;n;n;d' NREL5MW_v500_ROSCO/openfast/5MW_Baseline/NRELOffshrBsline5MW_BeamDyn.dat ;sed -i -e '/OutList_Nodal/a  "Alpha"\
+    "Phi"\
+    "Cl"\
+    "Cd"\
+    "Cm"\
+    "Fn"\
+    "Ft"\
+    "Fx"\
+    "Fy"' NREL5MW_v500_ROSCO/openfast-cpp/5MW_Land_DLL_WTurb_cpp/NRELOffshrBsline5MW_Onshore_AeroDyn.dat
+
+  # Specify any changes to OpenFAST parameters below
+  # Possible files to edit are: FSTFile, EDFile, AeroFile, ServoFile, HydroFile, MooringFile, SubFile, DISCONFile
+  FSTFile:
+    DT: 0.0008608815426997245 # Typically 0.005, make smaller for beamdyn
+    DT_Out: 0.0215220385675
+    CompElast:  2  # use beamdyn
+    CompInflow: 2
+    OutFileFmt: 3
+    AirDens:    1.000
+  EDFile:
+    NacYaw:   30.0
+    YawDOF:   False
+  ServoFile:
+    # Replaced with the ROSCO library path by the regression setup
+    DLL_FileName: ROSCO_LIB_PATH
+    Ptch_Cntrl: 1
+  AeroFile:
+    Wake_Mod: 0
+    UA_Mod: 0
+  BDBldFile(1):
+    kp_total: 48
+  BDBldFile(1)_BldFile:
+    station_total: 48
+  DISCONFile:
+    WE_RhoAir: 1.0
+
+
+# Write the turbine yamlfile (not used by the regression setup)
+writeturbineyaml: False
+turbineyamlfile: NREL5MW_v500_ROSCO.yaml
+
+turbines:
+  nre5mwFSIROSCO:
+    turbinetype_name:    "NREL5MW_v500_ROSCO_ALM_BD"
+    turbinetype_comment: 
+    Actuator_type:                TurbineFastLine
+    Actuator_openfast_input_file: NREL5MW_v500_ROSCO/openfast-cpp/5MW_Land_DLL_WTurb_cpp/5MW_Land_DLL_WTurb_cpp.fst
+    Actuator_rotor_diameter:      126
+    Actuator_hub_height:          90
+    Actuator_num_points_blade:    25
+    Actuator_num_points_tower:    11
+    Actuator_epsilon:             [2.00, 2.00, 2.00]
+    Actuator_epsilon_tower:       [2.00, 2.00, 2.00]
+    Actuator_openfast_start_time: 0.0
+    Actuator_openfast_stop_time:  2000.0
+    Actuator_nacelle_drag_coeff:  0.0
+    Actuator_nacelle_area:        0.0
+    Actuator_output_frequency:    10
+    turbinetype_filedir: NREL5MW_v500_ROSCO

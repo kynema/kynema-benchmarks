@@ -1,0 +1,199 @@
+# Monthly regression variant of the NREL 5MW actuator line case with an
+# OpenFAST turbine model (BeamDyn blades, ROSCO controller), based on
+# NREL5MW_ALM_BD_OFv402.inp. Differences:
+#   - restarts from the monthly convective ABL precursor run
+#     (atmospheric_boundary_layer/convective_abl_nrel5mw, input
+#     convective_abl_regression.inp) at t = 15000 s and reads its boundary
+#     planes. prepare_boundary_restart.py (regression_tools) fills in the
+#     checkpoint and boundary plane paths, and recomputes the body force,
+#     wall-function values and avg_theta.dat from that run's statistics over
+#     15000-16000 s, as the setup notebook did for the reference run
+#   - samplers: the virtual met mast and the hub-height (turbhh_) and
+#     streamwise (turbsw_) planes used for the wake profiles; the other
+#     planes, which the postprocessing does not use, are left out
+#   - no checkpoints, and one plot file at the end
+#   - current option names; options the code does not read are removed,
+#     including CoriolisForcing.turn_off_vertical_force (never read)
+#   - the OpenFAST model is the r-test v5.0.0 NREL 5MW model, set up with
+#     setup/nrel5mw_v500_rosco.yaml (the reference used v4.0.2, which
+#     kynema-sgf main no longer builds against); the directory name below
+#     matches what the regression setup creates
+# --- Simulation time control parameters ---
+time.stop_time                           = 16000.0             # Max (simulated) time to evolve [s]
+time.max_step                            = -1
+time.fixed_dt                            = 0.01721763085399449 # Fixed timestep size (in seconds). If negative, then time.cfl is used
+time.checkpoint_interval                 = -1                  # No checkpoints: a stopped turbine run is rerun, not restarted
+incflo.physics                           = ABL Actuator        # List of physics models to include in simulation.
+incflo.verbose                           = 0
+io.check_file                            = chk
+io.restart_file                          = PRECURSOR_DIR/chk30000  # Set by prepare_boundary_restart.py
+incflo.use_godunov                       = true
+incflo.godunov_type                      = weno_z
+turbulence.model                         = OneEqKsgsM84
+TKE.source_terms                         = KsgsM84Src
+nodal_proj.mg_rtol                       = 1e-08
+nodal_proj.mg_atol                       = 1e-08
+mac_proj.mg_rtol                         = 1e-08
+mac_proj.mg_atol                         = 1e-08
+diffusion.mg_rtol                        = 1e-08
+diffusion.mg_atol                        = 1e-08
+temperature_diffusion.mg_rtol            = 1e-08
+temperature_diffusion.mg_atol            = 1e-08
+incflo.gravity                           = 0.0 0.0 -9.81       # Gravitational acceleration vector (x,y,z) [m/s^2]
+incflo.density                           = 1.0                 # Fluid density [kg/m^3]
+transport.viscosity                      = 0.0                 # Fluid dynamic viscosity [kg/m-s]
+transport.laminar_prandtl                = 0.7                 # Laminar prandtl number
+transport.turbulent_prandtl              = 0.3333              # Turbulent prandtl number
+
+# --- Geometry and Mesh ---
+geometry.prob_lo                         = 0.0 0.0 0.0
+geometry.prob_hi                         = 5120.0 5120.0 1920.0
+amr.n_cell                               = 512 512 192         # Number of cells in x, y, and z directions
+amr.max_level                            = 2
+geometry.is_periodic                     = 0 0 0
+xlo.type                                 = mass_inflow
+xlo.density                              = 1.0
+xlo.temperature                          = 0.0
+xlo.tke                                  = 0.0
+xhi.type                                 = pressure_outflow
+ylo.type                                 = mass_inflow
+ylo.density                              = 1.0
+ylo.temperature                          = 0.0
+ylo.tke                                  = 0.0
+yhi.type                                 = pressure_outflow
+zlo.type                                 = wall_model
+zlo.temperature_type                     = wall_model
+zlo.tke_type                             = zero_gradient
+zhi.type                                 = slip_wall
+zhi.temperature_type                     = fixed_gradient
+zhi.temperature                          = 0.003
+
+# --- ABL parameters ---
+ICNS.source_terms                        = BoussinesqBuoyancy CoriolisForcing ActuatorForcing BodyForce ABLMeanBoussinesq
+ABL.stats_output_interval                = 1
+ABL.stats_output_format                  = netcdf
+ABL.bndry_io_mode                        = 1
+ABL.bndry_file                           = PRECURSOR_DIR/bndry_file  # Set by prepare_boundary_restart.py
+ABL.bndry_planes                         = xlo ylo
+ABL.bndry_output_start_time              = 15000.0
+ABL.bndry_var_names                      = velocity temperature tke
+ABL.bndry_output_format                  = native
+incflo.velocity                          = 9.8726896031426 5.7 0.0
+ABLForcing.abl_forcing_height            = 90.0
+ABL.kappa                                = 0.41
+ABL.normal_direction                     = 2
+ABL.surface_roughness_z0                 = 0.01
+ABL.surface_temp_flux                    = 0.005               # Surface temperature flux [K-m/s]
+ABL.log_law_height                       = 5.0
+ABL.wall_shear_stress_type               = local
+ABL.wf_velocity                          = 6.0977889026612075 3.6097639593035185  # Reference value; reset by prepare_boundary_restart.py
+ABL.wf_vmag                              = 7.103916682319445  # Reference value; reset by prepare_boundary_restart.py
+ABL.wf_theta                             = 300.20261481689676  # Reference value; reset by prepare_boundary_restart.py
+CoriolisForcing.latitude                 = 40.0
+CoriolisForcing.rotational_time_period   = 86400.0
+CoriolisForcing.north_vector             = 0.0 1.0 0.0
+CoriolisForcing.east_vector              = 1.0 0.0 0.0
+transport.reference_temperature          = 300.0
+BodyForce.magnitude                      = -0.0002743665569299508 0.0011708563286373845 0.0  # Reference value; reset by prepare_boundary_restart.py
+ABL.temperature_heights                  = 0.0 750.0 850.0 2000.0
+ABL.temperature_values                   = 300.0 300.0 308.0 311.45
+ABLMeanBoussinesq.read_temperature_profile = true
+ABLMeanBoussinesq.temperature_profile_filename = avg_theta.dat
+ABL.perturb_velocity                     = true
+ABL.perturb_ref_height                   = 50.0
+ABL.Uperiods                             = 4.0
+ABL.Vperiods                             = 4.0
+ABL.deltaU                               = 1.0
+ABL.deltaV                               = 1.0
+ABL.perturb_temperature                  = true
+ABL.theta_amplitude                      = 0.8
+ABL.cutoff_height                        = 50.0
+time.plot_time_interval                  = 1000.0              # One plot file at the end
+io.plot_file                             = plt
+
+#---- tagging defs ----
+tagging.labels                           = T0_level_0_zone T0_level_1_zone T0_level_2_zone T0_level_3_zone
+tagging.T0_level_0_zone.type             = GeometryRefinement
+tagging.T0_level_0_zone.shapes           = T0_level_0_zone
+tagging.T0_level_0_zone.level            = 0
+tagging.T0_level_0_zone.T0_level_0_zone.type = box
+tagging.T0_level_0_zone.T0_level_0_zone.origin = 1569.4039956158035 939.4039956158036 -4.5
+tagging.T0_level_0_zone.T0_level_0_zone.xaxis = 1636.788013152589 944.9999999999998 0.0
+tagging.T0_level_0_zone.T0_level_0_zone.yaxis = -629.9999999999999 1091.1920087683927 -0.0
+tagging.T0_level_0_zone.T0_level_0_zone.zaxis = 0.0 0.0 346.5
+tagging.T0_level_1_zone.type             = GeometryRefinement
+tagging.T0_level_1_zone.shapes           = T0_level_1_zone
+tagging.T0_level_1_zone.level            = 1
+tagging.T0_level_1_zone.T0_level_1_zone.type = box
+tagging.T0_level_1_zone.T0_level_1_zone.origin = 1653.2019978079018 1424.2615982463215 -4.5
+tagging.T0_level_1_zone.T0_level_1_zone.xaxis = 818.3940065762945 472.4999999999999 0.0
+tagging.T0_level_1_zone.T0_level_1_zone.yaxis = -251.99999999999994 436.47680350735703 -0.0
+tagging.T0_level_1_zone.T0_level_1_zone.zaxis = 0.0 0.0 283.5
+tagging.T0_level_2_zone.type             = GeometryRefinement
+tagging.T0_level_2_zone.shapes           = T0_level_2_zone
+tagging.T0_level_2_zone.level            = 2
+tagging.T0_level_2_zone.T0_level_2_zone.type = box
+tagging.T0_level_2_zone.T0_level_2_zone.origin = 1742.350998903951 1584.850998903951 -4.5
+tagging.T0_level_2_zone.T0_level_2_zone.xaxis = 354.6374028497276 204.74999999999994 0.0
+tagging.T0_level_2_zone.T0_level_2_zone.yaxis = -157.49999999999997 272.7980021920982 -0.0
+tagging.T0_level_2_zone.T0_level_2_zone.zaxis = 0.0 0.0 220.5
+tagging.T0_level_3_zone.type             = GeometryRefinement
+tagging.T0_level_3_zone.shapes           = T0_level_3_zone
+tagging.T0_level_3_zone.level            = 3
+tagging.T0_level_3_zone.T0_level_3_zone.type = box
+tagging.T0_level_3_zone.T0_level_3_zone.origin = 1781.1605993423705 1643.6307991231608 -4.5
+tagging.T0_level_3_zone.T0_level_3_zone.xaxis = 163.6788013152589 94.49999999999999 0.0
+tagging.T0_level_3_zone.T0_level_3_zone.yaxis = -125.99999999999997 218.23840175367852 -0.0
+tagging.T0_level_3_zone.T0_level_3_zone.zaxis = 0.0 0.0 189.0
+
+#---- actuator defs ----
+Actuator.labels                          = T0
+Actuator.T0.type                         = TurbineFastLine
+Actuator.T0.openfast_input_file          = T0_NREL5MW_v500_ROSCO/openfast-cpp/5MW_Land_DLL_WTurb_cpp/5MW_Land_DLL_WTurb_cpp.fst
+Actuator.T0.base_position                = 1800.0 1800.0 0.0
+Actuator.T0.rotor_diameter               = 126.0
+Actuator.T0.hub_height                   = 90.0
+Actuator.T0.num_points_blade             = 25
+Actuator.T0.num_points_tower             = 11
+Actuator.T0.epsilon                      = 2.0 2.0 2.0
+Actuator.T0.epsilon_tower                = 2.0 2.0 2.0
+Actuator.T0.openfast_start_time          = 0.0
+Actuator.T0.openfast_stop_time           = 3000.0
+Actuator.T0.fllc                         = false
+Actuator.T0.nacelle_drag_coeff           = 0.0
+Actuator.T0.nacelle_area                 = 0.0
+Actuator.T0.output_interval              = 10
+Actuator.T0.density                      = 1.0
+Actuator.T0.num_blades                   = 3
+#---- postprocessing defs ----
+incflo.post_processing                   = metmast_ turbhh_ turbsw_
+metmast_.type                            = Sampling
+metmast_.output_interval                 = 1
+metmast_.fields                          = velocity temperature tke
+turbsw_.type                             = Sampling
+turbsw_.output_interval                  = 50
+turbsw_.fields                           = velocity temperature tke
+turbhh_.type                             = Sampling
+turbhh_.output_interval                  = 50
+turbhh_.fields                           = velocity temperature tke
+
+#---- sample defs ----
+metmast_.labels                          = virtualmast
+turbsw_.labels                           = T0_turbsw
+turbhh_.labels                           = T0_turbhh
+metmast_.virtualmast.type                = LineSampler
+metmast_.virtualmast.num_points          = 20
+metmast_.virtualmast.start               = 1800.0 1800.0 10.0
+metmast_.virtualmast.end                 = 1800.0 1800.0 200.0
+turbsw_.T0_turbsw.type                   = PlaneSampler
+turbsw_.T0_turbsw.num_points             = 281 45
+turbsw_.T0_turbsw.origin                 = 1363.523196492643 1548.0 1.8000000000000114
+turbsw_.T0_turbsw.axis1                  = 1527.6688122757496 881.9999999999998 0.0
+turbsw_.T0_turbsw.axis2                  = 0.0 0.0 277.2
+turbhh_.T0_turbhh.type                   = PlaneSampler
+turbhh_.T0_turbhh.num_points             = 281 81
+turbhh_.T0_turbhh.origin                 = 1489.523196492643 1329.7615982463215 90.0
+turbhh_.T0_turbhh.axis1                  = 1527.6688122757496 881.9999999999998 0.0
+turbhh_.T0_turbhh.axis2                  = -251.99999999999994 436.47680350735703 -0.0
+
+#== END AMR-WIND INPUT ==

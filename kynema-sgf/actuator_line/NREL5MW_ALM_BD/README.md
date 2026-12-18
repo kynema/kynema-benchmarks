@@ -65,3 +65,67 @@ A description of the AMR-Wind results is included in the results documentation. 
 
 ![Hub-height XY wake profile](results/images/WakeProfile_XY_300_900.png)
 ![XZ wake profile](results/images/WakeProfile_XZ_300_900.png)
+
+## Monthly regression run
+
+[`input_files/NREL5MW_ALM_BD_regression.inp`](input_files/NREL5MW_ALM_BD_regression.inp)
+is the variant used for the monthly Kynema-SGF regression runs. It runs after
+the monthly run of the [convective ABL precursor](../../atmospheric_boundary_layer/convective_abl_nrel5mw/README.md#monthly-regression-run),
+restarting from that run's checkpoint at 15,000 s and reading its boundary
+planes, so the whole chain is rerun from scratch each month. The flow and
+turbine settings are those of `NREL5MW_ALM_BD_OFv402.inp`, with these
+differences:
+
+- the restart and boundary-plane paths, the body force, the wall-function
+  values and `avg_theta.dat` are filled in from the precursor run by
+  [`prepare_boundary_restart.py`](../../regression_tools/prepare_boundary_restart.py),
+  which computes them over 15,000–16,000 s as the setup notebook did;
+- the OpenFAST model is the r-test **v5.0.0** NREL 5MW model, set up with
+  [`setup/nrel5mw_v500_rosco.yaml`](setup/nrel5mw_v500_rosco.yaml): the same
+  edits as the v4.0.2 recipe. Kynema-SGF main builds against OpenFAST 3.5.x or
+  4.1 and later, so the v4.0.2 model of the reference cannot be used with a
+  current build. The new model also takes v5.0.0's defaults, for example tight
+  module coupling, so expect small differences from the reference;
+- only the met mast and the hub-height (`turbhh_`) and streamwise (`turbsw_`)
+  planes are sampled; the other planes are not used by the postprocessing;
+- no checkpoints, one plot file at the end, and current option names.
+
+The same chain runs the [Kynema-FMB version](../NREL5MW_ALM_KYNEMA/README.md)
+of this case.
+
+### Running on Kestrel
+
+[`submit_convective_turbine_chain.sh`](../../regression_tools/kestrel/submit_convective_turbine_chain.sh)
+submits the precursor and both turbine cases as one chain of jobs, downloads
+and sets up the OpenFAST model, and points it at the build's ROSCO library. See
+[regression_tools](../../regression_tools/README.md) for the build and Python
+environment it uses.
+
+```bash
+export KYNEMA_SGF_EXE=<kynema_sgf from the build>
+export REGRESSION_PYTHON=<venv python> AMRWIND_FRONTEND=<amr-wind-frontend>
+RUN_ROOT=/scratch/$USER/regression/<month> QOS=standby \
+    ../../regression_tools/kestrel/submit_convective_turbine_chain.sh
+```
+
+Each turbine case runs on 10 nodes (1040 ranks) by default. The reference run
+took 23.3 h on 896 cores for the 1000 s (58,080 steps), about 21k core-hours;
+on 1040 Kestrel cores that is about 20 h if the cost per core-hour is similar.
+This has not been measured on Kestrel. The standby QOS allows at most one day,
+and the turbine runs cannot be continued from a checkpoint (the OpenFAST state
+is not checkpointed), so raise `TURBINE_NODES` if the run gets close to that
+limit.
+
+### Postprocessing
+
+[`postprocess_nrel5mw_alm.py`](../postprocessing_common/postprocess_nrel5mw_alm.py)
+computes the turbine means, blade sectional loads and wake profiles over
+300–900 s, as the OpenFAST_v40_Results, OpenFAST_SectionalLoading and
+AVGPlanes notebooks do, and plots them against [`results`](results) in
+`nrel5mw_alm.pdf`. It needs the same Python packages as the convective ABL
+postprocessing and a clone of amr-wind-frontend.
+
+```bash
+python ../postprocessing_common/postprocess_nrel5mw_alm.py <run directory> \
+    --amrwind-frontend <amr-wind-frontend>
+```

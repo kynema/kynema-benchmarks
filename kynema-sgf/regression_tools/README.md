@@ -33,7 +33,9 @@ requested ref. When the build finishes, the environment holds
 - `kynema_sgf`: a link to the executable (use it as `KYNEMA_SGF_EXE` in the job
   scripts of the cases), and
 - `build_info.txt`: the Kynema-SGF and kynema-manager commits and the concrete
-  specs of Kynema-SGF, Kynema-FMB, OpenFAST and ROSCO.
+  specs of Kynema-SGF, Kynema-FMB, OpenFAST and ROSCO, and
+- `libdiscon.so`: a link to the ROSCO controller library, which the turbine
+  cases load at run time.
 
 Kynema-FMB, OpenFAST and the other dependencies are not pinned to commits:
 `build_info.txt` records what was built.
@@ -45,4 +47,48 @@ run directory. The node count, rank count, wall time and QOS are given when
 submitting; each case's README gives them. It records the job, the executable
 and the build's `build_info.txt` in `run_info.txt`, and when the run directory
 already holds checkpoints it restarts from the latest one, so resubmitting
-continues a run that was stopped (for example on standby).
+continues a run that was stopped (for example on standby). `PRE_RUN` gives a
+command to run in the run directory before the solver starts; the turbine
+chain below uses it to fill in the input from the precursor's output.
+
+## Python environment on Kestrel
+
+The setup and postprocessing scripts need Python with numpy, scipy, pandas,
+xarray, netCDF4, matplotlib and pyyaml, and a clone of
+[amr-wind-frontend](https://github.com/Exawind/amr-wind-frontend). Kestrel's
+system Python has none of these.
+[`kestrel/setup_python_env.sh`](kestrel/setup_python_env.sh) creates a virtual
+environment and the clone (default in `/scratch/$USER/regression-python`) and
+prints the two variables the other scripts use:
+
+```bash
+./kestrel/setup_python_env.sh
+export REGRESSION_PYTHON=/scratch/$USER/regression-python/venv/bin/python
+export AMRWIND_FRONTEND=/scratch/$USER/regression-python/amr-wind-frontend
+```
+
+## Turbine cases that restart from a precursor
+
+[`prepare_boundary_restart.py`](prepare_boundary_restart.py) fills in a turbine
+input from the precursor run it restarts from: the checkpoint at the restart
+time, the boundary plane directory, the body force and wall-function values
+averaged over a window of the precursor's statistics, and the mean temperature
+profile file. It does what amr-wind-frontend's `boundaryplane_restart` did in
+the cases' setup notebooks, and gives the same values.
+
+[`kestrel/submit_convective_turbine_chain.sh`](kestrel/submit_convective_turbine_chain.sh)
+submits the convective ABL precursor and the two NREL 5MW actuator line cases
+(OpenFAST with BeamDyn, and Kynema-FMB) as one chain: the turbine jobs start
+when the precursor finishes, and each first runs `prepare_boundary_restart.py`.
+Run it on a login node, since it downloads the OpenFAST turbine model:
+
+```bash
+export KYNEMA_SGF_EXE=<kynema_sgf from the build>
+export REGRESSION_PYTHON=... AMRWIND_FRONTEND=...
+RUN_ROOT=/scratch/$USER/regression/<month> QOS=standby \
+    ./kestrel/submit_convective_turbine_chain.sh
+```
+
+Node counts, wall times, the averaging window and input overrides can be set
+through environment variables (see the top of the script), for example to run
+a short test of the whole chain on a coarse grid.

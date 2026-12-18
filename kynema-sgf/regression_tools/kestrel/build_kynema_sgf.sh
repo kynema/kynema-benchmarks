@@ -81,6 +81,15 @@ spack install -j "${BUILD_JOBS}"
 EXE=$(spack location -i kynema-sgf)/bin/kynema_sgf
 ln -sfn "${EXE}" "${ENV_DIR}/kynema_sgf"
 
+# The turbine cases load the ROSCO controller at run time; link it next to the
+# executable so the run scripts find it.
+if spack find -q rosco >/dev/null 2>&1; then
+    ROSCO_LIB=$(find "$(spack location -i rosco)" -name 'libdiscon.so' | head -n 1)
+    if [[ -n "${ROSCO_LIB}" ]]; then
+        ln -sfn "${ROSCO_LIB}" "${ENV_DIR}/libdiscon.so"
+    fi
+fi
+
 {
     echo "build:          ${BUILD_NAME}"
     echo "date:           $(date -Iseconds)"
@@ -100,3 +109,6 @@ fi
 
 cat "${ENV_DIR}/build_info.txt"
 echo "KYNEMA_SGF_EXE=${ENV_DIR}/kynema_sgf"
+if [[ -e "${ENV_DIR}/libdiscon.so" ]]; then
+    echo "ROSCO_LIB=${ENV_DIR}/libdiscon.so"
+fi

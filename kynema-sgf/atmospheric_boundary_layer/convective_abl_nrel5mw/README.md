@@ -216,6 +216,11 @@ rank count changes, start a new baseline. Resubmitting the same command
 continues a stopped run from its latest checkpoint. Use `--qos=standby` for the
 regular monthly runs.
 
+The NREL 5MW actuator line cases restart from this run. To run them as well,
+submit the whole chain with
+[`submit_convective_turbine_chain.sh`](../../regression_tools/kestrel/submit_convective_turbine_chain.sh)
+instead (see the [NREL 5MW case](../../actuator_line/NREL5MW_ALM_BD/README.md#monthly-regression-run)).
+
 At the reference run's rate (0.65 s per step on 896 Flight cores) the 40,000
 steps take about 8 h on 8 Kestrel nodes, roughly 7k core-hours; this has not
 been measured on Kestrel. The run writes about 80 GB of boundary planes, 40 GB
