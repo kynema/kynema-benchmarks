@@ -6,3 +6,30 @@ Time spent in Evolve():      225.6947159
 ```
 
 leading to an average wall-clock time per time step of 2.26s.
+## Scaling test for the regression input
+
+[`scaling_test`](scaling_test) measures the cost of
+`input_files/abl_stable_256_regression.inp` at several node counts on Kestrel
+CPU nodes, so the rank count for the monthly run can be chosen. Each point runs
+300 time steps without plot files or checkpoints, on the standby QOS.
+
+```bash
+cd scaling_test
+export KYNEMA_SGF_EXE=<path to kynema_sgf built with MPI and NetCDF>
+export KYNEMA_SGF_ENV=<optional script that loads its modules or Spack env>
+./submit_scaling.sh
+```
+
+The points are 1, 2, 3, 5, 10 and 20 nodes with 104, 208, 256, 512, 1024 and
+2048 ranks; edit `POINTS` in `submit_scaling.sh` to change them. Each run writes
+to `scaling_test/runs/N<nodes>_R<ranks>/`. When the jobs finish,
+
+```bash
+./summarize_scaling.sh
+```
+
+prints the mean wall time per step (after the first 50 steps) and the projected
+wall time and node-hours for the full 115,200-step run. Jobs on the standby
+partitions are limited to 1 day, so pick a layout that finishes the full run
+well within that, then set `amr.max_grid_size` and the rank count in the README
+to match.

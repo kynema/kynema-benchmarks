@@ -73,4 +73,4 @@ initial condition. If the rank count changes, start a new baseline.
 
 The cost has not been measured at this size. Scaled from the 512³ timing in [`performance/README.md`](performance/README.md)
 it is roughly 0.6 s per step on 1024 ranks, about 18 h of wall time and 20k
-core-hours; check this with a short run before relying on it.
+core-hours; measure it with the scaling test in [`performance/README.md`](performance/README.md) before relying on it.
