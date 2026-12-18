@@ -7,6 +7,7 @@
 #
 # QOS sets the Slurm quality of service (default "normal"). Use QOS=standby
 # for the regular monthly runs, so no project is charged.
+# DEPENDENCY, if set, is passed to sbatch --dependency (e.g. afterok:<build job>).
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -24,5 +25,5 @@ POINTS=(
 
 for point in "${POINTS[@]}"; do
     read -r nodes ranks <<< "${point}"
-    sbatch --export=ALL --qos="${QOS}" --nodes="${nodes}" --ntasks="${ranks}" run_scaling.sbatch
+    sbatch --export=ALL --qos="${QOS}" ${DEPENDENCY:+--dependency="${DEPENDENCY}"} --nodes="${nodes}" --ntasks="${ranks}" run_scaling.sbatch
 done
