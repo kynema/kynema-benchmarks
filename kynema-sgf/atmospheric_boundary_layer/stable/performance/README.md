@@ -11,7 +11,9 @@ leading to an average wall-clock time per time step of 2.26s.
 [`scaling_test`](scaling_test) measures the cost of
 `input_files/abl_stable_256_regression.inp` at several node counts on Kestrel
 CPU nodes, so the rank count for the monthly run can be chosen. Each point runs
-300 time steps without plot files or checkpoints, on the standby QOS.
+300 time steps without plot files or checkpoints. Jobs use the normal QOS;
+set `QOS=standby` to submit them on standby instead, as the regular monthly
+runs will be.
 
 ```bash
 cd scaling_test

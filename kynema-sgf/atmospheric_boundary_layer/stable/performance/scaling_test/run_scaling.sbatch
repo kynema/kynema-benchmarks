@@ -10,7 +10,6 @@
 #   NSTEPS           time steps to run (default 300)
 #SBATCH --job-name=stable256-scaling
 #SBATCH --account=hfm
-#SBATCH --qos=standby
 #SBATCH --time=01:00:00
 #SBATCH --exclusive
 #SBATCH --output=%x-%j.out
