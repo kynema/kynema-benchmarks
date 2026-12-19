@@ -83,8 +83,8 @@ ln -sfn "${EXE}" "${ENV_DIR}/kynema_sgf"
 
 # The turbine cases load the ROSCO controller at run time; link it next to the
 # executable so the run scripts find it.
-if spack find -q rosco >/dev/null 2>&1; then
-    ROSCO_LIB=$(find "$(spack location -i rosco)" -name 'libdiscon.so' | head -n 1)
+if ROSCO_PREFIX=$(spack location -i rosco 2>/dev/null); then
+    ROSCO_LIB=$(find "${ROSCO_PREFIX}" -name 'libdiscon.so' | head -n 1)
     if [[ -n "${ROSCO_LIB}" ]]; then
         ln -sfn "${ROSCO_LIB}" "${ENV_DIR}/libdiscon.so"
     fi
