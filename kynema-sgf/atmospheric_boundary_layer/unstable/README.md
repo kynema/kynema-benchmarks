@@ -71,5 +71,9 @@ condition depends on the number of ranks. The input sets 1792 boxes
 CPU nodes) so that every run starts from the same initial condition. If the rank
 count changes, start a new baseline.
 
-At the 100-step timing in [`performance/README.md`](performance/README.md) (3.9 s per step) the run takes about 13 h of wall
-time, about 24k core-hours on 18 nodes.
+A 300-step test of this input on 18 Kestrel nodes (1792 ranks, Kynema-SGF
+14b94f90, December 2026) took 0.75 s per step, so the 12,000 steps take about
+2.5 h of wall time, about 4.7k core-hours. The MAC and nodal projections took 5
+and 4 iterations per step, and the CFL number stayed near 0.1. (The 2024 timing
+in [`performance/README.md`](performance/README.md), 3.9 s per step on 20 nodes, is from an older
+AMR-Wind.)

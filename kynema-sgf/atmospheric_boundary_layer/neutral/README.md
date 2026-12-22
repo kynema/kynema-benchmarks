@@ -275,11 +275,10 @@ same command continues a stopped run from its latest checkpoint; the standby
 QOS allows at most one day per job, so a monthly standby run may take more than
 one submission.
 
-The cost has not been measured on Kestrel. One step takes 14 s on one core
-(Apple M4), so the 110,500 steps are about 450 core-hours with perfect scaling.
-The 2024 Kestrel runs of the other ABL cases cost about 20 times more per cell
-and step than serial runs, which would put this run near 9k core-hours. The
-stable case's scaling test will show which end is closer.
+A 300-step test on 5 Kestrel nodes (512 ranks, Kynema-SGF 14b94f90, December
+2026) took 0.30 s per step, so the 110,500 steps take about 9.2 h of wall time,
+about 4.8k core-hours. The MAC and nodal projections took 4 iterations per
+step, and the CFL number stayed near 0.61.
 
 ### Postprocessing
 
