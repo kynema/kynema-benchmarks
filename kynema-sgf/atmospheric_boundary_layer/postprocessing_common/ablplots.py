@@ -121,6 +121,21 @@ class Stats:
         self.nz_face = len(z) + 1
         self.z_face = np.arange(self.nz_face) * self.dz
 
+    def zi_history(self, z_min: float = 0.0) -> np.ndarray:
+        """Inversion height at each output time: the height of the largest
+        vertical gradient of the planar-averaged potential temperature.
+
+        Used in place of the ``zi`` written by the code: in CPU builds from
+        August 2025 (Kynema-SGF #1726) until #2139, ``ABLStats::compute_zi``
+        stored the x index instead of the z index, so ``zi`` is a constant
+        (n_x / 2) dz.
+        """
+
+        theta = self.profile_data[:, :, 4]
+        grad = np.gradient(theta, self.z_cell, axis=1)
+        grad[:, self.z_cell < z_min] = -np.inf
+        return self.z_cell[np.argmax(grad, axis=1)]
+
     def window_mean(self, planarAverageTools, t_start, t_end, z0, kappa):
         """Average over [t_start, t_end] as a single window and compute surface-layer data."""
 

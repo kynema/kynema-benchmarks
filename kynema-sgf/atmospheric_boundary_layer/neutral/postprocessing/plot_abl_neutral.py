@@ -112,7 +112,8 @@ def main():
         "t_start": t_start,
         "t_end": t_end,
         "z_i_max_theta_gradient": zi_g,
-        "z_i": w.zi[0],
+        "z_i": zi_g,  # the code's zi is wrong in some builds; see ablplots.Stats.zi_history
+        "z_i_stats": w.zi[0],
         "u_star": u_star,
         "T_E": w.eddyTurnOverTime[0],
         "t_start_over_T_E": t_start / w.eddyTurnOverTime[0],

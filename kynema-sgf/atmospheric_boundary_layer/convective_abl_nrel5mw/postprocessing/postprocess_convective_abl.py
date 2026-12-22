@@ -98,10 +98,32 @@ def write_csv(path, columns):
     np.savetxt(path, data, delimiter=",", header=",".join(names), comments="", fmt="%.10g")
 
 
+def zi_from_theta(statsfile, avgt):
+    """Inversion height averaged over [t0, t1]: at each output time, the height
+    of the largest gradient of the planar-averaged potential temperature.
+
+    Used in place of the code's zi: in CPU builds from August 2025
+    (kynema/kynema-sgf#1726) until kynema/kynema-sgf#2139,
+    ABLStats::compute_zi stored the x index instead of the z index, so zi
+    is the constant (n_x / 2) dz.
+    """
+    import netCDF4
+
+    with netCDF4.Dataset(statsfile) as nc:
+        t = np.asarray(nc["time"][:])
+        z = np.asarray(nc["mean_profiles"]["h"][:])
+        theta = np.asarray(nc["mean_profiles"]["theta"][:])
+    keep = (t >= avgt[0]) & (t <= avgt[1])
+    grad = np.gradient(theta[keep], z, axis=1)
+    return float(np.mean(z[np.argmax(grad, axis=1)]))
+
+
 def profiles_and_report(ppabl, statsfile, avgt, out_dir, tag):
     df = ppabl.loadnetcdffile(statsfile)
     report = ppabl.printReport(df, heights=REPORT_HEIGHTS, avgt=avgt,
                                span=(REPORT_HEIGHTS[0], REPORT_HEIGHTS[-1]))
+    report["zi_stats"] = report["zi"]
+    report["zi"] = zi_from_theta(statsfile, avgt)
     for var, cols in PROFILES.items():
         prof = ppabl.CalculatedProfile.fromdict(ppabl.statsprofiles[var], df, {}, avgt=avgt)
         z, data = prof.calculate()
@@ -119,6 +141,7 @@ def profiles_and_report(ppabl, statsfile, avgt, out_dir, tag):
         f.write("quantity,value\n")
         f.write(f"t_start,{avgt[0]}\nt_end,{avgt[1]}\n")
         f.write(f"ustar,{float(report['ustar']):.10g}\nzi,{float(report['zi']):.10g}\n")
+        f.write(f"zi_stats,{float(report['zi_stats']):.10g}\n")
     df.close()
     return report
 

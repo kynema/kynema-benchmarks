@@ -75,20 +75,37 @@ def _interp(xq, xs, ys):
     return ys[lo] + w * (ys[hi] - ys[lo])
 
 
-def _independent(series, profile=False):
-    """Return (indep, dep) lists for a series: vertical profiles use y."""
+def _independent(series, profile=False, lims=None):
+    """Return (indep, dep, window) for a series: vertical profiles use y.
+
+    window is the plotted range of the independent axis, from lims =
+    (xlim, ylim), or None; points outside it are not compared, so parts of
+    a curve the figure leaves out (above the boundary layer, say) do not
+    count.
+    """
 
     x, y = _clean(series["x"], series["y"])
+    xlim, ylim = lims if lims else (None, None)
     if profile or (_monotonic(y) and not _monotonic(x)):
-        return y, x
-    return x, y
+        return y, x, _window(ylim)
+    return x, y, _window(xlim)
 
 
-def rel_l2(a, b, profile=False):
+def _window(lim):
+    if not lim or len(lim) != 2 or None in lim:
+        return None
+    return (min(lim), max(lim))
+
+
+def _inside(xq, window):
+    return window is None or window[0] <= xq <= window[1]
+
+
+def rel_l2(a, b, profile=False, lims=None):
     """Relative L2 difference of curve a from curve b over their overlap."""
 
-    ia, da = _independent(a, profile)
-    ib, db = _independent(b, profile)
+    ia, da, window = _independent(a, profile, lims)
+    ib, db, _ = _independent(b, profile, lims)
     if len(ia) < 3 or len(ib) < 2:
         return None
     order = sorted(range(len(ib)), key=lambda k: ib[k])
@@ -97,6 +114,8 @@ def rel_l2(a, b, profile=False):
     num = den = 0.0
     n = 0
     for xq, ya in zip(ia, da):
+        if not _inside(xq, window):
+            continue
         yb = _interp(xq, ib, db)
         if yb is None:
             continue
@@ -108,11 +127,11 @@ def rel_l2(a, b, profile=False):
     return math.sqrt(num / den)
 
 
-def rel_l2_vs_reference(run, ref, profile=False):
+def rel_l2_vs_reference(run, ref, profile=False, lims=None):
     """Relative L2 difference of the run at the reference points."""
 
-    ir, dr = _independent(ref, profile)
-    iu, du = _independent(run, profile)
+    ir, dr, window = _independent(ref, profile, lims)
+    iu, du, _ = _independent(run, profile, lims)
     if len(ir) < 2 or len(iu) < 3:
         return None
     order = sorted(range(len(iu)), key=lambda k: iu[k])
@@ -121,6 +140,8 @@ def rel_l2_vs_reference(run, ref, profile=False):
     num = den = 0.0
     n = 0
     for xq, yr in zip(ir, dr):
+        if not _inside(xq, window):
+            continue
         yu = _interp(xq, iu, du)
         if yu is None:
             continue
@@ -136,15 +157,16 @@ def plot_comparisons(plot, prev_plot):
     runs = [s for s in plot["series"] if s["role"] == "run"]
     refs = [s for s in plot["series"] if s["role"] == "reference"]
     profile = bool(plot.get("profile"))
+    lims = (plot.get("xlim"), plot.get("ylim"))
     out = {"vs_previous": None, "vs_reference": {}}
     if prev_plot is not None:
         prev_runs = {s["label"]: s for s in prev_plot["series"] if s["role"] == "run"}
-        diffs = [rel_l2(s, prev_runs[s["label"]], profile) for s in runs if s["label"] in prev_runs]
+        diffs = [rel_l2(s, prev_runs[s["label"]], profile, lims) for s in runs if s["label"] in prev_runs]
         diffs = [d for d in diffs if d is not None]
         out["vs_previous"] = max(diffs) if diffs else None
     if len(runs) == 1:
         for ref in refs:
-            d = rel_l2_vs_reference(runs[0], ref, profile)
+            d = rel_l2_vs_reference(runs[0], ref, profile, lims)
             if d is not None:
                 out["vs_reference"][ref["label"]] = d
     else:
@@ -160,7 +182,7 @@ def plot_comparisons(plot, prev_plot):
             ref = refs_by_suffix.get(suffix(run["label"]))
             if ref is None:
                 continue
-            d = rel_l2_vs_reference(run, ref, profile)
+            d = rel_l2_vs_reference(run, ref, profile, lims)
             name = ref["label"].split("," if "," in ref["label"] else " ", 1)[0]
             if d is not None and d > worst.get(name, -1.0):
                 worst[name] = d

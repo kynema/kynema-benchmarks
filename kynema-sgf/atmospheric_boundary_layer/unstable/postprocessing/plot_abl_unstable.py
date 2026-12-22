@@ -14,6 +14,11 @@ Outputs in --out-dir:
     abl_unstable_profiles.csv    time-averaged profiles at the cell heights
     abl_unstable_timeseries.csv  inversion height history
     abl_unstable_scalars.csv     boundary-layer scalars
+
+z_i is the height of the largest gradient of the averaged potential
+temperature at each output time, averaged over the window; the code's own
+zi and w* are kept as z_i_stats and w_star_stats (see
+ablplots.Stats.zi_history).
 """
 
 from __future__ import annotations
@@ -79,8 +84,13 @@ def main():
     w = stats.window_mean(planarAverageTools, t_start, t_end, Z0, KAPPA)
 
     z = w.zCell
-    zi = w.zi[0]
-    w_star = w.wStar[0]
+    # The inversion height is taken from the temperature profiles, not from
+    # the code's zi (see ablplots.Stats.zi_history). The code's w* uses its
+    # zi, so it is rescaled: w* is proportional to zi^(1/3) at fixed Q_s.
+    zi_t = stats.zi_history()
+    in_window = (stats.t >= t_start) & (stats.t <= t_end)
+    zi = float(np.mean(zi_t[in_window]))
+    w_star = w.wStar[0] * np.cbrt(zi / w.zi[0])
     z_min_flux = z[np.argmin(w.wtheta_r_cell[0])]
     k_sfs = np.square((1.0 / (C_K * SGS_LENGTH)) * ((w.mueff_cell[0] - MU) / RHO))
 
@@ -96,6 +106,8 @@ def main():
         "w_star": w_star,
         "z_i_over_w_star": zi / w_star,
         "z_min_resolved_flux": z_min_flux,
+        "z_i_stats": w.zi[0],
+        "w_star_stats": w.wStar[0],
     }
     for name, value in scalars.items():
         print(f"{name:>20s} = {float(value):.6g}")
@@ -117,7 +129,7 @@ def main():
     )
     ablplots.write_columns(
         out_dir / "abl_unstable_timeseries.csv",
-        {"t": stats.t, "t_over_T": stats.t / T_EDDY, "z_i": stats.data[:, 5]},
+        {"t": stats.t, "t_over_T": stats.t / T_EDDY, "z_i": zi_t, "z_i_stats": stats.data[:, 5]},
     )
     ablplots.write_scalars(out_dir / "abl_unstable_scalars.csv", scalars)
 
@@ -154,7 +166,7 @@ def main():
             [-0.2, 1.2], [0.0, 1.4], ref["wT"],
         )
         page(
-            stats.t / T_EDDY, stats.data[:, 5], r"$t / T$", r"$z_i (\mathrm{m})$",
+            stats.t / T_EDDY, zi_t, r"$t / T$", r"$z_i (\mathrm{m})$",
             [3.0, 25.0], [1000.0, 1200.0], ref["zi"],
         )
         page(
