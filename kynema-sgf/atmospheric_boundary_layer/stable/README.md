@@ -72,7 +72,7 @@ ranks on 5 Kestrel CPU nodes** so that every run starts from the same initial
 condition. If the rank count changes, start a new baseline.
 
 ```bash
-sbatch --nodes=5 --ntasks=512 --time=12:00:00 --qos=standby --job-name=abl-stable \
+sbatch --nodes=5 --ntasks=512 --time=16:00:00 --qos=standby --job-name=abl-stable \
     --export=ALL,KYNEMA_SGF_EXE=<kynema_sgf>,INPUT=input_files/abl_stable_256_regression.inp,RUN_DIR=<run directory> \
     ../../regression_tools/kestrel/run_case.sbatch
 ```
@@ -82,3 +82,28 @@ measured 0.24 s per step on 5 nodes: about 7.7 h of wall time and 4,000
 core-hours for the full run. 512 ranks was the cheapest layout and also the
 fastest; 1024 ranks on 10 nodes (0.43 s per step) and 2048 ranks on 20 nodes
 (0.27 s per step) were slower or no faster at several times the cost.
+The scaling test timed only the first few hundred steps, before the turbulence
+develops. The December 2026 baseline run on 5 nodes averaged 0.35 s per step:
+11.3 h of wall time and 5.9k core-hours. The MAC projection took 5 to 6
+iterations per step and the nodal projection 4, and the CFL number reached
+0.80.
+
+### Slices
+
+The input's `slices` sampler writes an x-z plane through the middle of the
+domain and a horizontal plane at z = 99.6 m every 1800 s, as in the slice figures of the AMR-Wind methods paper
+(`abl-pcolor.sh` in
+[AMRWindPaper_data_plots](https://github.com/mbkuhn/AMRWindPaper_data_plots)),
+so no plot files are needed.
+[`plot_abl_slices.py`](../postprocessing_common/plot_abl_slices.py) plots the
+last sample with the paper's color maps and ranges. The run is 4 h long, while the paper's horizontal slices are from 9 h runs, so the 0.4 K temperature range of the horizontal slice is centered on its mean:
+
+```bash
+python ../postprocessing_common/plot_abl_slices.py stable <run directory> --out-dir <output directory>
+```
+
+The figures from the December 2026 baseline (Kynema-SGF 14b94f90):
+
+![x-z slices](results/images/abl_stable_xz_slices.png)
+
+![Horizontal slices](results/images/abl_stable_z_slices.png)

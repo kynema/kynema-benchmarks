@@ -40,6 +40,17 @@ Outputs:
 - `abl_unstable_scalars.csv`: averaging window, $z_i$, $w_*$, $z_i/w_*$ and the
   height of minimum resolved temperature flux
 
+$z_i$ is the height of the largest gradient of the planar-averaged potential
+temperature at each output time (averaged over the window for the scalar), and
+$w_*$ uses that $z_i$. The `zi` the code writes to the statistics file is not
+used: in CPU builds since August 2025
+([kynema/kynema-sgf#1726](https://github.com/kynema/kynema-sgf/pull/1726)),
+`ABLStats::compute_zi` stored the x index instead of the z index, so `zi` is
+the constant $(n_x/2)\,\Delta z$ (2560 m here). The fix is in
+[kynema/kynema-sgf#2139](https://github.com/kynema/kynema-sgf/pull/2139). The
+code's values are kept as `z_i_stats` and `w_star_stats`, so the fix shows up
+in the monthly comparison.
+
 The digitized reference data is in [`results/reference_data`](results/reference_data).
 
 ## Monthly regression run
@@ -71,9 +82,29 @@ condition depends on the number of ranks. The input sets 1792 boxes
 CPU nodes) so that every run starts from the same initial condition. If the rank
 count changes, start a new baseline.
 
-A 300-step test of this input on 18 Kestrel nodes (1792 ranks, Kynema-SGF
-14b94f90, December 2026) took 0.75 s per step, so the 12,000 steps take about
-2.5 h of wall time, about 4.7k core-hours. The MAC and nodal projections took 5
-and 4 iterations per step, and the CFL number stayed near 0.1. (The 2024 timing
+The December 2026 baseline on 18 Kestrel nodes (1792 ranks, Kynema-SGF
+14b94f90) averaged 0.85 s per step: 2.8 h of wall time and 5.3k core-hours.
+The MAC and nodal projections took 5 and 4 iterations per step, and the CFL
+number reached 0.51. (The 2024 timing
 in [`performance/README.md`](performance/README.md), 3.9 s per step on 20 nodes, is from an older
 AMR-Wind.)
+
+### Slices
+
+The input's `slices` sampler writes an x-z plane through the middle of the
+domain and horizontal planes at $z/z_i$ = 0.04, 0.1, 0.5 and 0.9 ($z_i$ = 1088 m, as in the paper) every 750 s, as in the slice figures of the AMR-Wind methods paper
+(`abl-pcolor.sh` in
+[AMRWindPaper_data_plots](https://github.com/mbkuhn/AMRWindPaper_data_plots)),
+so no plot files are needed.
+[`plot_abl_slices.py`](../postprocessing_common/plot_abl_slices.py) plots the
+last sample with the paper's color maps and ranges. The paper's 304–310 K temperature range is for a longer run; this run's mixed layer is near 301 K, so 300.5–311 K is used:
+
+```bash
+python ../postprocessing_common/plot_abl_slices.py unstable <run directory> --out-dir <output directory>
+```
+
+The figures from the December 2026 baseline (Kynema-SGF 14b94f90):
+
+![x-z slices](results/images/abl_unstable_xz_slices.png)
+
+![Horizontal slices](results/images/abl_unstable_z_slices.png)

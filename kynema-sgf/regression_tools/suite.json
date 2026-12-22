@@ -14,7 +14,7 @@
       "description": "A stably stratified atmospheric boundary layer driven by a geostrophic wind with surface cooling, after Sullivan et al. (2016). The monthly run uses a 256³ mesh of the 400 m domain from a fixed initial condition and averages the profiles near the end of the run, so it is shorter and coarser than the published case but stresses the same physics.",
       "features": ["Smagorinsky LES", "WENO-Z advection", "Coriolis and geostrophic forcing", "Surface cooling", "Plane sampling"],
       "reference": "Sullivan et al. (2016), digitized",
-      "visual": null,
+      "visual": {"type": "image", "src": "atmospheric_boundary_layer/stable/results/images/abl_stable_z_slices.png", "caption": "Temperature and horizontal velocity at z = 99.6 m, end of the 4 h run"},
       "plots_json": "abl_stable_plots.json",
       "scalars_csv": ["abl_stable_scalars.csv"],
       "metrics": [
@@ -32,7 +32,7 @@
       "description": "A convective boundary layer with a prescribed surface heat flux and weak geostrophic wind, after Sullivan and Patton (2011). The monthly run is shortened from the published case and compares the mean temperature, heat flux, velocity variances and skewness, and the growth of the inversion height.",
       "features": ["One-equation KSGS model", "WENO-Z advection", "Surface heat flux", "Capping inversion"],
       "reference": "Sullivan & Patton (2011), 1024³ case, digitized",
-      "visual": null,
+      "visual": {"type": "image", "src": "atmospheric_boundary_layer/unstable/results/images/abl_unstable_z_slices.png", "caption": "Vertical velocity at four heights in the convective boundary layer"},
       "plots_json": "abl_unstable_plots.json",
       "scalars_csv": ["abl_unstable_scalars.csv"],
       "metrics": [
@@ -49,7 +49,7 @@
       "description": "A conventionally neutral boundary layer driven by a 5 m/s geostrophic wind under a capping inversion, after Berg et al. (2020). The monthly run uses Berg's mesh B (10 m by 10 m by 7 m cells) and compares profiles averaged over 55–65 eddy turnover times with Berg's results on the same mesh.",
       "features": ["One-equation KSGS model", "WENO-Z advection", "Geostrophic forcing and Coriolis", "Capping inversion"],
       "reference": "Berg et al. (2020), meshes A–D, digitized",
-      "visual": null,
+      "visual": {"type": "image", "src": "atmospheric_boundary_layer/neutral/results/images/abl_neutral_z_slices.png", "caption": "Streamwise and vertical velocity at z/z_i = 0.1 and 0.9"},
       "plots_json": "abl_neutral_plots.json",
       "scalars_csv": ["abl_neutral_scalars.csv"],
       "metrics": [

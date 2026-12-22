@@ -39,8 +39,9 @@ LABELS = {
 
 # For each case: the x-z panels (field, color map, range), the horizontal
 # panels (offset index, field, color map, range), the boundary-layer height
-# used to label the horizontal planes (None: label by z), and the figure
-# widths.
+# used to label the horizontal planes (None: label by z), and the number of
+# columns of horizontal panels. A range is (min, max), {"span": width}
+# centered on the plane mean, or None for the data range.
 CASES = {
     "stable": {
         "title": "Stable ABL",
@@ -51,7 +52,9 @@ CASES = {
             ("velocityz", "viridis", (-1.0, 1.0)),
         ],
         "z": [
-            (0, "temperature", "magma", (263.6, 264.0)),
+            # The paper used 263.6-264.0 K after 9 h; this 4 h run is warmer, so
+            # its 0.4 K span is centered on the plane mean.
+            (0, "temperature", "magma", {"span": 0.4}),
             (0, "velocityx", "viridis", None),
             (0, "velocityy", "viridis", None),
         ],
@@ -78,7 +81,9 @@ CASES = {
     "unstable": {
         "title": "Unstable ABL",
         "xz": [
-            ("temperature", "magma", (304.0, 310.0)),
+            # The paper used 304-310 K for a longer run; the mixed layer of this
+            # 6000 s run is near 301 K.
+            ("temperature", "magma", (300.5, 311.0)),
             ("velocityx", "viridis", (-4.0, 6.0)),
             ("velocityy", "viridis", (-4.0, 4.0)),
         ],
@@ -149,6 +154,9 @@ def extent(a, b):
 
 
 def panel(fig, ax, data, ext, cmap, limits, label, title):
+    if isinstance(limits, dict):
+        mid = float(np.nanmean(data))
+        limits = (mid - limits["span"] / 2, mid + limits["span"] / 2)
     vmin, vmax = limits if limits else (np.nanmin(data), np.nanmax(data))
     im = ax.imshow(data, origin="lower", extent=ext, cmap=cmap, vmin=vmin, vmax=vmax,
                    interpolation="nearest")

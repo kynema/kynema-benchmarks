@@ -275,10 +275,10 @@ same command continues a stopped run from its latest checkpoint; the standby
 QOS allows at most one day per job, so a monthly standby run may take more than
 one submission.
 
-A 300-step test on 5 Kestrel nodes (512 ranks, Kynema-SGF 14b94f90, December
-2026) took 0.30 s per step, so the 110,500 steps take about 9.2 h of wall time,
-about 4.8k core-hours. The MAC and nodal projections took 4 iterations per
-step, and the CFL number stayed near 0.61.
+The December 2026 baseline on 5 Kestrel nodes (512 ranks, Kynema-SGF
+14b94f90) averaged 0.27 s per step: 8.3 h of wall time and 4.3k core-hours.
+The MAC projection took 4 to 5 iterations per step and the nodal projection 4,
+and the CFL number stayed below 0.63.
 
 ### Postprocessing
 
@@ -304,6 +304,26 @@ statistics of a 2.5 m run). Two settings differ from that routine:
 paper used C), and $\phi_m$ uses the case's $\kappa$ = 0.41 and $z_0$ = 0.05 m
 by default, where the paper routine used 0.4 and 0.1 m (`--kappa 0.4 --z0 0.1`
 reproduces it).
+
+### Slices
+
+The input's `slices` sampler writes an x-z plane through the middle of the
+domain and horizontal planes at $z/z_i$ = 0.1 and 0.9 ($z_i$ = 372 m, as in the paper) every 8500 s, as in the slice figures of the AMR-Wind methods paper
+(`abl-pcolor.sh` in
+[AMRWindPaper_data_plots](https://github.com/mbkuhn/AMRWindPaper_data_plots)),
+so no plot files are needed.
+[`plot_abl_slices.py`](../postprocessing_common/plot_abl_slices.py) plots the
+last sample with the paper's color maps and ranges:
+
+```bash
+python ../postprocessing_common/plot_abl_slices.py neutral <run directory> --out-dir <output directory>
+```
+
+The figures from the December 2026 baseline (Kynema-SGF 14b94f90):
+
+![x-z slices](results/images/abl_neutral_xz_slices.png)
+
+![Horizontal slices](results/images/abl_neutral_z_slices.png)
 
 ## References
 
