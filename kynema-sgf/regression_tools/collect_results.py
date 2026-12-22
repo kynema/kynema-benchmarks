@@ -9,7 +9,9 @@ of the case's postprocessing script, and writes
 
 with the run's cost, the universal checks, the case's scalar metrics and
 the curves of its comparison plots. The checks are: whether the run finished
-and reached its stop time (or max_step), any NaN or Inf in the logs, the
+and reached its stop time (or max_step), any NaN or Inf in the logs or
+ZERO_ITER_STEPS consecutive steps in which every linear solve reports 0
+iterations (how a NaN usually shows), the
 spread of the CFL number (fixed time step) or of the time step (adaptive),
 and, for every linear solve in the log, its iterations, residuals and how
 many steps reached the iteration cap. Commit the new month's files in a pull request; the website builds
@@ -47,6 +49,12 @@ FINALIZED_RE = re.compile(r"^AMReX \(.*\) finalized")
 # inflow), and the message of a floating-point exception
 NONFINITE_RE = re.compile(r"(?<![\w.])[-+]?(nan|inf|infinity)(?![\w(])", re.I)
 FPE_RE = re.compile(r"Erroneous arithmetic operation|floating point exception|SIGFPE", re.I)
+
+# A NaN often does not reach the log: the linear solves instead report 0
+# iterations (and zero residuals) and the run keeps going, fast. This many
+# consecutive steps in which every solve in the table reports 0 iterations
+# count as a NaN.
+ZERO_ITER_STEPS = 10
 
 # MLMG's default iteration cap (MLMGOptions::m_max_iter)
 DEFAULT_MAXITER = 200
@@ -194,6 +202,35 @@ def summarize(values):
     }
 
 
+def zero_iteration_runs(steps: dict) -> dict:
+    """Stretches of at least ZERO_ITER_STEPS consecutive steps in which every
+    linear solve reports 0 iterations: the silent form of a NaN."""
+
+    stretches, start, prev, length = [], None, None, 0
+
+    def close():
+        if length >= ZERO_ITER_STEPS:
+            stretches.append((start, length))
+
+    for n in sorted(steps):
+        its = [v[0] for v in steps[n]["solvers"].values()]
+        zero = bool(its) and all(i == 0 for i in its)
+        if zero and length and n == prev + 1:
+            length += 1
+        else:
+            close()
+            start, length = n, 1 if zero else 0
+        prev = n
+    close()
+    return {
+        "threshold": ZERO_ITER_STEPS,
+        "stretches": len(stretches),
+        "steps": sum(n for _, n in stretches),
+        "first_step": stretches[0][0] if stretches else None,
+        "first_time": steps[stretches[0][0]]["t"] if stretches else None,
+    }
+
+
 def stop_check(parsed: dict, params: dict) -> dict:
     """Did the run reach time.stop_time or time.max_step, whichever is set
     and comes first?"""
@@ -259,6 +296,7 @@ def checks_and_performance(parsed: dict, params: dict, info: dict, cores_per_nod
         "final_time": last.get("t"),
         "stop": stop_check(parsed, params),
         "nonfinite": parsed["nonfinite"],
+        "zero_iterations": zero_iteration_runs(parsed["steps"]),
         "dt_mode": "fixed" if fixed_dt > 0 else "adaptive",
         "fixed_dt": fixed_dt if fixed_dt > 0 else None,
         "target_cfl": param_float(params, "time.cfl", 0.5) if fixed_dt <= 0 else None,
@@ -348,6 +386,7 @@ def main():
           f"{s:.3g} s/step" if s else f"{args.case} {args.month}: no timed steps", end="")
     print(f", completed={checks['completed']}, reached stop={checks['stop']['reached']}, "
           f"NaN/Inf lines={checks['nonfinite']['count']}, "
+          f"all-zero-iteration steps={checks['zero_iterations']['steps']}, "
           f"cap hits={sum(v.get('cap_hits', 0) for v in checks['solvers'].values())}, "
           f"{len(record['metrics'])} metrics, {len(plots)} plots -> {out}")
 

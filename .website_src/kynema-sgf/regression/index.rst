@@ -9,8 +9,9 @@ dashboard below shows, for every case, how the cost of the run and its results
 changed since the previous month. Select a case to see its results plotted
 against the previous month and the reference data, its performance history
 and the checks applied to every run. A run needs attention if it did not
-finish, stopped before its stop time (or step), printed a NaN or Inf, or had
-any linear solve reach its iteration cap. The spread of the CFL number (fixed
+finish, stopped before its stop time (or step), printed a NaN or Inf, had
+every linear solve report 0 iterations for 10 or more steps in a row (how a
+NaN usually shows), or had any linear solve reach its iteration cap. The spread of the CFL number (fixed
 time step) or of the time step (adaptive) is shown with each run.
 
 .. raw:: html

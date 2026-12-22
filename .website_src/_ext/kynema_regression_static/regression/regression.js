@@ -321,7 +321,7 @@
     root.appendChild(el("p", { class: "kr-footnote", text:
       `Changes are relative to each case's previous monthly run. Time per step and core-hours are flagged when they change by more than ${flag}%; ` +
       `result curves are flagged when any curve differs from the previous month by more than ${fmtRel(suite.curve_change_flag)} (relative L2). ` +
-      "A run needs attention if it did not finish, stopped before its stop time or step, printed a NaN or Inf, or had any linear solve reach its iteration cap. " +
+      "A run needs attention if it did not finish, stopped before its stop time or step, printed a NaN or Inf, had every linear solve report 0 iterations for 10 or more steps in a row (how a NaN usually shows), or had any linear solve reach its iteration cap. " +
       `Runs on ${suite.machine}.` }));
   }
 
@@ -568,6 +568,7 @@
     const wrap = el("div");
     const stop = ch.stop || {};
     const nf = ch.nonfinite || {};
+    const zi = ch.zero_iterations || {};
     const ts = timestepText(h.timestep);
     const items = [
       ["Completed", ch.completed ? "yes" : "no", !ch.completed],
@@ -575,6 +576,8 @@
         : (stop.reached ? "yes" : "no") + (stop.stop_time ? ` (t = ${fmt(stop.final_time)} of ${fmt(stop.stop_time)})`
           : stop.max_step ? ` (step ${stop.final_step} of ${stop.max_step})` : ""), stop.reached === false],
       ["NaN/Inf in log", nf.count === undefined ? "–" : nf.count ? `${nf.count} line${nf.count === 1 ? "" : "s"}` : "none", !!nf.count],
+      ["All-zero solver iterations", zi.steps === undefined ? "–" : zi.steps
+        ? `${zi.steps} steps from step ${zi.first_step} (NaN suspected)` : `none (${zi.threshold}+ steps in a row flag a NaN)`, !!zi.steps],
       ["Time step", ts ? `${ts[0]} (${ts[1]}${ts[2] ? ", " + ts[2] : ""})` : "–", false],
       [h.timestep && h.timestep.quantity === "cfl" ? "dt" : "CFL", h.timestep && h.timestep.quantity === "cfl"
         ? (ch.dt ? `${fmt(ch.dt.min)} – ${fmt(ch.dt.max)}` : "–")

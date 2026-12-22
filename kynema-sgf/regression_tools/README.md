@@ -128,7 +128,11 @@ input file in the run directory and the overrides in `run_info.txt`:
 - **Reached stop**: the last step reached `time.stop_time` or `time.max_step`,
   whichever is set and comes first.
 - **NaN/Inf**: no line of the logs prints a NaN or Inf as a number, and none
-  reports a floating-point exception.
+  reports a floating-point exception. A NaN often does not reach the log;
+  instead every linear solve reports 0 iterations and zero residuals and the
+  run keeps going, fast. 10 or more consecutive steps in which every solve in
+  the solver table reports 0 iterations (`ZERO_ITER_STEPS` in
+  `collect_results.py`) also fail this check.
 - **Iteration caps**: for every linear solve in the log's solver table, how
   many steps reached the solve's iteration cap. The cap is the `maxiter` of
   the solve's MLMG options: `mac_proj` and `nodal_proj` for the projections,

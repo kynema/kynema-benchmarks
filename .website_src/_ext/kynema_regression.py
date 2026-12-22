@@ -239,6 +239,10 @@ def run_issues(checks):
     if nonfinite.get("count"):
         n = nonfinite["count"]
         issues.append(f"NaN/Inf in the log ({n} line{'s' if n != 1 else ''})")
+    zero = checks.get("zero_iterations") or {}
+    if zero.get("steps"):
+        issues.append(f"NaN suspected: every linear solve reports 0 iterations for {zero['steps']} steps "
+                      f"from step {zero['first_step']} (t = {_g(zero.get('first_time'))})")
     for name, s in checks.get("solvers", {}).items():
         if s.get("cap_hits"):
             issues.append(f"{name.replace('_', ' ')} reached its {s.get('iteration_cap')}-iteration cap "
