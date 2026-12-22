@@ -249,7 +249,7 @@ Besides the profile, met mast and spectra CSV files, it writes
 shear exponent and veer over the rotor) and `report_scalars.csv` ($u_*$ and
 $z_i$). $z_i$ is the height of the largest gradient of the planar-averaged
 potential temperature, averaged over the window; the code's own `zi` is kept as
-`zi_stats` because CPU builds from August 2025 until
-[kynema/kynema-sgf#2139](https://github.com/kynema/kynema-sgf/pull/2139) write
+`zi_stats` because CPU builds from August 2025 until v4.4.1
+([kynema/kynema-sgf#2139](https://github.com/kynema/kynema-sgf/pull/2139)) write
 a wrong constant there (see the [unstable case](../unstable/README.md)). `--skip-spectra` skips the slower spectra. The integral length scale
 and instantaneous-plane notebooks are not scripted.

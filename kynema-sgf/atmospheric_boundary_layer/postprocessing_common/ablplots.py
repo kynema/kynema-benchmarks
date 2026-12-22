@@ -126,7 +126,7 @@ class Stats:
         vertical gradient of the planar-averaged potential temperature.
 
         Used in place of the ``zi`` written by the code: in CPU builds from
-        August 2025 (Kynema-SGF #1726) until #2139, ``ABLStats::compute_zi``
+        August 2025 (Kynema-SGF #1726) until #2139 (v4.4.1), ``ABLStats::compute_zi``
         stored the x index instead of the z index, so ``zi`` is a constant
         (n_x / 2) dz.
         """

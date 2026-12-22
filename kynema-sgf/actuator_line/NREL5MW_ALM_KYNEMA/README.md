@@ -33,27 +33,15 @@ the chain is submitted and how the inputs are filled in from the precursor. The
 cost has not been measured; the flow solver's share is the same as for the
 OpenFAST case (about 20 h on 10 Kestrel nodes, estimated).
 
-### Kynema-SGF build: controller fix
+### Kynema-SGF version: v4.4.1 or later
 
-Kynema-SGF up to at least 14b94f90 (December 2026) never enables the
-Kynema-FMB controller, so ROSCO is not loaded: the blades stay at zero pitch,
-there is no generator torque, the `GenTq` and `GenPwr` channels are missing,
-and nothing in the log says so. The fix is
-[kynema/kynema-sgf#2147](https://github.com/kynema/kynema-sgf/pull/2147)
-(branch `fix-fmb-controller-enable` of
-[mbkuhn/kynema-sgf](https://github.com/mbkuhn/kynema-sgf)). Until the release
-being tested includes it, run this case with a build of that branch, brought up
-to date with the release, and the other cases with the release build:
-
-```bash
-KYNEMA_SGF_URL=https://github.com/mbkuhn/kynema-sgf.git \
-KYNEMA_SGF_REF=fix-fmb-controller-enable BUILD_NAME=<release>-fmbfix \
-    sbatch --export=ALL ../../regression_tools/kestrel/build_kynema_sgf.sh
-```
-
-and pass its executable to the chain script as `FMB_KYNEMA_SGF_EXE`. The
-build is recorded in the run's `run_info.txt`. Once the release has the fix,
-drop `FMB_KYNEMA_SGF_EXE` and this section.
+Kynema-SGF before v4.4.1 never enables the Kynema-FMB controller, so ROSCO is
+not loaded: the blades stay at zero pitch, there is no generator torque, the
+`GenTq` and `GenPwr` channels are missing, and nothing in the log says so.
+[kynema/kynema-sgf#2147](https://github.com/kynema/kynema-sgf/pull/2147), in
+v4.4.1, fixed it. Run this case with v4.4.1 or later. (The chain script's
+`FMB_KYNEMA_SGF_EXE` can still give this case a different build from the
+others.)
 
 Kynema-FMB writes the turbine time series to
 `kynema_fmb_T0/turbine_time_series.nc`, with OpenFAST-style channel names.

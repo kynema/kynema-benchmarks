@@ -47,7 +47,7 @@ used: in CPU builds since August 2025
 ([kynema/kynema-sgf#1726](https://github.com/kynema/kynema-sgf/pull/1726)),
 `ABLStats::compute_zi` stored the x index instead of the z index, so `zi` is
 the constant $(n_x/2)\,\Delta z$ (2560 m here). The fix is in
-[kynema/kynema-sgf#2139](https://github.com/kynema/kynema-sgf/pull/2139). The
+[kynema/kynema-sgf#2139](https://github.com/kynema/kynema-sgf/pull/2139), in v4.4.1. The
 code's values are kept as `z_i_stats` and `w_star_stats`, so the fix shows up
 in the monthly comparison.
 
