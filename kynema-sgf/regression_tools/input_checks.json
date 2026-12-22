@@ -1,0 +1,23 @@
+{
+  "description": "Benchmark inputs that the monthly suite does not run or compare (see suite.json: regression_input, full_inputs, related_inputs). check_inputs.py runs each for one step with the month's build and reads its log. Paths are relative to kynema-sgf/. inputs: files the run reads, in order (more than one are joined with FILE = lines); mirror: directory copied (as links) into the work directory, default the first input's directory; cwd: where the run starts, default mirror; nprocs: MPI ranks.",
+  "checks": [
+    {"id": "ib_laminar_flat_ib", "inputs": ["immersed_boundary/laminar_channel_flow/cases/base.inp", "immersed_boundary/laminar_channel_flow/cases/flat-ib.inp"], "nprocs": 4},
+    {"id": "ib_laminar_flat_no_ib", "inputs": ["immersed_boundary/laminar_channel_flow/cases/base.inp", "immersed_boundary/laminar_channel_flow/cases/flat-no-ib.inp"], "nprocs": 4},
+    {"id": "ib_laminar_slanted", "inputs": ["immersed_boundary/laminar_channel_flow/cases/base.inp", "immersed_boundary/laminar_channel_flow/cases/slanted.inp"], "nprocs": 4},
+    {"id": "ib_channel_re180_default", "inputs": ["immersed_boundary/turbulent_channel_flow/cases/re180-default/inputs.inp"], "mirror": "immersed_boundary/turbulent_channel_flow/cases", "cwd": "immersed_boundary/turbulent_channel_flow/cases/re180-default", "nprocs": 52},
+    {"id": "ib_channel_re180_no_ib", "inputs": ["immersed_boundary/turbulent_channel_flow/cases/re180-no-ib/inputs.inp"], "mirror": "immersed_boundary/turbulent_channel_flow/cases", "cwd": "immersed_boundary/turbulent_channel_flow/cases/re180-no-ib", "nprocs": 52},
+    {"id": "actuator_disk_ws07", "inputs": ["validation/actuator_disk_turbine/NREL-2.8-127.20240827/Calibrate_dx2p5_0_EPS5.00_WS_7.0/Calibrate_dx2p5_0_EPS5.00_WS_7.0.inp"], "nprocs": 104},
+    {"id": "actuator_disk_ws09", "inputs": ["validation/actuator_disk_turbine/NREL-2.8-127.20240827/Calibrate_dx2p5_1_EPS5.00_WS_9.0/Calibrate_dx2p5_1_EPS5.00_WS_9.0.inp"], "nprocs": 104},
+    {"id": "actuator_disk_ws10", "inputs": ["validation/actuator_disk_turbine/NREL-2.8-127.20240827/Calibrate_dx2p5_2_EPS5.00_WS_10.0/Calibrate_dx2p5_2_EPS5.00_WS_10.0.inp"], "nprocs": 104},
+    {"id": "actuator_disk_ws11", "inputs": ["validation/actuator_disk_turbine/NREL-2.8-127.20240827/Calibrate_dx2p5_3_EPS5.00_WS_11.0/Calibrate_dx2p5_3_EPS5.00_WS_11.0.inp"], "nprocs": 104},
+    {"id": "al_moving_wing_validation_fixed", "inputs": ["validation/actuator_line_moving_wing/fixed_wing.inp"], "cwd": "validation/actuator_line_moving_wing/run", "nprocs": 104},
+    {"id": "al_moving_wing_validation_moving", "inputs": ["validation/actuator_line_moving_wing/moving_wing.inp"], "cwd": "validation/actuator_line_moving_wing/run", "nprocs": 104},
+    {"id": "al_static_wing_validation_fixed", "inputs": ["validation/actuator_line_static_wing/fixed_wing.inp"], "cwd": "validation/actuator_line_static_wing/run", "nprocs": 104},
+    {"id": "al_static_wing_validation_moving", "inputs": ["validation/actuator_line_static_wing/moving_wing.inp"], "cwd": "validation/actuator_line_static_wing/run", "nprocs": 104},
+    {"id": "alm_turbine_validation", "inputs": ["validation/actuator_line_turbine/alm.inp"], "nprocs": 104},
+    {"id": "al_moving_wing_verification", "inputs": ["verification/actuator_line_moving_wing/moving_wing.inp"], "cwd": "verification/actuator_line_moving_wing/run", "nprocs": 52},
+    {"id": "burggraf_flow", "inputs": ["verification/burggraf_flow/burggraf_flow.inp"], "nprocs": 8},
+    {"id": "convecting_taylor_vortex", "inputs": ["verification/convecting_taylor_vortex/ctv_godunov.inp"], "nprocs": 8},
+    {"id": "method_manufactured_solutions", "inputs": ["verification/method_manufactured_solutions/mms.inp"], "nprocs": 8, "note": "needs a Kynema-SGF build with MASA (+masa); the regression build has none, so this check reports that the MMS physics is missing"}
+  ]
+}

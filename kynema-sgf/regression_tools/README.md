@@ -195,3 +195,24 @@ shows a difference. The case's `input_differences` apply to them too, and
 `related_differences` documents what is particular to one of them. Their
 differences are shown on the case page but do not mark the run as needing
 attention. When a full or related input is updated, rerun the comparison.
+
+The benchmark inputs the suite neither runs nor compares (verification and
+validation cases, the other channel variants) are listed in
+`input_checks.json`. After the monthly runs, `check_inputs.py` runs each of
+them for one time step with the same build and reads its log for the same
+three things: input errors, deprecated options and options not read. One step,
+not `incflo.dry_run`: a dry run skips the projections, so the options read only
+there (`nodal_proj.*`) would be listed as unused. Each check runs in a copy of
+its case directory made of links, so nothing is written into the benchmarks.
+All of them fit in one node for well under an hour:
+
+```bash
+cd kestrel
+sbatch --qos=standby --export=ALL,KYNEMA_SGF_EXE=<env>/kynema_sgf,WORK_DIR=<dir>,MONTH=2027-01,PYTHON=<venv>/bin/python \
+    check_inputs.sbatch
+```
+
+The report, `input_checks.json`, goes in the work directory and, with
+`MONTH`, beside that month's records. `check_inputs.py` refuses an input the
+suite already covers; when a case joins the suite, remove its inputs from
+`input_checks.json`.
