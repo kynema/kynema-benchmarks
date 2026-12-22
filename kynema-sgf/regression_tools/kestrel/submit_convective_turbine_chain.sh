@@ -25,6 +25,9 @@
 # Optional environment variables:
 #   ROSCO_LIB          ROSCO libdiscon.so (default: libdiscon.so next to
 #                      KYNEMA_SGF_EXE, as build_kynema_sgf.sh links it)
+#   FMB_KYNEMA_SGF_EXE kynema_sgf executable for the Kynema-FMB case only
+#                      (default KYNEMA_SGF_EXE); see the case's README for
+#                      when this is needed
 #   QOS                normal (default) or standby for the regular runs
 #   CASES              turbine cases to run (default "bd fmb")
 #   PRECURSOR_JOB      job id of a precursor already submitted to RUN_ROOT;
@@ -129,7 +132,8 @@ setup_fmb() {
     cp "${case}/input_files/NREL5MW_ALM_KYNEMA_regression.inp" \
         "${case}/input_files/NREL-5MW-aero.yaml" "${case}/input_files/DISCON.IN" \
         "${case}/input_files/Cp_Ct_Cq.NREL5MW.txt" "${dir}/"
-    FJOB=$(INPUT=${dir}/NREL5MW_ALM_KYNEMA_regression.inp RUN_DIR=${dir} \
+    FJOB=$(KYNEMA_SGF_EXE=${FMB_KYNEMA_SGF_EXE:-${KYNEMA_SGF_EXE}} \
+        INPUT=${dir}/NREL5MW_ALM_KYNEMA_regression.inp RUN_DIR=${dir} \
         EXTRA_ARGS=${TURBINE_EXTRA_ARGS:-} \
         PRE_RUN="${PREPARE_CMD} --set Actuator.T0.controller_shared_library_path=${ROSCO_LIB}" \
         submit "${JOB_PREFIX}-alm-fmb" "${TURBINE_NODES}" "${TURBINE_TASKS}" "${TURBINE_TIME}" "${TDEP}")
@@ -147,6 +151,7 @@ done
 {
     echo "date:       $(date -Iseconds)"
     echo "executable: ${KYNEMA_SGF_EXE}"
+    [[ -n "${FMB_KYNEMA_SGF_EXE:-}" ]] && echo "fmb exe:    ${FMB_KYNEMA_SGF_EXE}"
     echo "rosco:      ${ROSCO_LIB}"
     echo "qos:        ${QOS}"
     echo "precursor:  ${PJOB:-finished} (${PRECURSOR_DIR})"
