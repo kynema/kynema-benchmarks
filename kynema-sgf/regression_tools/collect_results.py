@@ -430,6 +430,9 @@ def main():
             "source_checked": known is not None,
             "counts": diff["counts"],
             "differences": [d for d in diff["differences"] if d["category"] not in routine],
+            "related": [{"inputs": r["inputs"], "counts": r["counts"],
+                         "differences": [d for d in r["differences"] if d["category"] not in routine]}
+                        for r in diff["related"]],
         }
     out = Path(args.results_dir) / args.month / f"{args.case}.json"
     out.parent.mkdir(parents=True, exist_ok=True)

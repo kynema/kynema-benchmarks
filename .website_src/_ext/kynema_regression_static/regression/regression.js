@@ -624,22 +624,26 @@
       });
     }
     const d = rec.input_diff;
+    const diffTable = (res, inputs, intro, otherLabel) => {
+      const counts = Object.entries(res.counts || {}).map(([k, n]) => `${k.replace("_", " ")} ${n}`).join(", ") || "identical";
+      wrap.appendChild(el("p", {}, [el("span", { text: intro + " (" }),
+        el("code", { text: inputs.join(" + ") }), el("span", { text: `): ${counts}.` })]));
+      if (!res.differences.length) return;
+      const t = el("table", { class: "kr-table kr-table-compact" });
+      t.appendChild(el("thead", {}, el("tr", {}, ["Kind", "Option", otherLabel, "Regression input", "Note"].map(x => el("th", { text: x })))));
+      t.appendChild(el("tbody", {}, res.differences.map(x => el("tr", {}, [
+        el("td", { class: x.category === "unexpected" ? "kr-worse" : "", text: x.category.replace("_", " ") }),
+        el("td", {}, el("code", { text: x.key })),
+        el("td", { text: x.full === null ? "–" : x.full }), el("td", { text: x.regression === null ? "–" : x.regression }),
+        el("td", { class: "kr-muted kr-small kr-note-cell", text: x.note || "" }),
+      ]))));
+      wrap.appendChild(el("div", { class: "kr-table-wrap" }, t));
+    };
     if (d) {
-      const counts = Object.entries(d.counts || {}).map(([k, n]) => `${k.replace("_", " ")} ${n}`).join(", ") || "identical";
-      wrap.appendChild(el("p", {}, [el("span", { text: "Compared with the full benchmark input (" }),
-        el("code", { text: d.full_inputs.join(" + ") }), el("span", { text: `): ${counts}.` })]));
-      if (d.differences.length) {
-        const t = el("table", { class: "kr-table kr-table-compact" });
-        t.appendChild(el("thead", {}, el("tr", {}, ["Kind", "Option", "Full input", "Regression input", "Note"].map(x => el("th", { text: x })))));
-        t.appendChild(el("tbody", {}, d.differences.map(x => el("tr", {}, [
-          el("td", { class: x.category === "unexpected" ? "kr-worse" : "", text: x.category.replace("_", " ") }),
-          el("td", {}, el("code", { text: x.key })),
-          el("td", { text: x.full === null ? "–" : x.full }), el("td", { text: x.regression === null ? "–" : x.regression }),
-          el("td", { class: "kr-muted kr-small kr-note-cell", text: x.note || "" }),
-        ]))));
-        wrap.appendChild(el("div", { class: "kr-table-wrap" }, t));
-      }
-      wrap.appendChild(el("p", { class: "kr-footnote", text: "Mesh, time, output, post-processing and path differences are expected and not listed. " +
+      diffTable(d, d.full_inputs, "Compared with the full benchmark input", "Full input");
+      (d.related || []).forEach(r => diffTable(r, r.inputs,
+        "Related input, covered by this run except where it differs", "Related input"));
+      wrap.appendChild(el("p", { class: "kr-footnote", text: "Mesh, time, output, post-processing and path differences are expected and not listed; differences of related inputs do not mark the run as needing attention. " +
         "Unexpected differences should be documented in the case's input_differences in suite.json." +
         (d.source_checked ? "" : " Options the code does not read were not looked up for this record.") }));
     }

@@ -34,6 +34,15 @@ Each case in suite.json names its regression input ("regression_input") and
 the full input or inputs it reduces ("full_inputs", in run order: later files,
 such as a sampling stage that restarts the spin-up, override earlier ones),
 relative to the case directory. Files included with FILE = are read in place.
+
+A case can also list "related_inputs": other inputs in the repository that
+are close variants of it (another resolution, a run without the turbine, an
+older model) and so are covered by its monthly run except where they differ.
+Each is compared with the regression input, the input the monthly run
+actually exercises, and its differences are reported separately; a variant
+run in stages is given as a list of files. The case's input_differences
+apply to them too, and "related_differences" (by input, joined with " + " for
+stages, then option pattern) documents what is particular to one of them.
 """
 
 from __future__ import annotations
@@ -208,22 +217,43 @@ def compare(full: dict, reg: dict, documented: dict | None = None, known: set | 
     return list(diffs.values())
 
 
+def _stages(entry) -> list:
+    return entry if isinstance(entry, list) else [entry]
+
+
+def _counts(diffs: list) -> dict:
+    counts = {}
+    for d in diffs:
+        counts[d["category"]] = counts.get(d["category"], 0) + 1
+    return counts
+
+
 def compare_case(case: dict, known: set | None = None) -> dict | None:
     """Compare a suite case's inputs; None when it names no full inputs."""
 
     if not case.get("full_inputs") or not case.get("regression_input"):
         return None
     base = SGF_DIR / case["case_dir"]
-    full = {}
-    for name in case["full_inputs"]:
-        full.update(parse(base / name))
-    reg = parse(base / case["regression_input"])
-    diffs = compare(full, reg, case.get("input_differences"), known)
-    counts = {}
-    for d in diffs:
-        counts[d["category"]] = counts.get(d["category"], 0) + 1
+
+    def read(names):
+        params = {}
+        for name in names:
+            params.update(parse(base / name))
+        return params
+
+    reg = read([case["regression_input"]])
+    diffs = compare(read(case["full_inputs"]), reg, case.get("input_differences"), known)
+    related = []
+    for entry in case.get("related_inputs", []):
+        names = _stages(entry)
+        # the case's own documented differences apply too: they explain how the
+        # regression input departs from the inputs it is based on
+        documented = {**case.get("input_differences", {}),
+                      **case.get("related_differences", {}).get(" + ".join(names), {})}
+        rdiffs = compare(read(names), reg, documented, known)
+        related.append({"inputs": names, "counts": _counts(rdiffs), "differences": rdiffs})
     return {"regression_input": case["regression_input"], "full_inputs": case["full_inputs"],
-            "counts": counts, "differences": diffs}
+            "counts": _counts(diffs), "differences": diffs, "related": related}
 
 
 def _short(v: str | None, n: int = 38) -> str:
@@ -257,16 +287,19 @@ def main() -> int:
             print(f"{case['id']}: no full_inputs in suite.json, skipped\n")
             continue
         report[case["id"]] = result
-        counts = ", ".join(f"{k} {v}" for k, v in sorted(result["counts"].items()))
-        print(f"{case['id']}: {result['regression_input']} vs {' + '.join(result['full_inputs'])}")
-        print(f"  {counts or 'identical'}")
-        for d in sorted(result["differences"], key=lambda d: (d["category"] != "unexpected", d["category"], d["key"])):
-            if shown and d["category"] not in shown:
-                continue
-            note = f"  ({d['note']})" if d.get("note") else ""
-            print(f"  {d['category']:<14} {d['key']:<44} {_short(d['full']):<38} -> {_short(d['regression'])}{note}")
-            n_unexpected += d["category"] == "unexpected"
-        print()
+        groups = [(" + ".join(result["full_inputs"]), result)]
+        groups += [(" + ".join(r["inputs"]) + " (related)", r) for r in result["related"]]
+        for label, res in groups:
+            counts = ", ".join(f"{k} {v}" for k, v in sorted(res["counts"].items()))
+            print(f"{case['id']}: {result['regression_input']} vs {label}")
+            print(f"  {counts or 'identical'}")
+            for d in sorted(res["differences"], key=lambda d: (d["category"] != "unexpected", d["category"], d["key"])):
+                if shown and d["category"] not in shown:
+                    continue
+                note = f"  ({d['note']})" if d.get("note") else ""
+                print(f"  {d['category']:<14} {d['key']:<44} {_short(d['full']):<38} -> {_short(d['regression'])}{note}")
+                n_unexpected += d["category"] == "unexpected"
+            print()
     if args.json:
         args.json.write_text(json.dumps(report, indent=1) + "\n")
     print(f"{n_unexpected} unexpected difference(s)")

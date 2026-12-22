@@ -186,5 +186,12 @@ python compare_inputs.py --case alm_nrel5mw_openfast --all-categories
 ```
 
 The full benchmark inputs themselves are not run; they are compared through
-their regression variants. When a full input is updated, rerun the
-comparison.
+their regression variants. A case can also list `related_inputs`: close
+variants of it elsewhere in the repository, such as the neutral case's
+D-grid refinement study, the precursor runs without a turbine, or the rigid
+OpenFAST model. Each is compared with the regression input, the input the
+monthly run exercises, so the run covers it except where the comparison
+shows a difference. The case's `input_differences` apply to them too, and
+`related_differences` documents what is particular to one of them. Their
+differences are shown on the case page but do not mark the run as needing
+attention. When a full or related input is updated, rerun the comparison.

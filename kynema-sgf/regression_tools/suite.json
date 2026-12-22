@@ -61,6 +61,7 @@
       "case_dir": "atmospheric_boundary_layer/neutral",
       "regression_input": "input_files/abl_neutral_regression.inp",
       "full_inputs": ["input_files/abl_neutral.inp", "input_files/abl_neutral_sampling.inp"],
+      "related_inputs": [["input_files/abl_neutral_D_grid.inp", "input_files/abl_neutral_D_grid_sampling.inp"]],
       "website_page": "../atmospheric_boundary_layer/neutral/README.html",
       "description": "A conventionally neutral boundary layer driven by a 5 m/s geostrophic wind under a capping inversion, after Berg et al. (2020). The monthly run uses Berg's mesh B (10 m by 10 m by 7 m cells) and compares profiles averaged over 55–65 eddy turnover times with Berg's results on the same mesh.",
       "features": ["One-equation KSGS model", "WENO-Z advection", "Geostrophic forcing and Coriolis", "Capping inversion"],
@@ -81,6 +82,7 @@
       "case_dir": "atmospheric_boundary_layer/convective_abl_nrel5mw",
       "regression_input": "input_files/convective_abl_regression.inp",
       "full_inputs": ["input_files/convective_abl.inp", "input_files/convective_abl_bndry.inp"],
+      "related_inputs": ["setup/abl.inp"],
       "input_differences": {
         "ABL.surface_temp_rate": "removed: 0.0 is the code default",
         "ABL.tendency_forcing": "removed: read only with mesoscale forcing input, which this case does not use"
@@ -104,6 +106,19 @@
       "case_dir": "actuator_line/NREL5MW_ALM_BD",
       "regression_input": "input_files/NREL5MW_ALM_BD_regression.inp",
       "full_inputs": ["input_files/NREL5MW_ALM_BD_OFv402.inp"],
+      "related_inputs": ["input_files/NREL5MW_ALM_BD.inp", "input_files/NREL5MW_ALM_BD_noturb.inp", "../NREL5MW_ALM_RIGID/input_files/NREL5MW_ALM_RIGID_OFv402.inp", "../NREL5MW_ALM_RIGID/input_files/NREL5MW_ALM_RIGID_noturb.inp"],
+      "related_differences": {
+        "input_files/NREL5MW_ALM_BD_noturb.inp": {
+          "Actuator.*": "precursor run with no turbine",
+          "ICNS.source_terms": "no ActuatorForcing: precursor run with no turbine",
+          "incflo.physics": "no Actuator physics: precursor run with no turbine"
+        },
+        "../NREL5MW_ALM_RIGID/input_files/NREL5MW_ALM_RIGID_noturb.inp": {
+          "Actuator.*": "precursor run with no turbine",
+          "ICNS.source_terms": "no ActuatorForcing: precursor run with no turbine",
+          "incflo.physics": "no Actuator physics: precursor run with no turbine"
+        }
+      },
       "input_differences": {
         "ABL.surface_temp_rate": "removed: 0.0 is the code default",
         "ABL.tendency_forcing": "removed: read only with mesoscale forcing input, which this case does not use",
