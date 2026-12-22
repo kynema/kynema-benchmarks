@@ -112,6 +112,24 @@
         {"key": "RotThrust_mean", "label": "Mean thrust", "unit": "kN", "digits": 1},
         {"key": "GenPwr_diff_pct", "label": "Power vs OpenFAST", "unit": "%", "digits": 2}
       ]
+    },
+    {
+      "id": "channel_re395_ib",
+      "title": "Turbulent channel, immersed-boundary walls (Reτ = 395)",
+      "area": "Immersed boundary",
+      "case_dir": "immersed_boundary/turbulent_channel_flow",
+      "website_page": null,
+      "description": "Pressure-driven turbulent channel flow at Reτ = 395 with walls represented by ChannelBuilder immersed boundaries, the DragForcing wall model and one level of refinement near each wall. The run spins up for 70 viscous time units from a perturbed laminar profile and averages 100 wall-parallel plane samples over the next 10, and compares the mean and RMS velocity in wall units with the DNS of Moser et al. (1999).",
+      "features": ["Immersed boundaries (ChannelBuilder)", "DragForcing wall model", "Smagorinsky LES", "WENO-Z advection", "Static mesh refinement"],
+      "reference": "Moser, Kim & Mansour (1999), DNS",
+      "visual": {"type": "image", "src": "immersed_boundary/turbulent_channel_flow/figures/re395_mean_velocity.png", "caption": "Mean velocity in wall units against the DNS, from the validation run"},
+      "plots_json": "channel_re395_ib_plots.json",
+      "scalars_csv": ["channel_re395_ib_scalars.csv"],
+      "metrics": [
+        {"key": "Re_tau_wall", "label": "Reτ (wall)", "unit": "", "digits": 1},
+        {"key": "U_bulk_plus", "label": "U_b+", "unit": "", "digits": 2},
+        {"key": "urms_plus_peak", "label": "peak u′+", "unit": "", "digits": 3}
+      ]
     }
   ]
 }

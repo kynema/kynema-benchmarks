@@ -20,6 +20,7 @@ IB provides a solver reference at $Re_\tau = 180$.
 - [Check convergence](#check-convergence)
 - [Analyze statistics](#analyze-statistics)
 - [Results](#results)
+- [Monthly regression run](#monthly-regression-run)
 
 ## Channel configurations
 
@@ -284,3 +285,62 @@ For this case we use the wall model by setting `ChannelBuilder.initialize_drag_c
 #### RMS velocity compared with DNS:
 
 ![Re_tau = 395 RMS velocity](figures/re395_rms_velocity.png)
+
+## Monthly regression run
+
+The $Re_\tau = 395$ case runs in the monthly Kynema-SGF regression suite.
+`regression/channel_re395_ib_regression.inp`
+is `cases/re395-default/inputs.inp` with `cases/base.inp` written in, because
+the regression scripts copy only the input file into the run directory. It
+writes no plot files and keeps checkpoints every $10^{-2}$ s, only for
+continuing a stopped job. The physics, mesh, spin-up and statistics window are
+those of the validation case.
+
+### Running on Kestrel
+
+```bash
+export KYNEMA_SGF_EXE=<kynema_sgf from the build>
+sbatch --nodes=1 --ntasks=104 --time=48:00:00 --qos=normal --job-name=channel-re395 \
+    --export=ALL,INPUT=$PWD/regression/channel_re395_ib_regression.inp,RUN_DIR=<run directory> \
+    ../../regression_tools/kestrel/run_case.sbatch
+```
+
+One node is faster than two: in 400-step tests with Kynema-SGF v4.4.1, a
+step took 0.48 s on 1 node and 0.61 s on 2. The time step shrinks as the flow
+accelerates from the initial profile (CFL 0.95), so the full run takes about
+$10^5$ steps. The initial perturbation is deterministic, so the rank count
+does not change the initial condition. Resubmitting the same command
+continues a stopped run from its latest checkpoint.
+
+The 100 sampler outputs take about 30 GB in the run directory; only the
+postprocessing output is kept.
+
+### Postprocessing
+
+`python/regression_postprocess.py` reads
+the sampler output of a run directory with the readers of `analyze.py` and
+writes:
+
+- `channel_re395_ib.pdf` and `channel_re395_ib_plots.json`: $u^+$ and the
+  streamwise, spanwise and wall-normal RMS velocity against the DNS, and the
+  bulk velocity over the statistics window;
+- `channel_re395_ib_scalars.csv`: $u_\tau$ from the wall velocity gradient
+  (`--utau-source gradU` of `analyze.py`) and the $Re_\tau$ it gives, the bulk
+  and centerline $u^+$, the drift of the bulk velocity between the first and
+  last quarters of the window (as `drift.py` computes it), and the peak
+  streamwise RMS velocity and its $y^+$;
+- `channel_re395_ib_profiles.csv`: the folded profiles;
+- `channel_re395_ib_slices.png`: the streamwise velocity on the plane nearest
+  $y^+ = 10$ above the lower wall and on the center plane, from the last
+  sampler output.
+
+Profiles are scaled with $u_\tau$ from the imposed pressure gradient, as
+`analyze.py` does by default.
+
+```bash
+python python/regression_postprocess.py re395-default <run directory> \
+    --out-dir <output directory> --nprocs 16
+```
+
+Each worker process holds one sampler output, about 0.6 GB.
+
