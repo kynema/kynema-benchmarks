@@ -187,7 +187,8 @@ def plot_all(out_dir, ref_dir, tag, report, label, with_spectra):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    from matplotlib.backends.backend_pdf import PdfPages
+    sys.path.insert(0, os.path.join(CASE_DIR, "..", "..", "regression_tools"))
+    from plot_record import RecordingPdfPages
 
     zi = float(report["zi"])
     pdf_path = os.path.join(out_dir, "convective_abl.pdf")
@@ -205,7 +206,7 @@ def plot_all(out_dir, ref_dir, tag, report, label, with_spectra):
         ax.set_xlabel(xlabel)
         ax.grid(ls=":", lw=0.5)
 
-    with PdfPages(pdf_path) as pdf:
+    with RecordingPdfPages(pdf_path, run_label=label) as pdf:
         fig, axs = plt.subplots(1, 4, figsize=(14, 5), sharey=True)
         for ax, (col, xl) in zip(axs, [("Uhoriz", "$U_h$ [m/s]"), ("WindDir", "Wind direction [deg]"),
                                        ("T", "T [K]"), ("TI_TKE", "TI (TKE)")]):

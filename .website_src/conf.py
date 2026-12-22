@@ -16,8 +16,10 @@
 # documentation root, use os.path.abspath to make it absolute, like shown here.
 #
 # import os
+import os
 import sys
 # sys.path.insert(0, os.path.abspath('.'))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '_ext'))
 #sys.path.append("../breathe")
 
 # -- General configuration ------------------------------------------------
@@ -29,7 +31,8 @@ import sys
 # Add any Sphinx extension module names here, as strings. They can be
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
 # ones.
-extensions = [ 'sphinx.ext.mathjax', 'sphinx_toolbox.collapse', 'sphinx_copybutton', 'myst_nb' ]
+extensions = [ 'sphinx.ext.mathjax', 'sphinx_toolbox.collapse', 'sphinx_copybutton', 'myst_nb',
+               'kynema_regression' ]
 
 myst_enable_extensions = [
     "amsmath",

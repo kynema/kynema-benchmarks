@@ -24,6 +24,7 @@ import numpy as np
 
 CASE_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(CASE_DIR.parent / "postprocessing_common"))
+sys.path.insert(0, str(CASE_DIR.parents[1] / "regression_tools"))
 import ablplots  # noqa: E402
 
 # Averaging window: hour 8 to 9, as in Sullivan et al. (2016).
@@ -93,7 +94,7 @@ def main():
 
     readData, planarAverageTools = ablplots.import_abltools(args.abltools)
     plt = ablplots.setup_matplotlib(args.latex)
-    from matplotlib.backends.backend_pdf import PdfPages
+    from plot_record import RecordingPdfPages
 
     stats = ablplots.Stats(readData, args.stats_dir, args.format)
     ref = load_reference(args.ref_dir, stats.z_cell)
@@ -177,7 +178,7 @@ def main():
         ),
     ]
 
-    with PdfPages(out_dir / "abl_stable.pdf") as pdf:
+    with RecordingPdfPages(out_dir / "abl_stable.pdf", run_label=args.label) as pdf:
         for x, ref_key, xlabel, xlim, ylim, skip in plots:
             fig = plt.figure()
             plt.plot(x[skip:], z[skip:], **sim_style)

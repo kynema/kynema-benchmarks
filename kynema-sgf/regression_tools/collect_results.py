@@ -1,0 +1,262 @@
+#!/usr/bin/env python3
+"""Collect one monthly regression run into a record for the website.
+
+Reads the solver logs of a finished run (``kynema_sgf.<job>.log`` and
+``run_info.txt``, as written by ``kestrel/run_case.sbatch``) and the outputs
+of the case's postprocessing script, and writes
+
+    <results-dir>/<month>/<case>.json
+
+with the run's cost, the universal checks (time step, CFL, linear-solver
+convergence), the case's scalar metrics and the curves of its comparison
+plots. Commit the new month's files in a pull request; the website builds
+the regression dashboard from them.
+
+Example (after running the case and its postprocessing script):
+
+    python collect_results.py --case abl_neutral --month 2027-01 \\
+        --run-dir /scratch/$USER/regression/2027-01/abl_neutral \\
+        --post-dir /scratch/$USER/regression/2027-01/abl_neutral/postpro
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import glob
+import json
+import math
+import os
+import re
+import statistics
+from datetime import datetime, timezone
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+DEFAULT_RESULTS = HERE.parent / "regression_results"
+
+STEP_RE = re.compile(r"^Step:\s+(\d+)\s+dt:\s+(\S+)\s+Time:\s+(\S+)\s+to\s+(\S+)")
+CFL_RE = re.compile(r"^CFL:\s+(\S+)")
+WALL_RE = re.compile(r"WallClockTime in Evolve\(\) for step (\d+):.*Total:\s+(\S+)")
+SOLVER_RE = re.compile(r"^\s+([A-Za-z_][A-Za-z0-9_]*)\s+(\d+)\s+(\S+)\s+(\S+)\s*$")
+FINALIZED_RE = re.compile(r"^AMReX \(.*\) finalized")
+
+# Iteration caps: solver system in the log -> input prefix, default maxiter
+CAPS = {
+    "MAC_projection": ("mac_proj", 200),
+    "Nodal_projection": ("nodal_proj", 200),
+}
+
+
+def to_float(text):
+    try:
+        v = float(text)
+    except ValueError:
+        return None
+    return v if math.isfinite(v) else None
+
+
+def read_run_info(run_dir: Path) -> dict:
+    """Header of the last job in run_info.txt (each job appends a block).
+
+    A block is the job header followed by the build's build_info.txt, which
+    has its own "date:" line, so keep the first value of each key.
+    """
+
+    path = run_dir / "run_info.txt"
+    if not path.exists():
+        return {}
+    blocks = re.split(r"^(?=job:)", path.read_text(), flags=re.M)
+    info = {}
+    for line in blocks[-1].splitlines():
+        if ":" in line:
+            key, value = line.split(":", 1)
+            info.setdefault(key.strip(), value.strip())
+    return info
+
+
+def read_caps(run_dir: Path) -> dict:
+    caps = {name: cap for name, (_, cap) in CAPS.items()}
+    inputs = [p for p in run_dir.glob("*.inp")]
+    for inp in inputs:
+        for line in inp.read_text().splitlines():
+            line = line.split("#", 1)[0]
+            for name, (prefix, _) in CAPS.items():
+                m = re.match(rf"\s*{prefix}\.maxiter\s*=\s*(\d+)", line)
+                if m:
+                    caps[name] = int(m.group(1))
+    return caps
+
+
+def parse_logs(run_dir: Path) -> dict:
+    logs = sorted(run_dir.glob("kynema_sgf.*.log"), key=os.path.getmtime)
+    if not logs:
+        raise SystemExit(f"no kynema_sgf.*.log in {run_dir}")
+    steps = {}  # step -> record; a restarted job overwrites the steps it repeats
+    finalized = False
+    for log in logs:
+        cur = None
+        finalized = False
+        with open(log, errors="replace") as f:
+            for line in f:
+                m = STEP_RE.match(line)
+                if m:
+                    cur = {"dt": to_float(m.group(2)), "t": to_float(m.group(4)), "solvers": {}}
+                    steps[int(m.group(1))] = cur
+                    continue
+                if cur is None:
+                    continue
+                m = CFL_RE.match(line)
+                if m:
+                    cur["cfl"] = to_float(m.group(1))
+                    continue
+                m = SOLVER_RE.match(line)
+                if m:
+                    cur["solvers"][m.group(1)] = (int(m.group(2)), to_float(m.group(3)), to_float(m.group(4)))
+                    continue
+                m = WALL_RE.search(line)
+                if m:
+                    cur["wall"] = to_float(m.group(2))
+                    continue
+                if FINALIZED_RE.match(line):
+                    finalized = True
+    return {"logs": [p.name for p in logs], "steps": steps, "finalized": finalized}
+
+
+def summarize(values):
+    values = [v for v in values if v is not None]
+    if not values:
+        return None
+    return {
+        "min": min(values),
+        "max": max(values),
+        "mean": statistics.fmean(values),
+        "median": statistics.median(values),
+    }
+
+
+def checks_and_performance(parsed: dict, caps: dict, info: dict, cores_per_node: int) -> tuple:
+    steps = [parsed["steps"][k] for k in sorted(parsed["steps"])]
+    walls = [s.get("wall") for s in steps if s.get("wall") is not None]
+    nodes = int(info["nodes"]) if info.get("nodes", "").isdigit() else None
+    ranks = int(info["ranks"]) if info.get("ranks", "").isdigit() else None
+    wall_s = sum(walls)
+    perf = {
+        "steps": len(walls),
+        "wall_s": wall_s,
+        "s_per_step_mean": statistics.fmean(walls) if walls else None,
+        "s_per_step_median": statistics.median(walls) if walls else None,
+        "nodes": nodes,
+        "ranks": ranks,
+        "core_hours": wall_s * nodes * cores_per_node / 3600.0 if nodes else None,
+    }
+
+    solvers = {}
+    for name in sorted({n for s in steps for n in s["solvers"]}):
+        rows = [s["solvers"][name] for s in steps if name in s["solvers"]]
+        iters = [r[0] for r in rows]
+        rel = [r[2] / r[1] for r in rows if r[1] and r[2] is not None and r[1] > 0]
+        entry = {
+            "iters_mean": statistics.fmean(iters),
+            "iters_max": max(iters),
+            "final_residual_max": max((r[2] for r in rows if r[2] is not None), default=None),
+            "relative_residual_max": max(rel) if rel else None,
+        }
+        if name in caps:
+            entry["iteration_cap"] = caps[name]
+            entry["cap_hits"] = sum(1 for i in iters if i >= caps[name])
+        solvers[name] = entry
+
+    last = steps[-1] if steps else {}
+    checks = {
+        "completed": parsed["finalized"],
+        "final_time": last.get("t"),
+        "dt": summarize([s.get("dt") for s in steps]),
+        "cfl": summarize([s.get("cfl") for s in steps]),
+        "solvers": solvers,
+        "logs": parsed["logs"],
+    }
+    return perf, checks
+
+
+def read_metrics(post_dir: Path, case: dict) -> dict:
+    metrics = {}
+    for name in case.get("scalars_csv", []):
+        path = post_dir / name
+        if not path.exists():
+            print(f"WARNING: {path} not found")
+            continue
+        with open(path, newline="") as f:
+            for row in csv.DictReader(f):
+                v = to_float(row.get("value", ""))
+                if v is not None:
+                    metrics[row["quantity"]] = v
+    report = case.get("turbine_report_csv")
+    if report:
+        path = post_dir / report
+        if path.exists():
+            with open(path, newline="") as f:
+                for row in csv.DictReader(f):
+                    for col, suffix in [("run", "mean"), ("reference", "reference"), ("difference_pct", "diff_pct")]:
+                        v = to_float(row.get(col, ""))
+                        if v is not None:
+                            metrics[f"{row['quantity']}_{suffix}"] = v
+        else:
+            print(f"WARNING: {path} not found")
+    return metrics
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--case", required=True, help="case id from suite.json")
+    p.add_argument("--month", required=True, help="YYYY-MM of the release the run belongs to")
+    p.add_argument("--run-dir", required=True, help="run directory with the logs and run_info.txt")
+    p.add_argument("--post-dir", required=True, help="output directory of the case's postprocessing script")
+    p.add_argument("--results-dir", default=str(DEFAULT_RESULTS), help="where the monthly records go")
+    p.add_argument("--note", default="", help="free-text note shown with this month's results")
+    args = p.parse_args()
+
+    if not re.fullmatch(r"\d{4}-\d{2}", args.month):
+        raise SystemExit("--month must look like 2027-01")
+    suite = json.loads((HERE / "suite.json").read_text())
+    cases = {c["id"]: c for c in suite["cases"]}
+    if args.case not in cases:
+        raise SystemExit(f"unknown case {args.case}; known: {', '.join(cases)}")
+    case = cases[args.case]
+    run_dir, post_dir = Path(args.run_dir), Path(args.post_dir)
+
+    info = read_run_info(run_dir)
+    parsed = parse_logs(run_dir)
+    perf, checks = checks_and_performance(parsed, read_caps(run_dir), info, suite["cores_per_node"])
+
+    plots_path = post_dir / case["plots_json"]
+    plots = json.loads(plots_path.read_text())["plots"] if plots_path.exists() else []
+    if not plots:
+        print(f"WARNING: no plots in {plots_path}")
+
+    record = {
+        "case": args.case,
+        "month": args.month,
+        "collected": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "run_date": info.get("date"),
+        "kynema_sgf_sha": info.get("kynema-sgf SHA"),
+        "build": info.get("build"),
+        "job": info.get("job"),
+        "qos": info.get("qos"),
+        "note": args.note,
+        "performance": perf,
+        "checks": checks,
+        "metrics": read_metrics(post_dir, case),
+        "plots": plots,
+    }
+    out = Path(args.results_dir) / args.month / f"{args.case}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(record, separators=(",", ":")) + "\n")
+    s = perf["s_per_step_mean"]
+    print(f"{args.case} {args.month}: {perf['steps']} steps, "
+          f"{s:.3g} s/step" if s else f"{args.case} {args.month}: no timed steps", end="")
+    print(f", completed={checks['completed']}, {len(record['metrics'])} metrics, {len(plots)} plots -> {out}")
+
+
+if __name__ == "__main__":
+    main()

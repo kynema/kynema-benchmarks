@@ -25,6 +25,7 @@ import numpy as np
 
 CASE_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(CASE_DIR.parent / "postprocessing_common"))
+sys.path.insert(0, str(CASE_DIR.parents[1] / "regression_tools"))
 import ablplots  # noqa: E402
 
 # Large-eddy turnover time used by Sullivan and Patton (2011) [s]. The
@@ -71,7 +72,7 @@ def main():
 
     readData, planarAverageTools = ablplots.import_abltools(args.abltools)
     plt = ablplots.setup_matplotlib(args.latex)
-    from matplotlib.backends.backend_pdf import PdfPages
+    from plot_record import RecordingPdfPages
 
     ref = load_reference(args.ref_dir)
     stats = ablplots.Stats(readData, args.stats_dir, args.format)
@@ -140,7 +141,7 @@ def main():
 
     z_label = r"$z (\mathrm{m})$"
     zi_label = r"$z/z_i$"
-    with PdfPages(out_dir / "abl_unstable.pdf") as pdf:
+    with RecordingPdfPages(out_dir / "abl_unstable.pdf", run_label=args.label) as pdf:
         page(w.hvelmag_cell[0], z, r"$U_h (\mathrm{m/s})$", z_label, [1.0, 1.62], [0.0, 1500.0])
         page(w.windDir_cell[0], z, r"$\varphi (^{\circ})$", z_label, None, [0.0, 1500.0])
         page(

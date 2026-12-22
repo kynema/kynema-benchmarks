@@ -26,6 +26,7 @@ import numpy as np
 
 CASE_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(CASE_DIR.parent / "postprocessing_common"))
+sys.path.insert(0, str(CASE_DIR.parents[1] / "regression_tools"))
 import ablplots  # noqa: E402
 
 # Eddy turnover time used by the paper routine [s]. The averaging window is
@@ -92,7 +93,7 @@ def main():
 
     readData, planarAverageTools = ablplots.import_abltools(args.abltools)
     plt = ablplots.setup_matplotlib(args.latex)
-    from matplotlib.backends.backend_pdf import PdfPages
+    from plot_record import RecordingPdfPages
 
     stats = ablplots.Stats(readData, args.stats_dir, args.format)
     w = stats.window_mean(planarAverageTools, t_start, t_end, args.z0, args.kappa)
@@ -160,7 +161,7 @@ def main():
     shear_ref = np.column_stack(
         [ref["uw_r"][:, 0], np.sqrt(np.square(ref["uw_r"][:, 1]) + np.square(ref["vw_r"][:, 1]))]
     )
-    with PdfPages(out_dir / "abl_neutral.pdf") as pdf:
+    with RecordingPdfPages(out_dir / "abl_neutral.pdf", run_label=args.label) as pdf:
         page(w.windDir_cell[0], ref["wind_dir"], r"$\varphi (^{\circ})$", [0.0, 25.0], [0.0, 1.4])
         page(w.windSpeed_cell[0], ref["wind_speed"], r"$U_h (\mathrm{m/s})$", [2.0, 6.0], [0.0, 1.4])
         page(w.phi_m_cell_log[0], ref["phi_m"], r"$\phi_m$", [0.0, 2.0], [0.0, 0.2])

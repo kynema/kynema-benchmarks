@@ -1,0 +1,135 @@
+{
+  "title": "Kynema-SGF monthly regression suite",
+  "machine": "Kestrel (NLR), CPU nodes with 104 cores",
+  "cores_per_node": 104,
+  "performance_change_flag_pct": 5.0,
+  "curve_change_flag": 0.02,
+  "cases": [
+    {
+      "id": "abl_stable",
+      "title": "Stable ABL (GABLS)",
+      "area": "Atmospheric boundary layer",
+      "case_dir": "atmospheric_boundary_layer/stable",
+      "website_page": null,
+      "description": "A stably stratified atmospheric boundary layer driven by a geostrophic wind with surface cooling, after Sullivan et al. (2016). The monthly run uses a 256³ mesh of the 400 m domain from a fixed initial condition and averages the profiles near the end of the run, so it is shorter and coarser than the published case but stresses the same physics.",
+      "features": ["Smagorinsky LES", "WENO-Z advection", "Coriolis and geostrophic forcing", "Surface cooling", "Plane sampling"],
+      "reference": "Sullivan et al. (2016), digitized",
+      "visual": null,
+      "plots_json": "abl_stable_plots.json",
+      "scalars_csv": ["abl_stable_scalars.csv"],
+      "metrics": [
+        {"key": "u_star", "label": "u*", "unit": "m/s", "digits": 4},
+        {"key": "z_i_max_gradient", "label": "z_i", "unit": "m", "digits": 1},
+        {"key": "L", "label": "Obukhov L", "unit": "m", "digits": 1}
+      ]
+    },
+    {
+      "id": "abl_unstable",
+      "title": "Unstable ABL (Sullivan & Patton)",
+      "area": "Atmospheric boundary layer",
+      "case_dir": "atmospheric_boundary_layer/unstable",
+      "website_page": null,
+      "description": "A convective boundary layer with a prescribed surface heat flux and weak geostrophic wind, after Sullivan and Patton (2011). The monthly run is shortened from the published case and compares the mean temperature, heat flux, velocity variances and skewness, and the growth of the inversion height.",
+      "features": ["One-equation KSGS model", "WENO-Z advection", "Surface heat flux", "Capping inversion"],
+      "reference": "Sullivan & Patton (2011), 1024³ case, digitized",
+      "visual": null,
+      "plots_json": "abl_unstable_plots.json",
+      "scalars_csv": ["abl_unstable_scalars.csv"],
+      "metrics": [
+        {"key": "z_i", "label": "z_i", "unit": "m", "digits": 1},
+        {"key": "w_star", "label": "w*", "unit": "m/s", "digits": 4}
+      ]
+    },
+    {
+      "id": "abl_neutral",
+      "title": "Neutral ABL (Berg et al.)",
+      "area": "Atmospheric boundary layer",
+      "case_dir": "atmospheric_boundary_layer/neutral",
+      "website_page": "../atmospheric_boundary_layer/neutral/README.html",
+      "description": "A conventionally neutral boundary layer driven by a 5 m/s geostrophic wind under a capping inversion, after Berg et al. (2020). The monthly run uses Berg's mesh B (5 m by 5 m by 4.87 m cells) and compares profiles averaged over 55–65 eddy turnover times with Berg's results on the same mesh.",
+      "features": ["One-equation KSGS model", "WENO-Z advection", "Geostrophic forcing and Coriolis", "Capping inversion"],
+      "reference": "Berg et al. (2020), meshes A–D, digitized",
+      "visual": null,
+      "plots_json": "abl_neutral_plots.json",
+      "scalars_csv": ["abl_neutral_scalars.csv"],
+      "metrics": [
+        {"key": "u_star", "label": "u*", "unit": "m/s", "digits": 4},
+        {"key": "z_i", "label": "z_i", "unit": "m", "digits": 1},
+        {"key": "T_E", "label": "T_E", "unit": "s", "digits": 0}
+      ]
+    },
+    {
+      "id": "abl_convective_nrel5mw",
+      "title": "Convective ABL for the NREL 5MW inflow",
+      "area": "Atmospheric boundary layer",
+      "case_dir": "atmospheric_boundary_layer/convective_abl_nrel5mw",
+      "website_page": "../atmospheric_boundary_layer/convective_abl_nrel5mw/README.html",
+      "description": "The convective precursor that supplies inflow to the NREL 5MW actuator line cases. Besides the boundary-layer profiles, the run writes boundary planes that the two turbine cases read, so a change here shows up in all three.",
+      "features": ["One-equation KSGS model", "Coriolis", "Boundary-plane output", "Line and plane sampling", "ABL statistics"],
+      "reference": "Earlier AMR-Wind run of the same input",
+      "visual": {"type": "image", "src": "atmospheric_boundary_layer/convective_abl_nrel5mw/results/XYdomain_15000.png", "caption": "Hub-height horizontal velocity at t = 15,000 s"},
+      "plots_json": "convective_abl_plots.json",
+      "scalars_csv": ["report_scalars.csv"],
+      "metrics": [
+        {"key": "ustar", "label": "u*", "unit": "m/s", "digits": 4},
+        {"key": "zi", "label": "z_i", "unit": "m", "digits": 1}
+      ]
+    },
+    {
+      "id": "alm_nrel5mw_openfast",
+      "title": "NREL 5MW actuator line, OpenFAST (BeamDyn)",
+      "area": "Actuator line",
+      "case_dir": "actuator_line/NREL5MW_ALM_BD",
+      "website_page": "../actuator_line/NREL5MW_ALM_BD/README.html",
+      "description": "The NREL 5MW reference turbine as an actuator line in the convective ABL, coupled to OpenFAST with BeamDyn blades and the ROSCO controller. It restarts from the convective precursor and compares turbine power, thrust, torque, rotor speed, pitch, blade sectional loads and wake profiles with an earlier OpenFAST run.",
+      "features": ["Actuator line", "OpenFAST coupling (BeamDyn)", "ROSCO controller", "Boundary-plane inflow", "Wake sampling"],
+      "reference": "Earlier OpenFAST v4.0.2 run",
+      "visual": {"type": "image", "src": "actuator_line/NREL5MW_ALM_BD/results/images/NREL5MW_movie.gif", "caption": "Hub-height velocity through the turbine wake"},
+      "plots_json": "nrel5mw_alm_plots.json",
+      "scalars_csv": [],
+      "turbine_report_csv": "turbine_report.csv",
+      "metrics": [
+        {"key": "GenPwr_mean", "label": "Mean power", "unit": "kW", "digits": 0},
+        {"key": "RotThrust_mean", "label": "Mean thrust", "unit": "kN", "digits": 1},
+        {"key": "GenPwr_diff_pct", "label": "Power vs reference", "unit": "%", "digits": 2}
+      ]
+    },
+    {
+      "id": "alm_nrel5mw_kynema_fmb",
+      "title": "NREL 5MW actuator line, Kynema-FMB",
+      "area": "Actuator line",
+      "case_dir": "actuator_line/NREL5MW_ALM_KYNEMA",
+      "website_page": null,
+      "description": "The same turbine, inflow and controller as the OpenFAST case, with the turbine structure modeled by Kynema-FMB. There are no reference results for this model yet, so its results are compared with the OpenFAST case's (a code-to-code comparison) and with its own earlier months.",
+      "features": ["Actuator line", "Kynema-FMB coupling", "ROSCO controller", "Boundary-plane inflow"],
+      "reference": "OpenFAST case results (code-to-code)",
+      "visual": {"type": "image", "src": "actuator_line/NREL5MW_ALM_BD/results/images/turbineHH_INST_15900.png", "caption": "Hub-height velocity behind the NREL 5MW rotor (image from the OpenFAST case, same turbine and inflow)"},
+      "plots_json": "nrel5mw_alm_plots.json",
+      "scalars_csv": [],
+      "turbine_report_csv": "turbine_report.csv",
+      "metrics": [
+        {"key": "GenPwr_mean", "label": "Mean power", "unit": "kW", "digits": 0},
+        {"key": "RotThrust_mean", "label": "Mean thrust", "unit": "kN", "digits": 1},
+        {"key": "GenPwr_diff_pct", "label": "Power vs OpenFAST", "unit": "%", "digits": 2}
+      ]
+    },
+    {
+      "id": "breaking_waves",
+      "title": "Breaking waves",
+      "area": "Multiphase",
+      "case_dir": "multiphase/breaking_waves",
+      "website_page": null,
+      "description": "A steep deep-water wave (third-order profile, steepness ε = ak = 0.4) that overturns, plunges and entrains air, after Kuhn et al. (2023) and Iafrati (2009). The water and air are resolved with the mass-momentum consistent volume-of-fluid method at a density ratio of 800 on a uniform grid. The run compares the decay of the total mechanical energy with Iafrati's results and earlier 1.95 mm uniform-grid runs.",
+      "features": ["Volume of fluid (mass-momentum consistent)", "Two-phase transport", "Air entrainment", "hypre projections at density ratio 800"],
+      "reference": "Iafrati (2009); Kynema-SGF (AMR-Wind) uniform 1.95 mm runs (2023)",
+      "visual": {"type": "video", "src": "multiphase/breaking_waves/results/images/breaking_waves_uniform512_minmod.mp4", "poster": "multiphase/breaking_waves/results/images/breaking_waves_uniform512_minmod.png", "caption": "Water surface colored by velocity magnitude, 1.95 mm uniform grid (2023)"},
+      "plots_json": "breaking_waves_plots.json",
+      "scalars_csv": ["breaking_waves_scalars.csv"],
+      "metrics": [
+        {"key": "onset_tstar_E_below_0.8", "label": "Breaking onset t*", "unit": "", "digits": 3},
+        {"key": "decay_rate_tstar_3.5_6", "label": "Energy decay rate", "unit": "1/t*", "digits": 4},
+        {"key": "E_star_t2.5", "label": "E* at 2.5 s", "unit": "", "digits": 4}
+      ]
+    }
+  ]
+}

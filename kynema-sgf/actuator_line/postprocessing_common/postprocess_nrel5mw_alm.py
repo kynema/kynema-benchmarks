@@ -46,9 +46,10 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.backends.backend_pdf import PdfPages
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "regression_tools"))
+from plot_record import RecordingPdfPages  # noqa: E402
 DEFAULT_REF = os.path.join(HERE, "..", "NREL5MW_ALM_BD", "results")
 
 D = 126.0            # rotor diameter [m]
@@ -251,7 +252,7 @@ def main():
 
     # --- Plots ---
     pdfname = os.path.join(out_dir, "nrel5mw_alm.pdf")
-    with PdfPages(pdfname) as pdf:
+    with RecordingPdfPages(pdfname, run_label=label) as pdf:
         units = {"GenPwr": "kW", "RotThrust": "kN", "RotSpeed": "rpm", "BldPitch1": "deg", "RotTorq": "kN-m"}
         fig, axs = plt.subplots(len(TURB_VARS), 1, figsize=(10, 12), sharex=True)
         for ax, v in zip(axs, ["GenPwr", "RotThrust", "RotTorq", "RotSpeed", "BldPitch1"]):

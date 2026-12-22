@@ -92,3 +92,29 @@ RUN_ROOT=/scratch/$USER/regression/<month> QOS=standby \
 Node counts, wall times, the averaging window and input overrides can be set
 through environment variables (see the top of the script), for example to run
 a short test of the whole chain on a coarse grid.
+
+## Monthly results and the website
+
+[`suite.json`](suite.json) lists the cases of the monthly suite: their
+description, image or video, postprocessing outputs and headline metrics. The
+website's regression dashboard (Kynema-SGF Benchmarks → Monthly regression
+suite) is built from it.
+
+The postprocessing scripts write their figures with `RecordingPdfPages`
+([`plot_record.py`](plot_record.py)), a drop-in `PdfPages` that also saves the
+curves of every comparison plot to `<pdf name>_plots.json`. After a case is
+run and postprocessed, collect the month's record with
+
+```bash
+python collect_results.py --case abl_stable --month 2027-01 \
+    --run-dir /path/to/run --post-dir /path/to/postprocessing/output
+```
+
+which reads the solver logs and `run_info.txt` of the run (cost, time step,
+CFL, linear-solver iterations) and the postprocessing outputs (curves and
+scalars), and writes `kynema-sgf/regression_results/<month>/<case>.json`. The
+month's records are added in one pull request. When the website is built, the
+`kynema_regression` Sphinx extension (`.website_src/_ext`) compares each month
+with the previous one and the reference data and generates the dashboard and
+a page per case. To preview the website with records from another directory,
+set `KYNEMA_REGRESSION_RESULTS` to it when running `sphinx-build`.
