@@ -112,24 +112,6 @@
         {"key": "RotThrust_mean", "label": "Mean thrust", "unit": "kN", "digits": 1},
         {"key": "GenPwr_diff_pct", "label": "Power vs OpenFAST", "unit": "%", "digits": 2}
       ]
-    },
-    {
-      "id": "breaking_waves",
-      "title": "Breaking waves",
-      "area": "Multiphase",
-      "case_dir": "multiphase/breaking_waves",
-      "website_page": null,
-      "description": "A steep deep-water wave (third-order profile, steepness ε = ak = 0.4) that overturns, plunges and entrains air, after Kuhn et al. (2023) and Iafrati (2009). The water and air are resolved with the mass-momentum consistent volume-of-fluid method at a density ratio of 800 on a uniform grid. The run compares the decay of the total mechanical energy with Iafrati's results and earlier 1.95 mm uniform-grid runs.",
-      "features": ["Volume of fluid (mass-momentum consistent)", "Two-phase transport", "Air entrainment", "hypre projections at density ratio 800"],
-      "reference": "Iafrati (2009); Kynema-SGF (AMR-Wind) uniform 1.95 mm runs (2023)",
-      "visual": {"type": "video", "src": "multiphase/breaking_waves/results/images/breaking_waves_uniform512_minmod.mp4", "poster": "multiphase/breaking_waves/results/images/breaking_waves_uniform512_minmod.png", "caption": "Water surface colored by velocity magnitude, 1.95 mm uniform grid (2023)"},
-      "plots_json": "breaking_waves_plots.json",
-      "scalars_csv": ["breaking_waves_scalars.csv"],
-      "metrics": [
-        {"key": "onset_tstar_E_below_0.8", "label": "Breaking onset t*", "unit": "", "digits": 3},
-        {"key": "decay_rate_tstar_3.5_6", "label": "Energy decay rate", "unit": "1/t*", "digits": 4},
-        {"key": "E_star_t2.5", "label": "E* at 2.5 s", "unit": "", "digits": 4}
-      ]
     }
   ]
 }
