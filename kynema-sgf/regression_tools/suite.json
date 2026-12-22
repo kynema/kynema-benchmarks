@@ -10,6 +10,13 @@
       "title": "Stable ABL (GABLS)",
       "area": "Atmospheric boundary layer",
       "case_dir": "atmospheric_boundary_layer/stable",
+      "regression_input": "input_files/abl_stable_256_regression.inp",
+      "full_inputs": ["input_files/abl_stable.inp"],
+      "input_differences": {
+        "ABL.perturb_velocity": "near-surface velocity perturbations to shorten the spin-up of the shortened run (README, Monthly regression run)",
+        "ABL.deltaU": "0.5 m/s near-surface velocity perturbations to shorten the spin-up (README, Monthly regression run)",
+        "ABL.deltaV": "0.5 m/s near-surface velocity perturbations to shorten the spin-up (README, Monthly regression run)"
+      },
       "website_page": null,
       "description": "A stably stratified atmospheric boundary layer driven by a geostrophic wind with surface cooling, after Sullivan et al. (2016). The monthly run uses a 256³ mesh of the 400 m domain from a fixed initial condition and averages the profiles near the end of the run, so it is shorter and coarser than the published case but stresses the same physics.",
       "features": ["Smagorinsky LES", "WENO-Z advection", "Coriolis and geostrophic forcing", "Surface cooling", "Plane sampling"],
@@ -28,6 +35,13 @@
       "title": "Unstable ABL (Sullivan & Patton)",
       "area": "Atmospheric boundary layer",
       "case_dir": "atmospheric_boundary_layer/unstable",
+      "regression_input": "input_files/abl_unstable_regression.inp",
+      "full_inputs": ["input_files/abl_unstable.inp"],
+      "input_differences": {
+        "ABL.perturb_velocity": "near-surface velocity perturbations to shorten the spin-up of the shortened run (README, Monthly regression run)",
+        "ABL.deltaU": "0.5 m/s near-surface velocity perturbations to shorten the spin-up (README, Monthly regression run)",
+        "ABL.deltaV": "0.5 m/s near-surface velocity perturbations to shorten the spin-up (README, Monthly regression run)"
+      },
       "website_page": null,
       "description": "A convective boundary layer with a prescribed surface heat flux and weak geostrophic wind, after Sullivan and Patton (2011). The monthly run is shortened from the published case and compares the mean temperature, heat flux, velocity variances and skewness, and the growth of the inversion height.",
       "features": ["One-equation KSGS model", "WENO-Z advection", "Surface heat flux", "Capping inversion"],
@@ -45,6 +59,8 @@
       "title": "Neutral ABL (Berg et al.)",
       "area": "Atmospheric boundary layer",
       "case_dir": "atmospheric_boundary_layer/neutral",
+      "regression_input": "input_files/abl_neutral_regression.inp",
+      "full_inputs": ["input_files/abl_neutral.inp", "input_files/abl_neutral_sampling.inp"],
       "website_page": "../atmospheric_boundary_layer/neutral/README.html",
       "description": "A conventionally neutral boundary layer driven by a 5 m/s geostrophic wind under a capping inversion, after Berg et al. (2020). The monthly run uses Berg's mesh B (10 m by 10 m by 7 m cells) and compares profiles averaged over 55–65 eddy turnover times with Berg's results on the same mesh.",
       "features": ["One-equation KSGS model", "WENO-Z advection", "Geostrophic forcing and Coriolis", "Capping inversion"],
@@ -63,6 +79,12 @@
       "title": "Convective ABL for the NREL 5MW inflow",
       "area": "Atmospheric boundary layer",
       "case_dir": "atmospheric_boundary_layer/convective_abl_nrel5mw",
+      "regression_input": "input_files/convective_abl_regression.inp",
+      "full_inputs": ["input_files/convective_abl.inp", "input_files/convective_abl_bndry.inp"],
+      "input_differences": {
+        "ABL.surface_temp_rate": "removed: 0.0 is the code default",
+        "ABL.tendency_forcing": "removed: read only with mesoscale forcing input, which this case does not use"
+      },
       "website_page": "../atmospheric_boundary_layer/convective_abl_nrel5mw/README.html",
       "description": "The convective precursor that supplies inflow to the NREL 5MW actuator line cases. Besides the boundary-layer profiles, the run writes boundary planes that the two turbine cases read, so a change here shows up in all three.",
       "features": ["One-equation KSGS model", "Coriolis", "Boundary-plane output", "Line and plane sampling", "ABL statistics"],
@@ -80,6 +102,15 @@
       "title": "NREL 5MW actuator line, OpenFAST (BeamDyn)",
       "area": "Actuator line",
       "case_dir": "actuator_line/NREL5MW_ALM_BD",
+      "regression_input": "input_files/NREL5MW_ALM_BD_regression.inp",
+      "full_inputs": ["input_files/NREL5MW_ALM_BD_OFv402.inp"],
+      "input_differences": {
+        "ABL.surface_temp_rate": "removed: 0.0 is the code default",
+        "ABL.tendency_forcing": "removed: read only with mesoscale forcing input, which this case does not use",
+        "Actuator.*.use_root_correction": "removed: read only by actuator disks, not by actuator line turbines",
+        "Actuator.*.use_tip_correction": "removed: read only by actuator disks, not by actuator line turbines",
+        "Actuator.*.yaw": "removed: read only by actuator disks; the actuator line uses yaw_deg/yaw_rad"
+      },
       "website_page": "../actuator_line/NREL5MW_ALM_BD/README.html",
       "description": "The NREL 5MW reference turbine as an actuator line in the convective ABL, coupled to OpenFAST with BeamDyn blades and the ROSCO controller. It restarts from the convective precursor and compares turbine power, thrust, torque, rotor speed, pitch, blade sectional loads and wake profiles with an earlier OpenFAST run.",
       "features": ["Actuator line", "OpenFAST coupling (BeamDyn)", "ROSCO controller", "Boundary-plane inflow", "Wake sampling"],
@@ -99,6 +130,13 @@
       "title": "NREL 5MW actuator line, Kynema-FMB",
       "area": "Actuator line",
       "case_dir": "actuator_line/NREL5MW_ALM_KYNEMA",
+      "regression_input": "input_files/NREL5MW_ALM_KYNEMA_regression.inp",
+      "full_inputs": ["input_files/NREL_ALM_KYNEMA.inp"],
+      "input_differences": {
+        "ABL.surface_temp_rate": "removed: 0.0 is the code default",
+        "ABL.tendency_forcing": "removed: read only with mesoscale forcing input, which this case does not use",
+        "Actuator.*.num_struct_nodes_tower": "Kynema-SGF now requires it; the tower has no actuator points (num_points_tower = 0), as before"
+      },
       "website_page": null,
       "description": "The same turbine, inflow and controller as the OpenFAST case, with the turbine structure modeled by Kynema-FMB. There are no reference results for this model yet, so its results are compared with the OpenFAST case's (a code-to-code comparison) and with its own earlier months.",
       "features": ["Actuator line", "Kynema-FMB coupling", "ROSCO controller", "Boundary-plane inflow"],
@@ -118,6 +156,8 @@
       "title": "Turbulent channel, immersed-boundary walls (Reτ = 395)",
       "area": "Immersed boundary",
       "case_dir": "immersed_boundary/turbulent_channel_flow",
+      "regression_input": "regression/channel_re395_ib_regression.inp",
+      "full_inputs": ["cases/re395-default/inputs.inp"],
       "website_page": null,
       "description": "Pressure-driven turbulent channel flow at Reτ = 395 with walls represented by ChannelBuilder immersed boundaries, the DragForcing wall model and one level of refinement near each wall. The run spins up for 70 viscous time units from a perturbed laminar profile and averages 100 wall-parallel plane samples over the next 10, and compares the mean and RMS velocity in wall units with the DNS of Moser et al. (1999).",
       "features": ["Immersed boundaries (ChannelBuilder)", "DragForcing wall model", "Smagorinsky LES", "WENO-Z advection", "Static mesh refinement"],

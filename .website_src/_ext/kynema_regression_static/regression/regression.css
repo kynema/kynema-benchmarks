@@ -145,3 +145,4 @@ table.kr-table-compact td, table.kr-table-compact th { padding: 0.35em 0.6em; }
 .kr-small { font-size: 0.8em; }
 .kr-issues { color: var(--kr-bad); border-left-color: var(--kr-bad); }
 .kr-nowrap { white-space: nowrap; }
+.kr-note-cell { min-width: 16em; }

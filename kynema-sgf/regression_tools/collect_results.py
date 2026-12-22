@@ -14,8 +14,13 @@ ZERO_ITER_STEPS consecutive steps in which every linear solve reports 0
 iterations (how a NaN usually shows), the
 spread of the CFL number (fixed time step) or of the time step (adaptive),
 and, for every linear solve in the log, its iterations, residuals and how
-many steps reached the iteration cap. Commit the new month's files in a pull request; the website builds
-the regression dashboard from them.
+many steps reached the iteration cap; and input-file problems the log
+reports (deprecated options, options nothing read, the error a conflicting
+input stops on). The record also holds the comparison of the case's regression
+input with the full benchmark input it reduces (``compare_inputs.py``); with
+``--source`` it also marks options that version of Kynema-SGF does not read.
+Commit the new month's files in a pull request; the website builds the
+regression dashboard from them.
 
 Example (after running the case and its postprocessing script):
 
@@ -34,10 +39,14 @@ import math
 import os
 import re
 import statistics
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import compare_inputs  # noqa: E402
 DEFAULT_RESULTS = HERE.parent / "regression_results"
 
 STEP_RE = re.compile(r"^Step:\s+(\d+)\s+dt:\s+(\S+)\s+Time:\s+(\S+)\s+to\s+(\S+)")
@@ -55,6 +64,14 @@ FPE_RE = re.compile(r"Erroneous arithmetic operation|floating point exception|SI
 # consecutive steps in which every solve in the table reports 0 iterations
 # count as a NaN.
 ZERO_ITER_STEPS = 10
+
+# Input-file problems the solver reports: options it reads under an old name
+# (a deprecation warning), options nothing read (AMReX lists them at
+# finalization), and the error a conflicting input stops on.
+DEPRECATED_RE = re.compile(r"deprecat", re.I)
+UNUSED_HEADER = "Unused ParmParse Variables:"
+UNUSED_RE = re.compile(r"^\s*\[TOP\]::(\S+?)\(nvals")
+ERROR_RE = re.compile(r"what\(\):\s*(.+)|^(?:amrex::Abort::\d+::\s*|ERROR:\s*)(.+)")
 
 # MLMG's default iteration cap (MLMGOptions::m_max_iter)
 DEFAULT_MAXITER = 200
@@ -153,11 +170,31 @@ def parse_logs(run_dir: Path) -> dict:
     steps = {}  # step -> record; a restarted job overwrites the steps it repeats
     finalized = False
     nonfinite = {"count": 0, "first": None}
+    deprecated, unused, errors = [], set(), []
     for log in logs:
         cur = None
         finalized = False
+        in_unused = False
         with open(log, errors="replace") as f:
             for lineno, line in enumerate(f, 1):
+                if line.startswith(UNUSED_HEADER):
+                    in_unused = True
+                    continue
+                if in_unused:
+                    m = UNUSED_RE.match(line)
+                    if m:
+                        unused.add(m.group(1))
+                        continue
+                    in_unused = False
+                if DEPRECATED_RE.search(line):
+                    text = line.strip()[:240]
+                    if text not in deprecated:
+                        deprecated.append(text)
+                m = ERROR_RE.search(line)
+                if m:
+                    text = (m.group(1) or m.group(2)).strip()[:240]
+                    if text not in errors:
+                        errors.append(text)
                 if NONFINITE_RE.search(line) or FPE_RE.search(line):
                     nonfinite["count"] += 1
                     if nonfinite["first"] is None:
@@ -184,7 +221,8 @@ def parse_logs(run_dir: Path) -> dict:
                 if FINALIZED_RE.match(line):
                     finalized = True
     return {"logs": [p.name for p in logs], "steps": steps, "finalized": finalized,
-            "nonfinite": nonfinite}
+            "nonfinite": nonfinite,
+            "inputs": {"deprecated": deprecated, "unused": sorted(unused), "errors": errors}}
 
 
 def summarize(values):
@@ -297,6 +335,7 @@ def checks_and_performance(parsed: dict, params: dict, info: dict, cores_per_nod
         "stop": stop_check(parsed, params),
         "nonfinite": parsed["nonfinite"],
         "zero_iterations": zero_iteration_runs(parsed["steps"]),
+        "inputs": parsed["inputs"],
         "dt_mode": "fixed" if fixed_dt > 0 else "adaptive",
         "fixed_dt": fixed_dt if fixed_dt > 0 else None,
         "target_cfl": param_float(params, "time.cfl", 0.5) if fixed_dt <= 0 else None,
@@ -343,6 +382,9 @@ def main():
     p.add_argument("--post-dir", required=True, help="output directory of the case's postprocessing script")
     p.add_argument("--results-dir", default=str(DEFAULT_RESULTS), help="where the monthly records go")
     p.add_argument("--note", default="", help="free-text note shown with this month's results")
+    p.add_argument("--source", type=Path,
+                   help="src directory of the Kynema-SGF source the run was built from, for "
+                        "the input comparison (see compare_inputs.py)")
     args = p.parse_args()
 
     if not re.fullmatch(r"\d{4}-\d{2}", args.month):
@@ -378,6 +420,17 @@ def main():
         "metrics": read_metrics(post_dir, case),
         "plots": plots,
     }
+    known = compare_inputs.source_names(args.source) if args.source else None
+    diff = compare_inputs.compare_case(case, known)
+    if diff is not None:
+        routine = {"mesh", "time", "output", "postprocessing", "paths"}
+        record["input_diff"] = {
+            "regression_input": diff["regression_input"],
+            "full_inputs": diff["full_inputs"],
+            "source_checked": known is not None,
+            "counts": diff["counts"],
+            "differences": [d for d in diff["differences"] if d["category"] not in routine],
+        }
     out = Path(args.results_dir) / args.month / f"{args.case}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(record, separators=(",", ":")) + "\n")
@@ -387,6 +440,7 @@ def main():
     print(f", completed={checks['completed']}, reached stop={checks['stop']['reached']}, "
           f"NaN/Inf lines={checks['nonfinite']['count']}, "
           f"all-zero-iteration steps={checks['zero_iterations']['steps']}, "
+          f"input issues={sum(len(v) for v in checks['inputs'].values())}, "
           f"cap hits={sum(v.get('cap_hits', 0) for v in checks['solvers'].values())}, "
           f"{len(record['metrics'])} metrics, {len(plots)} plots -> {out}")
 

@@ -220,8 +220,9 @@ def _g(v):
     return f"{v:.6g}" if isinstance(v, (int, float)) else "?"
 
 
-def run_issues(checks):
-    """Reasons a run needs attention, from its record's checks.
+def run_issues(checks, input_diff=None):
+    """Reasons a run needs attention, from its record's checks and the
+    comparison of its input with the full benchmark input.
 
     Records collected before a check existed lack its fields and pass it.
     """
@@ -247,6 +248,18 @@ def run_issues(checks):
         if s.get("cap_hits"):
             issues.append(f"{name.replace('_', ' ')} reached its {s.get('iteration_cap')}-iteration cap "
                           f"at {s['cap_hits']} step{'s' if s['cap_hits'] != 1 else ''}")
+    inputs = checks.get("inputs") or {}
+    if inputs.get("errors"):
+        issues.append(f"stopped on an input error: {inputs['errors'][0]}")
+    if inputs.get("deprecated"):
+        n = len(inputs["deprecated"])
+        issues.append(f"{n} deprecated option{'s' if n != 1 else ''} in the input")
+    if inputs.get("unused"):
+        n = len(inputs["unused"])
+        issues.append(f"{n} input option{'s' if n != 1 else ''} not read by the code")
+    n = ((input_diff or {}).get("counts") or {}).get("unexpected", 0)
+    if n:
+        issues.append(f"{n} unexpected difference{'s' if n != 1 else ''} from the full benchmark input")
     return issues
 
 
@@ -274,7 +287,7 @@ def timestep_note(checks):
 def case_status(latest, comparisons, suite):
     if latest is None:
         return "pending"
-    if run_issues(latest["checks"]):
+    if run_issues(latest["checks"], latest.get("input_diff")):
         return "attention"
     perf = comparisons.get("perf_change_pct")
     curve = comparisons.get("curve_change_max")
@@ -324,7 +337,7 @@ def build_case(case, recs, suite):
             "ranks": m["record"]["performance"].get("ranks"),
             "completed": m["record"]["checks"].get("completed"),
             "cap_hits": sum(s.get("cap_hits", 0) for s in m["record"]["checks"].get("solvers", {}).values()),
-            "issues": run_issues(m["record"]["checks"]),
+            "issues": run_issues(m["record"]["checks"], m["record"].get("input_diff")),
             "timestep": timestep_note(m["record"]["checks"]),
             "metrics": {mm["key"]: m["record"]["metrics"].get(mm["key"]) for mm in case["metrics"]},
             "curve_change_max": m["comparison"]["curve_change_max"],

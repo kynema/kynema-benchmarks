@@ -321,7 +321,7 @@
     root.appendChild(el("p", { class: "kr-footnote", text:
       `Changes are relative to each case's previous monthly run. Time per step and core-hours are flagged when they change by more than ${flag}%; ` +
       `result curves are flagged when any curve differs from the previous month by more than ${fmtRel(suite.curve_change_flag)} (relative L2). ` +
-      "A run needs attention if it did not finish, stopped before its stop time or step, printed a NaN or Inf, had every linear solve report 0 iterations for 10 or more steps in a row (how a NaN usually shows), or had any linear solve reach its iteration cap. " +
+      "A run needs attention if it did not finish, stopped before its stop time or step, printed a NaN or Inf, had every linear solve report 0 iterations for 10 or more steps in a row (how a NaN usually shows), had any linear solve reach its iteration cap, or if its input stopped the run, uses deprecated options, sets options the code does not read, or differs unexpectedly from the full benchmark input. " +
       `Runs on ${suite.machine}.` }));
   }
 
@@ -600,6 +600,49 @@
     ]))));
     wrap.appendChild(el("div", { class: "kr-table-wrap" }, t));
     wrap.appendChild(el("p", { class: "kr-footnote", text: "Checks for " + monthName(latest.record.month) + ". Logs: " + (ch.logs || []).join(", ") }));
+    wrap.appendChild(inputsBlock(latest.record));
+    return wrap;
+  }
+
+  // What the solver log says about the input, and how the regression input
+  // differs from the full benchmark input it reduces.
+  function inputsBlock(rec) {
+    const wrap = el("div");
+    wrap.appendChild(el("h3", { text: "Input file" }));
+    const inp = rec.checks.inputs;
+    if (!inp) {
+      wrap.appendChild(el("p", { class: "kr-muted", text: "This record predates the input checks." }));
+    } else {
+      const rows = [
+        ["Input errors", inp.errors], ["Deprecated options", inp.deprecated], ["Options not read by the code", inp.unused],
+      ];
+      wrap.appendChild(el("div", { class: "kr-runinfo" }, rows.map(([k, v]) =>
+        el("span", { class: v.length ? "kr-worse" : "" }, [el("span", { class: "kr-muted", text: k + " " }), v.length ? String(v.length) : "none"]))));
+      rows.filter(([, v]) => v.length).forEach(([k, v]) => {
+        wrap.appendChild(el("p", { class: "kr-small", text: k + ":" }));
+        wrap.appendChild(el("ul", { class: "kr-small" }, v.map(x => el("li", {}, el("code", { text: x })))));
+      });
+    }
+    const d = rec.input_diff;
+    if (d) {
+      const counts = Object.entries(d.counts || {}).map(([k, n]) => `${k.replace("_", " ")} ${n}`).join(", ") || "identical";
+      wrap.appendChild(el("p", {}, [el("span", { text: "Compared with the full benchmark input (" }),
+        el("code", { text: d.full_inputs.join(" + ") }), el("span", { text: `): ${counts}.` })]));
+      if (d.differences.length) {
+        const t = el("table", { class: "kr-table kr-table-compact" });
+        t.appendChild(el("thead", {}, el("tr", {}, ["Kind", "Option", "Full input", "Regression input", "Note"].map(x => el("th", { text: x })))));
+        t.appendChild(el("tbody", {}, d.differences.map(x => el("tr", {}, [
+          el("td", { class: x.category === "unexpected" ? "kr-worse" : "", text: x.category.replace("_", " ") }),
+          el("td", {}, el("code", { text: x.key })),
+          el("td", { text: x.full === null ? "–" : x.full }), el("td", { text: x.regression === null ? "–" : x.regression }),
+          el("td", { class: "kr-muted kr-small kr-note-cell", text: x.note || "" }),
+        ]))));
+        wrap.appendChild(el("div", { class: "kr-table-wrap" }, t));
+      }
+      wrap.appendChild(el("p", { class: "kr-footnote", text: "Mesh, time, output, post-processing and path differences are expected and not listed. " +
+        "Unexpected differences should be documented in the case's input_differences in suite.json." +
+        (d.source_checked ? "" : " Options the code does not read were not looked up for this record.") }));
+    }
     return wrap;
   }
 

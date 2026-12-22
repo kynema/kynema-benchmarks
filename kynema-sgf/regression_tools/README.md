@@ -143,6 +143,48 @@ input file in the run directory and the overrides in `run_info.txt`:
   range and spread (standard deviation over mean) of the CFL number; with an
   adaptive one, those of the time step.
 
-A run whose record fails any of the first four checks is marked *Needs
+A run whose record fails any of the first four checks, or the input checks below, is marked *Needs
 attention* on the dashboard, with the reasons; the time-step variability is
 shown with every run.
+
+### Input checks
+
+The monthly runs double as checks of their input files against the version
+of Kynema-SGF they ran. `collect_results.py` reads three things from the
+solver log:
+
+- **Input errors**: the message a run stops on, such as a conflict between
+  two options.
+- **Deprecated options**: the warnings Kynema-SGF prints for options it still
+  reads under an old name.
+- **Options not read by the code**: the list AMReX prints at the end of a run
+  ("Unused ParmParse Variables"): removed, renamed or misspelled options.
+
+It then compares the case's regression input with the full benchmark input
+it reduces, with `compare_inputs.py`. `suite.json` names both for each case
+(`regression_input`, `full_inputs`). The comparison sorts every difference
+into mesh, time, output, post-processing, paths (restart and boundary files,
+models, libraries), renamed options, options the code does not read, and
+differences documented in the case's `input_differences` (with the reason);
+anything else is *unexpected*. A run with an input error, a deprecated or
+unread option, or an unexpected difference needs attention. Give
+`--source <Kynema-SGF checkout>/src`, the source the run was built from, to
+find options that version does not read (`build_kynema_sgf.sh` leaves it in
+the Spack environment as `kynema-sgf/src`):
+
+```bash
+python collect_results.py --case abl_stable --month 2027-01 \
+    --run-dir <run> --post-dir <postprocessing> --source <env>/kynema-sgf/src
+```
+
+`compare_inputs.py` also runs on its own, for one case or the whole suite,
+and exits with status 1 if any difference is unexpected:
+
+```bash
+python compare_inputs.py --source <env>/kynema-sgf/src
+python compare_inputs.py --case alm_nrel5mw_openfast --all-categories
+```
+
+The full benchmark inputs themselves are not run; they are compared through
+their regression variants. When a full input is updated, rerun the
+comparison.
