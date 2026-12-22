@@ -67,10 +67,18 @@ python postprocessing/plot_abl_stable.py <run directory>/post_processing \
 
 The random temperature perturbations are seeded by MPI rank, so the initial
 condition depends on the number of ranks. The input sets 1024 boxes
-(`amr.max_grid_size = 32`, `amr.max_grid_size_z = 16`); run with **1024 MPI
-ranks** (for example 10 Kestrel CPU nodes) so that every run starts from the same
-initial condition. If the rank count changes, start a new baseline.
+(`amr.max_grid_size = 32`, `amr.max_grid_size_z = 16`); run with **512 MPI
+ranks on 5 Kestrel CPU nodes** so that every run starts from the same initial
+condition. If the rank count changes, start a new baseline.
 
-The cost has not been measured at this size. Scaled from the 512³ timing in [`performance/README.md`](performance/README.md)
-it is roughly 0.6 s per step on 1024 ranks, about 18 h of wall time and 20k
-core-hours; measure it with the scaling test in [`performance/README.md`](performance/README.md) before relying on it.
+```bash
+sbatch --nodes=5 --ntasks=512 --time=12:00:00 --qos=standby --job-name=abl-stable \
+    --export=ALL,KYNEMA_SGF_EXE=<kynema_sgf>,INPUT=input_files/abl_stable_256_regression.inp,RUN_DIR=<run directory> \
+    ../../regression_tools/kestrel/run_case.sbatch
+```
+
+The scaling test of December 2026 (Kynema-SGF 14b94f90, 250 steps per layout)
+measured 0.24 s per step on 5 nodes: about 7.7 h of wall time and 4,000
+core-hours for the full run. 512 ranks was the cheapest layout and also the
+fastest; 1024 ranks on 10 nodes (0.43 s per step) and 2048 ranks on 20 nodes
+(0.27 s per step) were slower or no faster at several times the cost.

@@ -131,17 +131,58 @@ def is_profile(series: list, ylabel: str) -> bool:
     return ylabel.strip().lower().startswith(("z", "height"))
 
 
+def _is_guide(ln) -> bool:
+    """An unlabeled constant line (axhline, axvline): a marker, not data."""
+
+    if not ln.get_label().startswith("_"):
+        return False
+    x = np.asarray(ln.get_xdata(), dtype=float)
+    y = np.asarray(ln.get_ydata(), dtype=float)
+    return x.size <= 2 or np.ptp(x) == 0 or np.ptp(y) == 0
+
+
+def _data_lines(ax) -> list:
+    return [ln for ln in ax.get_lines()
+            if len(np.atleast_1d(ln.get_xdata())) > 1 and not _is_guide(ln)]
+
+
+def _labels(ax, lines) -> list:
+    """Line labels; unlabeled lines take the legend's texts or, failing that,
+    the labels of a panel of the same figure with as many lines (subplots
+    that share one legend)."""
+
+    labels = [ln.get_label() for ln in lines]
+    if not all(lab.startswith("_") for lab in labels):
+        return labels
+    legend = ax.get_legend()
+    if legend is not None:
+        texts = [t.get_text() for t in legend.get_texts()]
+        return texts + labels[len(texts):]
+    for other in ax.figure.axes:
+        if other is ax:
+            continue
+        other_lines = _data_lines(other)
+        other_labels = [ln.get_label() for ln in other_lines]
+        if len(other_lines) == len(lines) and not any(lab.startswith("_") for lab in other_labels):
+            return other_labels
+    return labels
+
+
+def _is_run(label: str, run_label: str | None) -> bool:
+    if label.startswith("_"):
+        return True
+    if run_label is None:
+        return False
+    return label == run_label or label.startswith((run_label + ",", run_label + " "))
+
+
 def axes_record(ax, run_label: str | None, title: str) -> dict | None:
     """Return the lines of one axes, or None when it holds no data lines."""
 
-    lines = [ln for ln in ax.get_lines() if len(np.atleast_1d(ln.get_xdata())) > 1]
+    lines = _data_lines(ax)
     if not lines:
         return None
-    labels = [ln.get_label() for ln in lines]
-    legend = ax.get_legend()
-    if legend is not None and all(lab.startswith("_") for lab in labels):
-        texts = [t.get_text() for t in legend.get_texts()]
-        labels = texts + labels[len(texts):]
+    labels = _labels(ax, lines)
 
     series = []
     for n, (ln, lab) in enumerate(zip(lines, labels)):
@@ -151,7 +192,7 @@ def axes_record(ax, run_label: str | None, title: str) -> dict | None:
             continue
         x, y = _thin(x, y)
         unlabeled = lab.startswith("_")
-        role = "run" if (unlabeled or (run_label is not None and lab == run_label)) else "reference"
+        role = "run" if _is_run(lab, run_label) else "reference"
         series.append({
             "label": f"line {n + 1}" if unlabeled else lab,
             "role": role,
@@ -173,7 +214,8 @@ def axes_record(ax, run_label: str | None, title: str) -> dict | None:
     # profiles (y is a height), the y label for histories and other curves.
     name = plain_label(ax.get_title()) or ((xlabel if is_profile(series, ylabel) else ylabel) or xlabel or ylabel)
     return {
-        "id": _slug(f"{title} {name}") or "plot",
+        # keep the quantity whole: shorten the figure title instead
+        "id": "_".join(filter(None, [_slug(title)[:36].rstrip("_"), _slug(name)])) or "plot",
         "title": f"{title}: {name}" if title and name and title != name else (title or name),
         "xlabel": xlabel,
         "ylabel": ylabel,

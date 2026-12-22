@@ -143,6 +143,22 @@ def metmast(ppeng, ppdir, tstart, out_dir):
                        "linesampler": tasks})
 
 
+def plane_time_indices(ncfile, avgt):
+    """Indices of the plane file's samples in [avgt[0], avgt[1]), as a list."""
+
+    import netCDF4
+    import numpy as np
+
+    with netCDF4.Dataset(ncfile) as nc:
+        times = np.asarray(nc.variables["time"][:], dtype=float)
+    eps = 1e-6 * max(1.0, abs(avgt[1]))
+    idx = np.flatnonzero((times >= avgt[0] - eps) & (times < avgt[1] - eps))
+    if idx.size < 2:
+        raise SystemExit(f"{ncfile}: fewer than two samples between {avgt[0]} and {avgt[1]} s "
+                         f"(file has {times[0]:g}-{times[-1]:g} s)")
+    return [int(i) for i in idx]
+
+
 def spectra(ppeng, ppdir, statsfile, avgt, out_dir):
     ppeng.spectrapoints = spectrapoints
     windspectra = []
@@ -150,16 +166,17 @@ def spectra(ppeng, ppdir, statsfile, avgt, out_dir):
     for tag, z in SPECTRA_HEIGHTS.items():
         ncfile = find_one(os.path.join(ppdir, f"XYdomain_{tag}_*.nc"), f"XY plane file at {z} m")
         group = f"Farm_XYdomain{tag}"
-        # The reference used every 5th step of every-step output, without the
-        # last time; this run writes every 5th step, so take all but the last.
-        ntimes = int(round((avgt[1] - avgt[0]) / 2.5))
+        # The reference used every 5th step of every-step output over the
+        # averaging window, without its last time; this run writes every 5th
+        # step, so take the file's samples in the window, all but the last.
+        timeindices = plane_time_indices(ncfile, avgt)
         windspectra.append({
             "name": f"spectraZ{tag}",
             "ncfile": ncfile,
             "group": group,
             "pointlocationfunction": "postproengine.spectrapoints",
             "csvfile": os.path.join(out_dir, f"time_spectra_Z{tag}.csv"),
-            "timeindices": list(range(ntimes)),
+            "timeindices": timeindices,
             "kaimal": {"ustarsource": "ablstatsfile", "ablstatsfile": statsfile, "avgt": list(avgt),
                        "csvfile": os.path.join(out_dir, f"kaimal_Z{tag}.csv"), "z": z},
         })

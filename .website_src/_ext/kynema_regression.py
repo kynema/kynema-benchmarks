@@ -147,6 +147,24 @@ def plot_comparisons(plot, prev_plot):
             d = rel_l2_vs_reference(runs[0], ref, profile)
             if d is not None:
                 out["vs_reference"][ref["label"]] = d
+    else:
+        # several run curves (e.g. averaging windows "Kynema-SGF, 600 s"):
+        # compare each with the reference of the same suffix, report the worst
+        def suffix(label):
+            sep = "," if "," in label else " "
+            return label.split(sep, 1)[1].strip() if sep in label else None
+
+        refs_by_suffix = {suffix(r["label"]): r for r in refs if suffix(r["label"])}
+        worst = {}
+        for run in runs:
+            ref = refs_by_suffix.get(suffix(run["label"]))
+            if ref is None:
+                continue
+            d = rel_l2_vs_reference(run, ref, profile)
+            name = ref["label"].split("," if "," in ref["label"] else " ", 1)[0]
+            if d is not None and d > worst.get(name, -1.0):
+                worst[name] = d
+        out["vs_reference"].update(worst)
     return out
 
 

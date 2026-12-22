@@ -19,6 +19,8 @@
 #     tower has no actuator points (num_points_tower = 0), as before
 #   - the ROSCO library path is set at run time (--set in
 #     prepare_boundary_restart.py), not hard-coded
+#   - initial rotor speed and yaw use rot_speed_radps and yaw_rad (the
+#     rpm and degree options are deprecated)
 # --- Simulation time control parameters ---
 time.stop_time                           = 16000.0             # Max (simulated) time to evolve [s]
 time.max_step                            = -1
@@ -155,10 +157,10 @@ Actuator.T0.controller_shared_library_path = ROSCO_LIB                 # Set at 
 Actuator.T0.controller_input_file          = DISCON.IN
 Actuator.T0.num_struct_nodes_blade         = 11
 Actuator.T0.num_struct_nodes_tower         = 11
-Actuator.T0.rot_speed_rpm                  = 12.1
+Actuator.T0.rot_speed_radps                = 1.2671090369  # 12.1 rpm
 Actuator.T0.generator_power_init           = 5e6
 Actuator.T0.hub_wind_vector_init           = 9.8726896031426 5.7 0.0
-Actuator.T0.yaw_deg                        = 30.
+Actuator.T0.yaw_rad                        = 0.5235987756  # 30 deg
 Actuator.T0.generator_efficiency           = 0.944
 Actuator.T0.dt                             = 0.01721763085399449
 Actuator.T0.base_position                  = 1800.0 1800.0 0.0

@@ -35,3 +35,16 @@ wall time and node-hours for the full 115,200-step run. Jobs on the standby
 partitions are limited to 1 day, so pick a layout that finishes the full run
 well within that, then set `amr.max_grid_size` and the rank count in the README
 to match.
+
+December 2026 results (Kynema-SGF 14b94f90; mean of steps 51-300):
+
+| Nodes | Ranks | s/step | Full run (h) | Node-hours |
+|------:|------:|-------:|-------------:|-----------:|
+| 1 | 104 | 1.190 | 38.1 | 38 |
+| 2 | 208 | 0.563 | 18.0 | 36 |
+| 3 | 256 | 0.420 | 13.4 | 40 |
+| 5 | 512 | 0.240 | 7.7 | 38 |
+| 10 | 1024 | 0.432 | 13.8 | 138 |
+| 20 | 2048 | 0.267 | 8.5 | 171 |
+
+The monthly run uses 512 ranks on 5 nodes.
