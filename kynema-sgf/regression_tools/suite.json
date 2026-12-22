@@ -46,7 +46,7 @@
       "area": "Atmospheric boundary layer",
       "case_dir": "atmospheric_boundary_layer/neutral",
       "website_page": "../atmospheric_boundary_layer/neutral/README.html",
-      "description": "A conventionally neutral boundary layer driven by a 5 m/s geostrophic wind under a capping inversion, after Berg et al. (2020). The monthly run uses Berg's mesh B (5 m by 5 m by 4.87 m cells) and compares profiles averaged over 55–65 eddy turnover times with Berg's results on the same mesh.",
+      "description": "A conventionally neutral boundary layer driven by a 5 m/s geostrophic wind under a capping inversion, after Berg et al. (2020). The monthly run uses Berg's mesh B (10 m by 10 m by 7 m cells) and compares profiles averaged over 55–65 eddy turnover times with Berg's results on the same mesh.",
       "features": ["One-equation KSGS model", "WENO-Z advection", "Geostrophic forcing and Coriolis", "Capping inversion"],
       "reference": "Berg et al. (2020), meshes A–D, digitized",
       "visual": null,

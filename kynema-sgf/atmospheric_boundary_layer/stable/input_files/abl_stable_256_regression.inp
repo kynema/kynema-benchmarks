@@ -108,7 +108,7 @@ incflo.verbose          =   0
 #¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨#
 #              SAMPLING                 #
 #.......................................#
-incflo.post_processing = sampling
+incflo.post_processing = sampling slices
 
 # Frequency of output for the data
 sampling.output_interval = 4800
@@ -124,3 +124,25 @@ sampling.z_plane.origin = 0.78125 0.78125 0.0
 sampling.z_plane.num_points = 256 256
 sampling.z_plane.offset_vector = 0.0 0.0 1.0
 sampling.z_plane.offsets = 9.765625 49.609375 99.609375 149.609375
+
+#¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨#
+#     SLICES (figures, as in the paper) #
+#.......................................#
+# x-z plane through the domain centre (cell centres, z < 225 m) and a horizontal plane at z = 99.6 m (cell centre), every 1800 s
+slices.type = Sampling
+slices.output_format = netcdf
+slices.output_interval = 14400
+slices.fields = velocity temperature
+slices.labels = xz_plane z_plane
+slices.xz_plane.type = PlaneSampler
+slices.xz_plane.origin = 0.78125 199.21875 0.78125
+slices.xz_plane.axis1 = 398.4375 0.0 0.0
+slices.xz_plane.axis2 = 0.0 0.0 223.4375
+slices.xz_plane.num_points = 256 144
+slices.z_plane.type = PlaneSampler
+slices.z_plane.origin = 0.78125 0.78125 0.0
+slices.z_plane.axis1 = 398.4375 0.0 0.0
+slices.z_plane.axis2 = 0.0 398.4375 0.0
+slices.z_plane.num_points = 256 256
+slices.z_plane.offset_vector = 0.0 0.0 1.0
+slices.z_plane.offsets = 99.609375

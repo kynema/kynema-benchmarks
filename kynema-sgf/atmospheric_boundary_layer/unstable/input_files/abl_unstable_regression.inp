@@ -95,3 +95,26 @@ zhi.temperature_type = "fixed_gradient"
 zhi.temperature = 0.003
 zlo.tke_type = "fixed_gradient"
 incflo.verbose          =   0
+
+#¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨#
+#     SLICES (figures, as in the paper) #
+#.......................................#
+# x-z plane through the domain centre and horizontal planes at z/z_i = 0.04, 0.1, 0.5 and 0.9 (z_i = 1088 m), every 750 s
+incflo.post_processing = slices
+slices.type = Sampling
+slices.output_format = netcdf
+slices.output_interval = 1500
+slices.fields = velocity temperature
+slices.labels = xz_plane z_plane
+slices.xz_plane.type = PlaneSampler
+slices.xz_plane.origin = 5.0 2555.0 5.0
+slices.xz_plane.axis1 = 5110.0 0.0 0.0
+slices.xz_plane.axis2 = 0.0 0.0 2150.0
+slices.xz_plane.num_points = 512 216
+slices.z_plane.type = PlaneSampler
+slices.z_plane.origin = 5.0 5.0 0.0
+slices.z_plane.axis1 = 5110.0 0.0 0.0
+slices.z_plane.axis2 = 0.0 5110.0 0.0
+slices.z_plane.num_points = 512 512
+slices.z_plane.offset_vector = 0.0 0.0 1.0
+slices.z_plane.offsets = 43.52 108.8 544.0 979.2

@@ -106,3 +106,26 @@ zhi.temperature = 0.003 # tracer is used to specify potential temperature gradie
 #              VERBOSITY                #
 #.......................................#
 incflo.verbose          =   0          # incflo_level
+
+#¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨#
+#     SLICES (figures, as in the paper) #
+#.......................................#
+# x-z plane through the domain centre and horizontal planes at z/z_i = 0.1 and 0.9 (z_i = 372 m), every 8500 s
+incflo.post_processing = slices
+slices.type = Sampling
+slices.output_format = netcdf
+slices.output_interval = 8500
+slices.fields = velocity temperature
+slices.labels = xz_plane z_plane
+slices.xz_plane.type = PlaneSampler
+slices.xz_plane.origin = 5.0 1275.0 3.5
+slices.xz_plane.axis1 = 2550.0 0.0 0.0
+slices.xz_plane.axis2 = 0.0 0.0 889.0
+slices.xz_plane.num_points = 256 128
+slices.z_plane.type = PlaneSampler
+slices.z_plane.origin = 5.0 5.0 0.0
+slices.z_plane.axis1 = 2550.0 0.0 0.0
+slices.z_plane.axis2 = 0.0 2550.0 0.0
+slices.z_plane.num_points = 256 256
+slices.z_plane.offset_vector = 0.0 0.0 1.0
+slices.z_plane.offsets = 37.2 334.8
