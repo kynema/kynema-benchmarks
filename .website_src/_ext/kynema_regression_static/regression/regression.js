@@ -92,6 +92,20 @@
     return el("span", { class: "kr-badge " + cls, text });
   }
 
+  // The time-step variability to note: the CFL range for a fixed time step,
+  // the time-step range for an adaptive one. Returns [range, detail, spread].
+  function timestepText(ts) {
+    if (!ts || ts.min === undefined || ts.min === null) return null;
+    const spread = ts.cv !== undefined && ts.cv !== null ? `spread ${fmt(100 * ts.cv, 2)}% (std/mean)` : "";
+    if (ts.quantity === "cfl")
+      return [`CFL ${fmt(ts.min, 3)} – ${fmt(ts.max, 3)}`, `fixed dt${ts.fixed_dt ? " " + fmt(ts.fixed_dt) + " s" : ""}`, spread];
+    return [`dt ${fmt(ts.min, 3)} – ${fmt(ts.max, 3)} s`, `adaptive${ts.target_cfl ? ", CFL " + fmt(ts.target_cfl, 3) : ""}`, spread];
+  }
+
+  function issuesList(issues) {
+    return (issues || []).map(t => el("span", { class: "kr-issue", text: t }));
+  }
+
   // ------------------------------------------------------------------ chart
   function niceTicks(lo, hi, n) {
     if (!(hi > lo)) { hi = lo + 1; }
@@ -250,6 +264,7 @@
     const table = el("table", { class: "kr-table" });
     table.appendChild(el("thead", {}, el("tr", {}, [
       el("th", { text: "Case" }), el("th", { text: "Last run" }),
+      el("th", { text: "Time step", title: "CFL range for a fixed time step; time-step range for an adaptive one" }),
       el("th", { text: "Time per step", title: "Mean wall time per time step, and change from the previous month" }),
       el("th", { text: "Core-hours" }),
       el("th", { text: "Curve change", title: "Largest relative L2 difference of any result curve from the previous month" }),
@@ -266,6 +281,10 @@
       const caseCell = el("td", { class: "kr-case-cell" }, el("a", { href: caseUrl(c.id), class: "kr-case-link" }, [
         thumb, el("span", {}, [el("strong", { text: c.title }), el("br"), el("span", { class: "kr-muted", text: c.area })]),
       ]));
+      const ts = last ? timestepText(last.timestep) : null;
+      const tsCell = el("td", {}, ts ? el("a", { href: caseUrl(c.id, "checks"), class: "kr-cell-link", title: ts[2] }, [
+        el("span", { class: "kr-num kr-nowrap", text: ts[0] }), el("br"), el("span", { class: "kr-muted kr-small", text: ts[1] }),
+      ]) : el("span", { class: "kr-muted", text: "–" }));
       const perfCell = el("td", {}, last ? el("a", { href: caseUrl(c.id, "performance"), class: "kr-cell-link",
         title: "Performance history" }, [
         el("span", { class: "kr-num", text: fmt(last.s_per_step, 2) + " s" }),
@@ -292,15 +311,17 @@
           ]);
         })) : el("span", { class: "kr-muted", text: "–" }));
       body.appendChild(el("tr", {}, [caseCell,
-        el("td", { class: "kr-run-cell" }, [statusBadge(c.status)].concat(last ? [el("br"), el("span", { text: monthName(last.month) + " " }),
-          el("code", { class: "kr-sha", title: "Kynema-SGF commit", text: shortSha(last.sha).slice(0, 7) })] : [])),
-        perfCell, coreCell, curveCell, metricCell]));
+        el("td", { class: "kr-run-cell" }, [statusBadge(c.status)].concat(last ? issuesList(last.issues).concat([el("br"),
+          el("span", { text: monthName(last.month) + " " }),
+          el("code", { class: "kr-sha", title: "Kynema-SGF commit", text: shortSha(last.sha).slice(0, 7) })]) : [])),
+        tsCell, perfCell, coreCell, curveCell, metricCell]));
     }
     table.appendChild(body);
     root.appendChild(el("div", { class: "kr-table-wrap" }, table));
     root.appendChild(el("p", { class: "kr-footnote", text:
       `Changes are relative to each case's previous monthly run. Time per step and core-hours are flagged when they change by more than ${flag}%; ` +
       `result curves are flagged when any curve differs from the previous month by more than ${fmtRel(suite.curve_change_flag)} (relative L2). ` +
+      "A run needs attention if it did not finish, stopped before its stop time or step, printed a NaN or Inf, or had any linear solve reach its iteration cap. " +
       `Runs on ${suite.machine}.` }));
   }
 
@@ -418,7 +439,7 @@
 
     // checks
     root.appendChild(el("h2", { id: "checks", text: "Run checks" }));
-    root.appendChild(checksBlock(months[months.length - 1]));
+    root.appendChild(checksBlock(months[months.length - 1], summary));
 
     if (location.hash) {
       const target = document.getElementById(location.hash.slice(1));
@@ -541,14 +562,28 @@
     return wrap;
   }
 
-  function checksBlock(latest) {
+  function checksBlock(latest, summary) {
     const ch = latest.record.checks;
+    const h = summary.history.find(x => x.month === latest.record.month) || {};
     const wrap = el("div");
+    const stop = ch.stop || {};
+    const nf = ch.nonfinite || {};
+    const ts = timestepText(h.timestep);
     const items = [
       ["Completed", ch.completed ? "yes" : "no", !ch.completed],
-      ["Time step", ch.dt ? `${fmt(ch.dt.min)} – ${fmt(ch.dt.max)}` : "–", false],
-      ["CFL", ch.cfl ? `${fmt(ch.cfl.min, 3)} – ${fmt(ch.cfl.max, 3)} (mean ${fmt(ch.cfl.mean, 3)})` : "–", false],
+      ["Reached stop", stop.reached === undefined || stop.reached === null ? "–"
+        : (stop.reached ? "yes" : "no") + (stop.stop_time ? ` (t = ${fmt(stop.final_time)} of ${fmt(stop.stop_time)})`
+          : stop.max_step ? ` (step ${stop.final_step} of ${stop.max_step})` : ""), stop.reached === false],
+      ["NaN/Inf in log", nf.count === undefined ? "–" : nf.count ? `${nf.count} line${nf.count === 1 ? "" : "s"}` : "none", !!nf.count],
+      ["Time step", ts ? `${ts[0]} (${ts[1]}${ts[2] ? ", " + ts[2] : ""})` : "–", false],
+      [h.timestep && h.timestep.quantity === "cfl" ? "dt" : "CFL", h.timestep && h.timestep.quantity === "cfl"
+        ? (ch.dt ? `${fmt(ch.dt.min)} – ${fmt(ch.dt.max)}` : "–")
+        : (ch.cfl ? `${fmt(ch.cfl.min, 3)} – ${fmt(ch.cfl.max, 3)} (mean ${fmt(ch.cfl.mean, 3)})` : "–"), false],
     ];
+    if (h.issues && h.issues.length)
+      wrap.appendChild(el("div", { class: "kr-note-block kr-issues" }, [el("strong", { text: "Needs attention: " }),
+        el("span", { text: h.issues.join("; ") + "." })]));
+    if (nf.first) wrap.appendChild(el("p", { class: "kr-muted kr-small" }, [el("span", { text: "First NaN/Inf: " }), el("code", { text: nf.first })]));
     wrap.appendChild(el("div", { class: "kr-runinfo" }, items.map(([k, v, bad]) =>
       el("span", { class: bad ? "kr-worse" : "" }, [el("span", { class: "kr-muted", text: k + " " }), v]))));
     const t = el("table", { class: "kr-table kr-table-compact" });
@@ -557,7 +592,7 @@
     t.appendChild(el("tbody", {}, Object.entries(ch.solvers || {}).map(([name, s]) => el("tr", {}, [
       el("td", { text: name.replace(/_/g, " ") }), el("td", { text: fmt(s.iters_mean, 1) }), el("td", { text: String(s.iters_max) }),
       el("td", { text: s.iteration_cap !== undefined ? String(s.iteration_cap) : "–" }),
-      el("td", { class: s.cap_hits ? "kr-worse" : "", text: s.cap_hits !== undefined ? String(s.cap_hits) : "–" }),
+      el("td", { class: s.cap_hits ? "kr-worse" : "", text: s.fixed_iters ? "fixed iterations" : s.cap_hits !== undefined ? String(s.cap_hits) : "–" }),
       el("td", { text: fmt(s.relative_residual_max) }),
     ]))));
     wrap.appendChild(el("div", { class: "kr-table-wrap" }, t));

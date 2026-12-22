@@ -118,3 +118,27 @@ month's records are added in one pull request. When the website is built, the
 with the previous one and the reference data and generates the dashboard and
 a page per case. To preview the website with records from another directory,
 set `KYNEMA_REGRESSION_RESULTS` to it when running `sphinx-build`.
+
+### Run checks
+
+`collect_results.py` records these checks for every run, from the logs, the
+input file in the run directory and the overrides in `run_info.txt`:
+
+- **Completed**: the last log ends with AMReX's `finalized` line.
+- **Reached stop**: the last step reached `time.stop_time` or `time.max_step`,
+  whichever is set and comes first.
+- **NaN/Inf**: no line of the logs prints a NaN or Inf as a number, and none
+  reports a floating-point exception.
+- **Iteration caps**: for every linear solve in the log's solver table, how
+  many steps reached the solve's iteration cap. The cap is the `maxiter` of
+  the solve's MLMG options: `mac_proj` and `nodal_proj` for the projections,
+  and `diffusion` then `<field>_diffusion` for the diffusion solves
+  (`velocity_solve`, `temperature_solve`, ...), with MLMG's default of 200.
+  Solves with `do_fixed_iters` always run to the cap and are not counted.
+- **Time-step variability**: with a fixed time step (`time.fixed_dt > 0`), the
+  range and spread (standard deviation over mean) of the CFL number; with an
+  adaptive one, those of the time step.
+
+A run whose record fails any of the first four checks is marked *Needs
+attention* on the dashboard, with the reasons; the time-step variability is
+shown with every run.

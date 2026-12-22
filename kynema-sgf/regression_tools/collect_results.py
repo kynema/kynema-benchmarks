@@ -7,9 +7,12 @@ of the case's postprocessing script, and writes
 
     <results-dir>/<month>/<case>.json
 
-with the run's cost, the universal checks (time step, CFL, linear-solver
-convergence), the case's scalar metrics and the curves of its comparison
-plots. Commit the new month's files in a pull request; the website builds
+with the run's cost, the universal checks, the case's scalar metrics and
+the curves of its comparison plots. The checks are: whether the run finished
+and reached its stop time (or max_step), any NaN or Inf in the logs, the
+spread of the CFL number (fixed time step) or of the time step (adaptive),
+and, for every linear solve in the log, its iterations, residuals and how
+many steps reached the iteration cap. Commit the new month's files in a pull request; the website builds
 the regression dashboard from them.
 
 Example (after running the case and its postprocessing script):
@@ -40,12 +43,18 @@ CFL_RE = re.compile(r"^CFL:\s+(\S+)")
 WALL_RE = re.compile(r"WallClockTime in Evolve\(\) for step (\d+):.*Total:\s+(\S+)")
 SOLVER_RE = re.compile(r"^\s+([A-Za-z_][A-Za-z0-9_]*)\s+(\d+)\s+(\S+)\s+(\S+)\s*$")
 FINALIZED_RE = re.compile(r"^AMReX \(.*\) finalized")
+# NaN or Inf printed as a number (not inside a name such as ResNormInf or
+# inflow), and the message of a floating-point exception
+NONFINITE_RE = re.compile(r"(?<![\w.])[-+]?(nan|inf|infinity)(?![\w(])", re.I)
+FPE_RE = re.compile(r"Erroneous arithmetic operation|floating point exception|SIGFPE", re.I)
 
-# Iteration caps: solver system in the log -> input prefix, default maxiter
-CAPS = {
-    "MAC_projection": ("mac_proj", 200),
-    "Nodal_projection": ("nodal_proj", 200),
-}
+# MLMG's default iteration cap (MLMGOptions::m_max_iter)
+DEFAULT_MAXITER = 200
+# Linear solves in the log table: MAC_projection and Nodal_projection read
+# mac_proj.* and nodal_proj.*; a diffusion solve <field>_solve,
+# <field><n>_solve or <field>_multicomponent_solve reads diffusion.*, then
+# <field>_diffusion.* (DiffusionOps.cpp, icns_diffusion.H).
+DIFFUSION_SOLVE_RE = re.compile(r"^(.+?)(\d+|_multicomponent)?_solve$")
 
 
 def to_float(text):
@@ -75,17 +84,58 @@ def read_run_info(run_dir: Path) -> dict:
     return info
 
 
-def read_caps(run_dir: Path) -> dict:
-    caps = {name: cap for name, (_, cap) in CAPS.items()}
-    inputs = [p for p in run_dir.glob("*.inp")]
+def read_params(run_dir: Path, info: dict) -> dict:
+    """The run's input parameters: its input file, then the command-line
+    overrides recorded in run_info.txt (run_case.sbatch copies the input
+    into the run directory, where PRE_RUN may have edited it)."""
+
+    params = {}
+    name = Path(info.get("input", "")).name
+    inputs = [run_dir / name] if name and (run_dir / name).exists() else sorted(run_dir.glob("*.inp"))
     for inp in inputs:
-        for line in inp.read_text().splitlines():
-            line = line.split("#", 1)[0]
-            for name, (prefix, _) in CAPS.items():
-                m = re.match(rf"\s*{prefix}\.maxiter\s*=\s*(\d+)", line)
-                if m:
-                    caps[name] = int(m.group(1))
-    return caps
+        for line in inp.read_text(errors="replace").splitlines():
+            line = line.split("#", 1)[0].strip()
+            if "=" in line:
+                key, value = line.split("=", 1)
+                params[key.strip()] = value.strip()
+    key = None
+    for item in info.get("overrides", "").split():
+        if "=" in item:
+            key, value = item.split("=", 1)
+            params[key] = value
+        elif key is not None:  # further values of a list, e.g. amr.n_cell=256 128 256
+            params[key] += " " + item
+    return params
+
+
+def param_float(params, key, default):
+    v = to_float(params.get(key, "").split()[0]) if params.get(key) else None
+    return default if v is None else v
+
+
+def solver_prefixes(name: str) -> list:
+    """Input prefixes of a solve in the log table, later ones overriding."""
+
+    if name == "MAC_projection":
+        return ["mac_proj"]
+    if name == "Nodal_projection":
+        return ["nodal_proj"]
+    m = DIFFUSION_SOLVE_RE.match(name)
+    if m:
+        return ["diffusion", f"{m.group(1)}_diffusion"]
+    return []
+
+
+def solver_cap(name: str, params: dict):
+    """(iteration cap, fixed_iters) of a solve from its MLMG options."""
+
+    cap, fixed = DEFAULT_MAXITER, False
+    for prefix in solver_prefixes(name):
+        if f"{prefix}.maxiter" in params:
+            cap = int(param_float(params, f"{prefix}.maxiter", cap))
+        if f"{prefix}.do_fixed_iters" in params:
+            fixed = params[f"{prefix}.do_fixed_iters"].lower() in ("1", "true")
+    return cap, fixed
 
 
 def parse_logs(run_dir: Path) -> dict:
@@ -94,11 +144,16 @@ def parse_logs(run_dir: Path) -> dict:
         raise SystemExit(f"no kynema_sgf.*.log in {run_dir}")
     steps = {}  # step -> record; a restarted job overwrites the steps it repeats
     finalized = False
+    nonfinite = {"count": 0, "first": None}
     for log in logs:
         cur = None
         finalized = False
         with open(log, errors="replace") as f:
-            for line in f:
+            for lineno, line in enumerate(f, 1):
+                if NONFINITE_RE.search(line) or FPE_RE.search(line):
+                    nonfinite["count"] += 1
+                    if nonfinite["first"] is None:
+                        nonfinite["first"] = f"{log.name}:{lineno}: {line.strip()[:160]}"
                 m = STEP_RE.match(line)
                 if m:
                     cur = {"dt": to_float(m.group(2)), "t": to_float(m.group(4)), "solvers": {}}
@@ -120,7 +175,8 @@ def parse_logs(run_dir: Path) -> dict:
                     continue
                 if FINALIZED_RE.match(line):
                     finalized = True
-    return {"logs": [p.name for p in logs], "steps": steps, "finalized": finalized}
+    return {"logs": [p.name for p in logs], "steps": steps, "finalized": finalized,
+            "nonfinite": nonfinite}
 
 
 def summarize(values):
@@ -132,10 +188,35 @@ def summarize(values):
         "max": max(values),
         "mean": statistics.fmean(values),
         "median": statistics.median(values),
+        # spread relative to the mean, for the variability check
+        "cv": statistics.pstdev(values) / abs(statistics.fmean(values))
+        if statistics.fmean(values) else None,
     }
 
 
-def checks_and_performance(parsed: dict, caps: dict, info: dict, cores_per_node: int) -> tuple:
+def stop_check(parsed: dict, params: dict) -> dict:
+    """Did the run reach time.stop_time or time.max_step, whichever is set
+    and comes first?"""
+
+    stop_time = param_float(params, "time.stop_time", -1.0)
+    max_step = int(param_float(params, "time.max_step", -1))
+    final_step = max(parsed["steps"]) if parsed["steps"] else None
+    final_time = parsed["steps"][final_step]["t"] if final_step is not None else None
+    reached = None
+    if stop_time > 0 or max_step > 0:
+        by_time = stop_time > 0 and final_time is not None and final_time >= stop_time * (1 - 1e-9) - 1e-12
+        by_step = max_step > 0 and final_step is not None and final_step >= max_step
+        reached = bool(by_time or by_step)
+    return {
+        "stop_time": stop_time if stop_time > 0 else None,
+        "max_step": max_step if max_step > 0 else None,
+        "final_step": final_step,
+        "final_time": final_time,
+        "reached": reached,
+    }
+
+
+def checks_and_performance(parsed: dict, params: dict, info: dict, cores_per_node: int) -> tuple:
     steps = [parsed["steps"][k] for k in sorted(parsed["steps"])]
     walls = [s.get("wall") for s in steps if s.get("wall") is not None]
     nodes = int(info["nodes"]) if info.get("nodes", "").isdigit() else None
@@ -162,15 +243,25 @@ def checks_and_performance(parsed: dict, caps: dict, info: dict, cores_per_node:
             "final_residual_max": max((r[2] for r in rows if r[2] is not None), default=None),
             "relative_residual_max": max(rel) if rel else None,
         }
-        if name in caps:
-            entry["iteration_cap"] = caps[name]
-            entry["cap_hits"] = sum(1 for i in iters if i >= caps[name])
+        cap, fixed = solver_cap(name, params)
+        entry["iteration_cap"] = cap
+        if fixed:
+            entry["fixed_iters"] = True  # always runs to the cap; not a convergence failure
+        else:
+            entry["cap_hits"] = sum(1 for i in iters if i >= cap)
         solvers[name] = entry
 
     last = steps[-1] if steps else {}
+    fixed_dt = param_float(params, "time.fixed_dt", -1.0)
+    # steps with a non-finite dt or CFL are counted by the NaN check
     checks = {
         "completed": parsed["finalized"],
         "final_time": last.get("t"),
+        "stop": stop_check(parsed, params),
+        "nonfinite": parsed["nonfinite"],
+        "dt_mode": "fixed" if fixed_dt > 0 else "adaptive",
+        "fixed_dt": fixed_dt if fixed_dt > 0 else None,
+        "target_cfl": param_float(params, "time.cfl", 0.5) if fixed_dt <= 0 else None,
         "dt": summarize([s.get("dt") for s in steps]),
         "cfl": summarize([s.get("cfl") for s in steps]),
         "solvers": solvers,
@@ -227,7 +318,7 @@ def main():
 
     info = read_run_info(run_dir)
     parsed = parse_logs(run_dir)
-    perf, checks = checks_and_performance(parsed, read_caps(run_dir), info, suite["cores_per_node"])
+    perf, checks = checks_and_performance(parsed, read_params(run_dir, info), info, suite["cores_per_node"])
 
     plots_path = post_dir / case["plots_json"]
     plots = json.loads(plots_path.read_text())["plots"] if plots_path.exists() else []
@@ -255,7 +346,10 @@ def main():
     s = perf["s_per_step_mean"]
     print(f"{args.case} {args.month}: {perf['steps']} steps, "
           f"{s:.3g} s/step" if s else f"{args.case} {args.month}: no timed steps", end="")
-    print(f", completed={checks['completed']}, {len(record['metrics'])} metrics, {len(plots)} plots -> {out}")
+    print(f", completed={checks['completed']}, reached stop={checks['stop']['reached']}, "
+          f"NaN/Inf lines={checks['nonfinite']['count']}, "
+          f"cap hits={sum(v.get('cap_hits', 0) for v in checks['solvers'].values())}, "
+          f"{len(record['metrics'])} metrics, {len(plots)} plots -> {out}")
 
 
 if __name__ == "__main__":

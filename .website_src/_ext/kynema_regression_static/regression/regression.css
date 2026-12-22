@@ -141,3 +141,7 @@ table.kr-table-compact td, table.kr-table-compact th { padding: 0.35em 0.6em; }
 
 /* the dashboard and case pages use more of the screen than the theme's 800px */
 .wy-nav-content:has(#kr-dashboard), .wy-nav-content:has(#kr-case) { max-width: 1280px; }
+.kr-issue { display: block; font-size: 0.75em; line-height: 1.3; color: var(--kr-bad); white-space: normal; max-width: 14em; }
+.kr-small { font-size: 0.8em; }
+.kr-issues { color: var(--kr-bad); border-left-color: var(--kr-bad); }
+.kr-nowrap { white-space: nowrap; }

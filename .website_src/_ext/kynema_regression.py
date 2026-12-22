@@ -216,12 +216,61 @@ def load_records(results: Path, case_ids):
     return records
 
 
+def _g(v):
+    return f"{v:.6g}" if isinstance(v, (int, float)) else "?"
+
+
+def run_issues(checks):
+    """Reasons a run needs attention, from its record's checks.
+
+    Records collected before a check existed lack its fields and pass it.
+    """
+
+    issues = []
+    if not checks.get("completed"):
+        issues.append("did not finish")
+    stop = checks.get("stop") or {}
+    if stop.get("reached") is False:
+        if stop.get("stop_time"):
+            issues.append(f"stopped at t = {_g(stop.get('final_time'))} of {_g(stop['stop_time'])}")
+        else:
+            issues.append(f"stopped at step {stop.get('final_step')} of {stop.get('max_step')}")
+    nonfinite = checks.get("nonfinite") or {}
+    if nonfinite.get("count"):
+        n = nonfinite["count"]
+        issues.append(f"NaN/Inf in the log ({n} line{'s' if n != 1 else ''})")
+    for name, s in checks.get("solvers", {}).items():
+        if s.get("cap_hits"):
+            issues.append(f"{name.replace('_', ' ')} reached its {s.get('iteration_cap')}-iteration cap "
+                          f"at {s['cap_hits']} step{'s' if s['cap_hits'] != 1 else ''}")
+    return issues
+
+
+def timestep_note(checks):
+    """The variability to note: CFL for a fixed time step, dt for an adaptive one."""
+
+    mode = checks.get("dt_mode")
+    if mode is None:  # older record: infer from the time step
+        dt = checks.get("dt") or {}
+        mode = "fixed" if dt and dt.get("min") == dt.get("max") else "adaptive"
+    quantity = "cfl" if mode == "fixed" else "dt"
+    stats = checks.get(quantity) or {}
+    return {
+        "mode": mode,
+        "fixed_dt": checks.get("fixed_dt") if mode == "fixed" else None,
+        "target_cfl": checks.get("target_cfl") if mode == "adaptive" else None,
+        "quantity": quantity,
+        "min": stats.get("min"),
+        "max": stats.get("max"),
+        "mean": stats.get("mean"),
+        "cv": stats.get("cv"),
+    }
+
+
 def case_status(latest, comparisons, suite):
     if latest is None:
         return "pending"
-    checks = latest["checks"]
-    caps = sum(s.get("cap_hits", 0) for s in checks.get("solvers", {}).values())
-    if not checks.get("completed") or caps:
+    if run_issues(latest["checks"]):
         return "attention"
     perf = comparisons.get("perf_change_pct")
     curve = comparisons.get("curve_change_max")
@@ -271,6 +320,8 @@ def build_case(case, recs, suite):
             "ranks": m["record"]["performance"].get("ranks"),
             "completed": m["record"]["checks"].get("completed"),
             "cap_hits": sum(s.get("cap_hits", 0) for s in m["record"]["checks"].get("solvers", {}).values()),
+            "issues": run_issues(m["record"]["checks"]),
+            "timestep": timestep_note(m["record"]["checks"]),
             "metrics": {mm["key"]: m["record"]["metrics"].get(mm["key"]) for mm in case["metrics"]},
             "curve_change_max": m["comparison"]["curve_change_max"],
         }
