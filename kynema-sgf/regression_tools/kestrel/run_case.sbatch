@@ -75,6 +75,9 @@ if [[ -n "${PRE_RUN}" ]]; then
 fi
 
 # shellcheck disable=SC2086
-srun --ntasks="${SLURM_NTASKS}" --cpu-bind=cores \
+# The usual Kestrel CPU layout: block distribution, ranks bound to their
+# locality domains, and the job stopped if any rank exits with an error
+srun --ntasks="${SLURM_NTASKS}" --distribution=block:block --cpu-bind=rank_ldom \
+    --kill-on-bad-exit=1 \
     "${EXE}" "${INPUT_LOCAL}" ${RESTART_ARG} ${EXTRA_ARGS} \
     > "kynema_sgf.${SLURM_JOB_ID}.log" 2>&1
