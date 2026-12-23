@@ -20,7 +20,7 @@ found and nothing is written into the benchmark directory. Run it inside a job
 allocation (kestrel/check_inputs.sbatch); the checks run one after another.
 
     python check_inputs.py --exe <env>/kynema_sgf --work-dir <dir> \\
-        [--month 2027-01] [--only <id> ...] [--launcher "srun -n {n}"]
+        [--month 2027-01] [--only <id> ...] [--launcher "srun -n {n} --distribution=block:block --cpu-bind=rank_ldom --kill-on-bad-exit=1"]
 
 It writes input_checks.json in the work directory (and, with --month, in the
 results directory beside the monthly records), prints a summary, and exits
@@ -148,7 +148,7 @@ def main():
     p.add_argument("--month", help="YYYY-MM: also write the report beside that month's records")
     p.add_argument("--results-dir", type=Path, default=DEFAULT_RESULTS)
     p.add_argument("--only", nargs="+", help="check ids to run (default: all)")
-    p.add_argument("--launcher", default="srun -n {n}", help="MPI launcher; {n} is the rank count")
+    p.add_argument("--launcher", default="srun -n {n} --distribution=block:block --cpu-bind=rank_ldom --kill-on-bad-exit=1", help="MPI launcher; {n} is the rank count")
     p.add_argument("--timeout", type=float, default=1200, help="seconds allowed for one check")
     args = p.parse_args()
     args.exe = args.exe.resolve()
