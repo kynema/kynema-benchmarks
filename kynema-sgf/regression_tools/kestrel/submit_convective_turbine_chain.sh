@@ -29,6 +29,9 @@
 #                      (default KYNEMA_SGF_EXE); see the case's README for
 #                      when this is needed
 #   QOS                normal (default) or standby for the regular runs
+#   PARTITION          Slurm partition (default: the cluster's default), e.g.
+#                      hbw for the high-bandwidth nodes, which run the turbine
+#                      cases faster and allow two days
 #   CASES              turbine cases to run (default "bd fmb")
 #   PRECURSOR_JOB      job id of a precursor already submitted to RUN_ROOT;
 #                      the turbine jobs wait for it instead of a new one
@@ -81,7 +84,9 @@ submit() {
     # RUN_DIR, EXTRA_ARGS and PRE_RUN come from the environment
     local dep=()
     [[ -n "$5" ]] && dep=(--dependency="$5")
-    sbatch --parsable --export=ALL --qos="${QOS}" --job-name="$1" \
+    local part=()
+    [[ -n "${PARTITION:-}" ]] && part=(--partition="${PARTITION}")
+    sbatch --parsable --export=ALL --qos="${QOS}" "${part[@]}" --job-name="$1" \
         --nodes="$2" --ntasks="$3" --time="$4" "${dep[@]}" \
         --chdir="${RUN_DIR}" "${RUN_CASE}"
 }
@@ -154,6 +159,7 @@ done
     [[ -n "${FMB_KYNEMA_SGF_EXE:-}" ]] && echo "fmb exe:    ${FMB_KYNEMA_SGF_EXE}"
     echo "rosco:      ${ROSCO_LIB}"
     echo "qos:        ${QOS}"
+    echo "partition:  ${PARTITION:-default}"
     echo "precursor:  ${PJOB:-finished} (${PRECURSOR_DIR})"
     echo "alm-bd:     ${BJOB:-not run}"
     echo "alm-fmb:    ${FJOB:-not run}"

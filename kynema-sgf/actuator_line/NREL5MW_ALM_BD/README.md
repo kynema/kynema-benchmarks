@@ -88,7 +88,7 @@ differences:
   module coupling, so expect small differences from the reference;
 - only the met mast and the hub-height (`turbhh_`) and streamwise (`turbsw_`)
   planes are sampled; the other planes are not used by the postprocessing;
-- no checkpoints, one plot file at the end, and current option names.
+- checkpoints every 250 s, one plot file at the end, and current option names.
 
 The same chain runs the [Kynema-FMB version](../NREL5MW_ALM_KYNEMA/README.md)
 of this case.
@@ -109,12 +109,20 @@ RUN_ROOT=/scratch/$USER/regression/<month> QOS=standby \
 ```
 
 Each turbine case runs on 10 nodes (1040 ranks) by default. The reference run
-took 23.3 h on 896 cores for the 1000 s (58,080 steps), about 21k core-hours;
-on 1040 Kestrel cores that is about 20 h if the cost per core-hour is similar.
-This has not been measured on Kestrel. The standby QOS allows at most one day,
-and the turbine runs cannot be continued from a checkpoint (the OpenFAST state
-is not checkpointed), so raise `TURBINE_NODES` if the run gets close to that
-limit.
+took 23.3 h on 896 Flight cores for the 1000 s (58,080 steps), 1.44 s per step.
+On Kestrel's standard nodes with Kynema-SGF v4.4.1 a step took 2.4 s (the solve
+2.1 s against 1.2 s), about 39 h for the run, more than the standard
+partition's one-day limit for the normal and standby QOS. Set
+`PARTITION=hbw` (high-bandwidth nodes, two-day limit) and
+`TURBINE_TIME=48:00:00` to run on the high-bandwidth nodes.
+
+The runs write checkpoints every 250 s, only for continuing a stopped job.
+Resubmitting a turbine job continues the flow from its latest checkpoint, but
+the turbine needs more: for the OpenFAST case, set
+`Actuator.T0.openfast_start_time` to the checkpoint time and
+`Actuator.T0.openfast_restart_file` to the OpenFAST checkpoint written with it;
+Kynema-SGF does not checkpoint the Kynema-FMB turbine, so that case restarts
+its turbine from its initial state.
 
 ### Postprocessing
 

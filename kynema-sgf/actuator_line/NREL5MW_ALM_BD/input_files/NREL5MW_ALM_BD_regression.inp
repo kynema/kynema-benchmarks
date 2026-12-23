@@ -11,7 +11,8 @@
 #   - samplers: the virtual met mast and the hub-height (turbhh_) and
 #     streamwise (turbsw_) planes used for the wake profiles; the other
 #     planes, which the postprocessing does not use, are left out
-#   - no checkpoints, and one plot file at the end
+#   - checkpoints every 250 s (only for continuing a stopped job), and one
+#     plot file at the end
 #   - current option names; options the code does not read are removed,
 #     including CoriolisForcing.turn_off_vertical_force (never read)
 #   - the OpenFAST model is the r-test v5.0.0 NREL 5MW model, set up with
@@ -22,7 +23,8 @@
 time.stop_time                           = 16000.0             # Max (simulated) time to evolve [s]
 time.max_step                            = -1
 time.fixed_dt                            = 0.01721763085399449 # Fixed timestep size (in seconds). If negative, then time.cfl is used
-time.checkpoint_interval                 = -1                  # No checkpoints: a stopped turbine run is rerun, not restarted
+time.checkpoint_interval                 = -1
+time.checkpoint_time_interval            = 250.0               # Only for continuing a stopped job
 incflo.physics                           = ABL Actuator        # List of physics models to include in simulation.
 incflo.verbose                           = 0
 io.check_file                            = chk
