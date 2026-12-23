@@ -185,6 +185,52 @@
         {"key": "U_bulk_plus", "label": "U_b+", "unit": "", "digits": 2},
         {"key": "urms_plus_peak", "label": "peak u′+", "unit": "", "digits": 3}
       ]
+    },
+    {
+      "id": "breaking_waves",
+      "title": "Breaking waves",
+      "area": "Multiphase",
+      "case_dir": "multiphase/breaking_waves",
+      "website_page": null,
+      "description": "A steep deep-water wave (third-order profile, steepness ε = ak = 0.4) that overturns, plunges and entrains air, after Kuhn et al. (2023) and Iafrati (2009). The water and air are resolved with the mass-momentum consistent volume-of-fluid method at a density ratio of 800, on a uniform 7.8 mm grid. The run compares the decay of the total mechanical energy with Iafrati's results and earlier 1.95 mm uniform-grid runs. Bubble formation near t = 0.8 s is a hard test for the pressure projections.",
+      "features": [
+        "Volume of fluid (mass-momentum consistent)",
+        "Two-phase transport",
+        "Air entrainment",
+        "hypre projections at density ratio 800"
+      ],
+      "reference": "Iafrati (2009); Kynema-SGF (AMR-Wind) uniform 1.95 mm runs (2023)",
+      "regression_input": "input_files/breaking_waves_regression.inp",
+      "visual": {
+        "type": "video",
+        "src": "multiphase/breaking_waves/results/images/breaking_waves_uniform512_minmod.mp4",
+        "poster": "multiphase/breaking_waves/results/images/breaking_waves_uniform512_minmod.png",
+        "caption": "Water surface colored by velocity magnitude, 1.95 mm uniform grid (2023)"
+      },
+      "plots_json": "breaking_waves_plots.json",
+      "scalars_csv": [
+        "breaking_waves_scalars.csv"
+      ],
+      "metrics": [
+        {
+          "key": "onset_tstar_E_below_0.8",
+          "label": "Breaking onset t*",
+          "unit": "",
+          "digits": 3
+        },
+        {
+          "key": "decay_rate_tstar_3.5_6",
+          "label": "Energy decay rate",
+          "unit": "1/t*",
+          "digits": 4
+        },
+        {
+          "key": "E_star_t2",
+          "label": "E* at 2 s",
+          "unit": "",
+          "digits": 4
+        }
+      ]
     }
   ]
 }

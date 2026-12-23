@@ -7,4 +7,5 @@ Kynema-SGF Benchmarks
    regression/index
    abl
    actuatorturbine
+   multiphase
    immersed_boundary
