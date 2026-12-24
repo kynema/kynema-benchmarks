@@ -16,6 +16,8 @@
 #   PRE_RUN         shell command run in RUN_DIR before the solver starts,
 #                   e.g. to fill the input from a precursor run's output; it
 #                   sees INPUT_LOCAL (the input file name in RUN_DIR)
+#   BENCHMARKS_VERSION  kynema-benchmarks commit the input comes from, recorded
+#                   in run_info.txt (submit_convective_turbine_chain.sh sets it)
 #
 # Pass PRE_RUN and EXTRA_ARGS through the environment with --export=ALL, not
 # in the --export list, which splits values at commas.
@@ -62,6 +64,7 @@ export OMP_NUM_THREADS=1
     echo "executable: ${EXE}"
     echo "input:      ${INPUT}"
     echo "overrides:  ${EXTRA_ARGS}"
+    echo "benchmarks: ${BENCHMARKS_VERSION:-unknown}"
     echo "pre-run:    ${PRE_RUN:-none}"
     echo "restart:    ${LATEST_CHK:-none}"
     if [[ -f "$(dirname "${KYNEMA_SGF_EXE}")/build_info.txt" ]]; then

@@ -7,6 +7,11 @@
 #        +-- NREL5MW_ALM_BD      actuator_line/NREL5MW_ALM_BD (OpenFAST, BeamDyn)
 #        +-- NREL5MW_ALM_KYNEMA  actuator_line/NREL5MW_ALM_KYNEMA (Kynema-FMB)
 #
+# The turbine cases run their benchmark inputs (NREL5MW_ALM_BD.inp,
+# NREL5MW_ALM_KYNEMA.inp) with the command-line overrides that suite.json lists
+# under "regression_overrides" (500 s and a larger time step); FULL_BENCHMARK=1
+# runs the full benchmark instead.
+#
 # Run it on a login node: it downloads the OpenFAST turbine model, which needs
 # internet access. Each turbine job first runs prepare_boundary_restart.py to
 # point its input at the precursor's checkpoint and boundary planes and to
@@ -33,6 +38,12 @@
 #                      hbw for the high-bandwidth nodes, which run the turbine
 #                      cases faster and allow two days
 #   CASES              turbine cases to run (default "bd fmb")
+#   FULL_BENCHMARK=1   run the turbine cases without the regression overrides:
+#                      the full 1000 s benchmark, for a new benchmark record
+#   BENCHMARKS_VERSION kynema-benchmarks commit the inputs come from, recorded
+#                      in chain_info.txt and each run_info.txt (default: git
+#                      describe of this checkout; set it when the scripts were
+#                      copied without the .git directory)
 #   PRECURSOR_JOB      job id of a precursor already submitted to RUN_ROOT;
 #                      the turbine jobs wait for it instead of a new one
 #   SKIP_PRECURSOR=1   the precursor in RUN_ROOT has already finished
@@ -77,7 +88,17 @@ JOB_PREFIX=${JOB_PREFIX:-reg}
 mkdir -p "${RUN_ROOT}"
 RUN_ROOT=$(cd "${RUN_ROOT}" && pwd -P)
 PRECURSOR_DIR=${RUN_ROOT}/convective_abl
-export KYNEMA_SGF_EXE
+BENCHMARKS_VERSION=${BENCHMARKS_VERSION:-$(git -C "${SGF}" describe --always --dirty --abbrev=12 2>/dev/null || echo unknown)}
+export KYNEMA_SGF_EXE BENCHMARKS_VERSION
+
+overrides() {
+    # overrides <suite case id>: the case's regression_overrides as key=value
+    [[ "${FULL_BENCHMARK:-0}" == 1 ]] && return 0
+    "${REGRESSION_PYTHON}" -c 'import json, sys
+case = [c for c in json.load(open(sys.argv[1]))["cases"] if c["id"] == sys.argv[2]][0]
+print(" ".join(f"{k}={v}" for k, v in case.get("regression_overrides", {}).items()))' \
+        "${SGF}/regression_tools/suite.json" "$1"
+}
 
 submit() {
     # submit <job name> <nodes> <tasks> <time> <dependency or ""> ; INPUT,
@@ -115,7 +136,7 @@ PREPARE_CMD="\"${REGRESSION_PYTHON}\" \"${PREPARE}\" \"\${INPUT_LOCAL}\" --precu
 setup_bd() {
     local dir=${RUN_ROOT}/NREL5MW_ALM_BD case=${SGF}/actuator_line/NREL5MW_ALM_BD
     mkdir -p "${dir}"
-    cp "${case}/input_files/NREL5MW_ALM_BD_regression.inp" "${dir}/"
+    cp "${case}/input_files/NREL5MW_ALM_BD.inp" "${dir}/"
     if [[ ! -d "${dir}/T0_NREL5MW_v500_ROSCO" ]]; then
         sed "s|ROSCO_LIB_PATH|${ROSCO_LIB}|" "${case}/setup/nrel5mw_v500_rosco.yaml" \
             > "${dir}/nrel5mw_v500_rosco.yaml"
@@ -125,8 +146,8 @@ setup_bd() {
             && mv NREL5MW_v500_ROSCO T0_NREL5MW_v500_ROSCO) \
             || { echo "OpenFAST model setup failed; see ${dir}/downloadOFmodel.log" >&2; exit 1; }
     fi
-    BJOB=$(INPUT=${dir}/NREL5MW_ALM_BD_regression.inp RUN_DIR=${dir} \
-        EXTRA_ARGS=${TURBINE_EXTRA_ARGS:-} PRE_RUN="${PREPARE_CMD}" \
+    BJOB=$(INPUT=${dir}/NREL5MW_ALM_BD.inp RUN_DIR=${dir} \
+        EXTRA_ARGS="$(overrides alm_nrel5mw_openfast) ${TURBINE_EXTRA_ARGS:-}" PRE_RUN="${PREPARE_CMD}" \
         submit "${JOB_PREFIX}-alm-bd" "${TURBINE_NODES}" "${TURBINE_TASKS}" "${TURBINE_TIME}" "${TDEP}")
     echo "NREL5MW_ALM_BD: job ${BJOB} in ${dir}"
 }
@@ -134,12 +155,12 @@ setup_bd() {
 setup_fmb() {
     local dir=${RUN_ROOT}/NREL5MW_ALM_KYNEMA case=${SGF}/actuator_line/NREL5MW_ALM_KYNEMA
     mkdir -p "${dir}"
-    cp "${case}/input_files/NREL5MW_ALM_KYNEMA_regression.inp" \
+    cp "${case}/input_files/NREL5MW_ALM_KYNEMA.inp" \
         "${case}/input_files/NREL-5MW-aero.yaml" "${case}/input_files/DISCON.IN" \
         "${case}/input_files/Cp_Ct_Cq.NREL5MW.txt" "${dir}/"
     FJOB=$(KYNEMA_SGF_EXE=${FMB_KYNEMA_SGF_EXE:-${KYNEMA_SGF_EXE}} \
-        INPUT=${dir}/NREL5MW_ALM_KYNEMA_regression.inp RUN_DIR=${dir} \
-        EXTRA_ARGS=${TURBINE_EXTRA_ARGS:-} \
+        INPUT=${dir}/NREL5MW_ALM_KYNEMA.inp RUN_DIR=${dir} \
+        EXTRA_ARGS="$(overrides alm_nrel5mw_kynema_fmb) ${TURBINE_EXTRA_ARGS:-}" \
         PRE_RUN="${PREPARE_CMD} --set Actuator.T0.controller_shared_library_path=${ROSCO_LIB}" \
         submit "${JOB_PREFIX}-alm-fmb" "${TURBINE_NODES}" "${TURBINE_TASKS}" "${TURBINE_TIME}" "${TDEP}")
     echo "NREL5MW_ALM_KYNEMA: job ${FJOB} in ${dir}"
@@ -164,6 +185,7 @@ done
     echo "alm-bd:     ${BJOB:-not run}"
     echo "alm-fmb:    ${FJOB:-not run}"
     echo "tavg:       ${TAVG}"
-    echo "benchmarks: $(git -C "${SGF}" rev-parse HEAD 2>/dev/null || echo unknown)"
+    echo "full run:   $([[ "${FULL_BENCHMARK:-0}" == 1 ]] && echo yes || echo "no (regression overrides)")"
+    echo "benchmarks: ${BENCHMARKS_VERSION}"
     echo
 } >> "${RUN_ROOT}/chain_info.txt"

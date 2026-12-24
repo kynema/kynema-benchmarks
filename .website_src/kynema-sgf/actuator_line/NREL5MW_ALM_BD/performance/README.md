@@ -1,10 +1,16 @@
-# Kynema-SGF code performance
+# AMR-Wind code performance (archived run)
+
+This page describes the archived AMR-Wind run of March 2025, with the inputs
+at kynema-benchmarks
+[f97c5e5](https://github.com/Kynema/kynema-benchmarks/tree/f97c5e54a4b2c71517e382f3c808e4477961596e/kynema-sgf/actuator_line/NREL5MW_ALM_BD).
+The cost of the current run is in the case's
+[code performance](../README.md#code-performance) section.
 
 ## Overview
 
 The relevant code versions are
 
-- Kynema-SGF version: [26063277b57415e735274c0d366ff702ca14fc14](https://github.com/Exawind/amr-wind/commit/26063277b57415e735274c0d366ff702ca14fc14)
+- AMR-Wind version: [26063277b57415e735274c0d366ff702ca14fc14](https://github.com/Exawind/amr-wind/commit/26063277b57415e735274c0d366ff702ca14fc14)
 - OpenFAST version: [Release 4.0.2](https://github.com/OpenFAST/openfast/releases/tag/v4.0.2)
 - ROSCO version: [2.9](https://github.com/NREL/ROSCO/releases/tag/v2.9.0)
 

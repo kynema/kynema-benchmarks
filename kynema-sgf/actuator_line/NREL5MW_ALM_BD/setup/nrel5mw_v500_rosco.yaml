@@ -1,7 +1,7 @@
-# OpenFAST v5.0.0 version of nrel5mw_v402_rosco.yaml, for the monthly
-# regression run (input_files/NREL5MW_ALM_BD_regression.inp). kynema-sgf main
-# builds against OpenFAST 3.5.x or 4.1 and later, so the v4.0.2 model of the
-# reference run cannot be used with a current build. The edits are the same
+# OpenFAST v5.0.0 version of nrel5mw_v402_rosco.yaml, for the current input
+# (input_files/NREL5MW_ALM_BD.inp) and its monthly regression run. kynema-sgf
+# main builds against OpenFAST 3.5.x or 4.1 and later, so the v4.0.2 model of
+# the archived run cannot be used with a current build. The edits are the same
 # as for v4.0.2; every parameter they change exists in the v5.0.0 files.
 # v5.0.0 also brings new defaults from the r-test model, e.g. tight
 # module coupling (ModCoupling = 3).

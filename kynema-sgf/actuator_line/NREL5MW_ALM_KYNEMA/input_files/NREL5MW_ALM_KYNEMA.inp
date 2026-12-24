@@ -1,36 +1,34 @@
-# Monthly regression variant of the NREL 5MW actuator line case with a
-# Kynema-FMB turbine model (ROSCO controller), based on
-# NREL_ALM_KYNEMA.inp. Same flow setup as the OpenFAST (BeamDyn) case.
-# Differences:
-#   - restarts from the monthly convective ABL precursor run
-#     (atmospheric_boundary_layer/convective_abl_nrel5mw, input
-#     convective_abl_regression.inp) at t = 15000 s and reads its boundary
-#     planes. prepare_boundary_restart.py (regression_tools) fills in the
-#     checkpoint and boundary plane paths, and recomputes the body force,
-#     wall-function values and avg_theta.dat from that run's statistics over
-#     15000-16000 s, as the setup notebook did for the reference run
-#   - samplers: the virtual met mast and the hub-height (turbhh_) and
-#     streamwise (turbsw_) planes used for the wake profiles; the other
-#     planes, which the postprocessing does not use, are left out
-#   - 500 s of turbine time (15000-15500 s) instead of 1000 s; the
-#     postprocessing averages 200-500 s instead of 300-900 s
-#   - time step 1.8 times larger, as in the OpenFAST case, so the blade
-#     tip moves about one finest cell (2.5 m) per step; the sampling
-#     and actuator output intervals are scaled to keep their spacing in time
-#   - checkpoints every 250 s (only for continuing a stopped job), and one
-#     plot file at the end
-#   - current option names; options the code does not read are removed,
-#     including CoriolisForcing.turn_off_vertical_force (never read)
-#   - num_struct_nodes_tower is set (11): kynema-sgf now requires it; the
+# NREL 5MW actuator line case with a Kynema-FMB turbine model (ROSCO
+# controller) in the slightly convective ABL. The flow setup is that of the
+# OpenFAST (BeamDyn) case, ../NREL5MW_ALM_BD/input_files/NREL5MW_ALM_BD.inp;
+# only the turbine block differs.
+#
+# The turbine restarts from the convective ABL precursor
+# (atmospheric_boundary_layer/convective_abl_nrel5mw) at t = 15000 s, reads its
+# boundary planes, and runs for 1000 s. Before running, fill in the precursor
+# with regression_tools/prepare_boundary_restart.py: it sets the checkpoint and
+# boundary-plane paths (PRECURSOR_DIR below), and recomputes the body force,
+# the wall-function values and avg_theta.dat from the precursor's statistics
+# over 15000-16000 s. Also set the ROSCO library path (ROSCO_LIB below), for
+# example with its --set option:
+#   --set Actuator.T0.controller_shared_library_path=<libdiscon.so>
+#
+# The monthly regression runs this input with the command-line overrides
+# listed under "regression_overrides" in regression_tools/suite.json
+# (500 s of turbine time and a larger time step).
+#
+# Changes from the original input (NREL_ALM_KYNEMA.inp, archived; see
+# README.md):
+#   - num_struct_nodes_tower is set (11): Kynema-SGF now requires it; the
 #     tower has no actuator points (num_points_tower = 0), as before
-#   - the ROSCO library path is set at run time (--set in
-#     prepare_boundary_restart.py), not hard-coded
-#   - initial rotor speed and yaw use rot_speed_radps and yaw_rad (the
-#     rpm and degree options are deprecated)
+#   - the ROSCO library path is set at run time, not hard-coded
+#   - initial rotor speed and yaw use rot_speed_radps and yaw_rad (the rpm
+#     and degree options are deprecated)
+#   - the sampling, output and option-name changes of the OpenFAST case
 # --- Simulation time control parameters ---
-time.stop_time                           = 15500.0             # Max (simulated) time to evolve [s]
+time.stop_time                           = 16000.0             # Max (simulated) time to evolve [s]
 time.max_step                            = -1
-time.fixed_dt                            = 0.030991735537190082 # 1.8 times the reference step, as in the OpenFAST case
+time.fixed_dt                            = 0.01721763085399449 # Fixed timestep size (in seconds). If negative, then time.cfl is used
 time.checkpoint_interval                 = -1
 time.checkpoint_time_interval            = 250.0               # Only for continuing a stopped job
 incflo.physics                           = ABL Actuator        # List of physics models to include in simulation.
@@ -118,7 +116,7 @@ ABL.deltaV                               = 1.0
 ABL.perturb_temperature                  = true
 ABL.theta_amplitude                      = 0.8
 ABL.cutoff_height                        = 50.0
-time.plot_time_interval                  = 500.0               # One plot file at the end
+time.plot_time_interval                  = 1000.0              # One plot file at the end
 io.plot_file                             = plt
 
 #---- tagging defs ----
@@ -169,7 +167,7 @@ Actuator.T0.generator_power_init           = 5e6
 Actuator.T0.hub_wind_vector_init           = 9.8726896031426 5.7 0.0
 Actuator.T0.yaw_rad                        = 0.5235987756  # 30 deg
 Actuator.T0.generator_efficiency           = 0.944
-Actuator.T0.dt                             = 0.015495867768595041  # Two Kynema-FMB steps per flow step
+Actuator.T0.dt                             = 0.01721763085399449
 Actuator.T0.base_position                  = 1800.0 1800.0 0.0
 Actuator.T0.num_points_blade               = 25
 Actuator.T0.num_points_tower               = 0
@@ -178,7 +176,7 @@ Actuator.T0.epsilon_tower                  = 2.0 2.0 2.0
 Actuator.T0.fllc                           = false
 Actuator.T0.nacelle_drag_coeff             = 0.0
 Actuator.T0.nacelle_area                   = 0.0
-Actuator.T0.output_interval                = 6
+Actuator.T0.output_interval                = 10
 Actuator.T0.density                        = 1.0
 Actuator.T0.num_blades                     = 3
 #---- postprocessing defs ----
@@ -187,10 +185,10 @@ metmast_.type                            = Sampling
 metmast_.output_interval                 = 1
 metmast_.fields                          = velocity temperature tke
 turbsw_.type                             = Sampling
-turbsw_.output_interval                  = 28
+turbsw_.output_interval                  = 50
 turbsw_.fields                           = velocity temperature tke
 turbhh_.type                             = Sampling
-turbhh_.output_interval                  = 28
+turbhh_.output_interval                  = 50
 turbhh_.fields                           = velocity temperature tke
 
 #---- sample defs ----

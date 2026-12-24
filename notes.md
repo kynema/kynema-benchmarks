@@ -41,6 +41,34 @@ For now, contributing to this repository is strictly an internal exercise for th
 Public contributions from the research community will be sought and incorporated starting in 2025.
 ```
 
+### Updating a benchmark
+
+The benchmarks are a living reference. They are updated now and then, and
+up-to-date information comes first, for users who want to run with the latest
+code version. Older runs are kept for reference.
+
+- **Each case folder holds the inputs for the latest code version.** Older
+  inputs are kept in version control, not as extra files. When the monthly
+  regression or a user finds that an input needs a change, for example for
+  compatibility with a newer code version, change the case's main input. Don't
+  change only the variant the monthly regression runs. A regression variant
+  should be the main input with command-line overrides where possible
+  (`regression_overrides` in `kynema-sgf/regression_tools/suite.json`), so the
+  fix reaches both.
+- **Each benchmark run names the inputs it used.** That's the kynema-benchmarks
+  commit, or the pull request that added the inputs, along with the code
+  versions. The inputs can be updated without rerunning the benchmark, so they
+  can be newer than the last run. When they change without a new run, list
+  the change under "Input changes since the current run" in the case's
+  "Benchmark runs and input versions" table.
+- **When a new benchmark run replaces an older one, archive the older run.**
+  Make the new run the "Current" row of the table and its results the first
+  section of the results page. Move the older run's results under "Archived
+  runs", with its code versions, the date, why it was replaced, and a link to
+  a kynema-benchmarks commit with its inputs. Link only commits on `main`:
+  pull requests are squashed or rebased onto `main`, so commits on a pull
+  request branch don't last.
+
 ## Credits
 
 The following people contributed to the development of the Kynema benchmark cases.

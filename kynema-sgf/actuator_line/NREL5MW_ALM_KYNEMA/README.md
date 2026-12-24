@@ -9,33 +9,52 @@ and ROSCO controller settings. The turbine is defined by
 aerodynamics) and [`DISCON.IN`](input_files/DISCON.IN) with
 [`Cp_Ct_Cq.NREL5MW.txt`](input_files/Cp_Ct_Cq.NREL5MW.txt) (controller).
 
-There are no reference results for this case yet. Its results are compared
-with the OpenFAST case's results, which is a code-to-code comparison, not a
-check against the same model. A full-length (1000 s) run of this case with
-Kynema-SGF v4.4.1 is documented with the
-[OpenFAST case's results](../NREL5MW_ALM_BD/results/README.md#kynema-sgf-v441-full-length-runs-december-2026).
+There are no reference results for this model. Its results are compared with
+the OpenFAST case's, which is a code-to-code comparison, not a check against
+the same model.
+
+## Benchmark runs and input versions
+
+The input in this folder is kept up to date for the latest Kynema-SGF, and can
+be newer than the last benchmark run; changes since that run are listed below.
+
+| Run | Code versions | Inputs | Results |
+|---  |---            |---     |---      |
+| **Current** (December 2026) | Kynema-SGF v4.4.1, Kynema-FMB 5724f54, ROSCO 2.9.0 | `input_files/NREL5MW_ALM_KYNEMA.inp` as in kynema-benchmarks [#67](https://github.com/Kynema/kynema-benchmarks/pull/67) | [with the OpenFAST case's results](../NREL5MW_ALM_BD/results/README.md#current-run-kynema-sgf-v441-december-2026) |
+
+Input changes since the current run: none.
+
+The original input, `NREL_ALM_KYNEMA.inp`, which has no documented results, is
+at kynema-benchmarks
+[f97c5e5](https://github.com/Kynema/kynema-benchmarks/tree/f97c5e54a4b2c71517e382f3c808e4477961596e/kynema-sgf/actuator_line/NREL5MW_ALM_KYNEMA/input_files).
+The header of the current input lists what changed from it.
 
 ## Inputs
 
-- [`NREL_ALM_KYNEMA.inp`](input_files/NREL_ALM_KYNEMA.inp): the original input.
-  It predates some interface changes: current Kynema-SGF requires
-  `num_struct_nodes_tower`, and the controller library path is hard-coded.
-- [`NREL5MW_ALM_KYNEMA_regression.inp`](input_files/NREL5MW_ALM_KYNEMA_regression.inp):
-  the monthly regression variant. It differs from the OpenFAST case's
-  regression input only in the turbine block, so it also runs 500 s with the
-  larger time step. It sets `num_struct_nodes_tower = 11` (the tower has no
-  actuator points, as before), takes two Kynema-FMB steps per flow step
-  (`dt = 0.0155` s, close to the reference's 0.0172 s), and the ROSCO library
-  path is filled in at run time.
+- [`NREL5MW_ALM_KYNEMA.inp`](input_files/NREL5MW_ALM_KYNEMA.inp): the case
+  input, 1000 s of turbine time. It differs from the OpenFAST case's input
+  only in the turbine block. It sets `num_struct_nodes_tower = 11` (the tower
+  has no actuator points), and the ROSCO library path (`ROSCO_LIB`) is filled
+  in at run time. Fill in the precursor as for the
+  [OpenFAST case](../NREL5MW_ALM_BD/setup/README.md#step-3-fill-in-the-precursor),
+  adding `--set Actuator.T0.controller_shared_library_path=<libdiscon.so>`.
+- [`NREL-5MW-aero.yaml`](input_files/NREL-5MW-aero.yaml),
+  [`DISCON.IN`](input_files/DISCON.IN) and
+  [`Cp_Ct_Cq.NREL5MW.txt`](input_files/Cp_Ct_Cq.NREL5MW.txt): the turbine and
+  controller files, copied next to the input.
 
 ## Monthly regression run
 
-This case runs in the same chain as the OpenFAST case, after the convective
-ABL precursor; see
+The monthly regression runs `NREL5MW_ALM_KYNEMA.inp` with the same overrides
+as the OpenFAST case (500 s and a 1.8 times larger flow step, listed under
+`regression_overrides` in [`suite.json`](../../regression_tools/suite.json)),
+plus two Kynema-FMB steps per flow step (`Actuator.T0.dt = 0.0155` s, close to
+the benchmark's 0.0172 s). It runs in the same chain as the OpenFAST case,
+after the convective ABL precursor; see
 [the OpenFAST case](../NREL5MW_ALM_BD/README.md#monthly-regression-run) for how
 the chain is submitted and how the inputs are filled in from the precursor. It
-costs about the same as the OpenFAST case: with the reference's time step, a
-step took 1.5 s on 10 hbw nodes, against 1.57 s for the OpenFAST case.
+costs a little less than the OpenFAST case: the benchmark run took 1.54 s per
+step on 10 hbw nodes, against 1.62 s.
 
 ### Kynema-SGF version: v4.4.1 or later
 
@@ -50,8 +69,8 @@ others.)
 Kynema-FMB writes the turbine time series to
 `kynema_fmb_T0/turbine_time_series.nc`, with OpenFAST-style channel names.
 [`postprocess_nrel5mw_alm.py`](../postprocessing_common/postprocess_nrel5mw_alm.py)
-reads it and computes the turbine means and wake profiles over 200–500 s, as
-for the OpenFAST case. Kynema-FMB reports generator torque (`GenTq`), not rotor
+reads it and computes the turbine means and wake profiles over 200–500 s
+(`--tavg 300 900` for the full benchmark), as for the OpenFAST case. Kynema-FMB reports generator torque (`GenTq`), not rotor
 torque, and has no blade sectional outputs, so those are not compared.
 
 ```bash

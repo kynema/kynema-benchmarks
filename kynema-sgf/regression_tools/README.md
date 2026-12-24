@@ -89,9 +89,14 @@ RUN_ROOT=/scratch/$USER/regression/<month> QOS=standby \
     ./kestrel/submit_convective_turbine_chain.sh
 ```
 
-Node counts, wall times, the averaging window and input overrides can be set
-through environment variables (see the top of the script), for example to run
-a short test of the whole chain on a coarse grid.
+The turbine jobs run the cases' benchmark inputs with the
+`regression_overrides` of `suite.json`; `FULL_BENCHMARK=1` leaves them out
+and runs the full benchmark. Node counts, wall times, the averaging window and
+further input overrides can be set through environment variables (see the top
+of the script), for example to run a short test of the whole chain on a
+coarse grid. The chain records the kynema-benchmarks commit of the inputs in
+`chain_info.txt` and in each `run_info.txt`; when the scripts are copied to
+the cluster without the `.git` directory, give it as `BENCHMARKS_VERSION`.
 
 ## Monthly results and the website
 
@@ -162,7 +167,12 @@ solver log:
 
 It then compares the case's regression input with the full benchmark input
 it reduces, with `compare_inputs.py`. `suite.json` names both for each case
-(`regression_input`, `full_inputs`). The comparison sorts every difference
+(`regression_input`, `full_inputs`). A case can instead run its benchmark
+input itself with command-line overrides (`regression_overrides`, option to
+value), as the NREL 5MW actuator line cases do; the run scripts pass them
+after the input file, and the comparison is then between the benchmark input
+and the same input with the overrides. A fix to such an input reaches the
+monthly run and the benchmark at once. The comparison sorts every difference
 into mesh, time, output, post-processing, paths (restart and boundary files,
 models, libraries), renamed options, options the code does not read, and
 differences documented in the case's `input_differences` (with the reason);
@@ -185,8 +195,8 @@ python compare_inputs.py --source <env>/kynema-sgf/src
 python compare_inputs.py --case alm_nrel5mw_openfast --all-categories
 ```
 
-The full benchmark inputs themselves are not run; they are compared through
-their regression variants. A case can also list `related_inputs`: close
+Full benchmark inputs that have a separate regression variant are not run;
+they are compared through that variant. A case can also list `related_inputs`: close
 variants of it elsewhere in the repository, such as the neutral case's
 D-grid refinement study, the precursor runs without a turbine, or the rigid
 OpenFAST model. Each is compared with the regression input, the input the

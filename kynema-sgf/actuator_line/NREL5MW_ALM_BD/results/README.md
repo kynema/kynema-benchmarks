@@ -1,71 +1,33 @@
 # NREL5MW results
 
-The results of the NREL5MW ALM simulation are shown here.  Many of the scripts and notebooks used to create the results are documented in the [postprocessing](../postprocessing/README.md) section, where we describe the settings and parameters used.
+The results of the NREL5MW ALM simulation are shown here: first the current
+benchmark run, then the archived runs it replaced. Many of the scripts and
+notebooks used to create the results are documented in the
+[postprocessing](../postprocessing/README.md) section, where we describe the
+settings and parameters used.
 
-## Contour visualizations
+**Contents**
 
-Instantaneous velocity contours of the domain and near the turbine are created using the [InstantaneousAvgPlanes](../postprocessing/InstantaneousAvgPlanes.ipynb) scripts.
-The horizontal velocity contours at the hub-height (z=90m) plane at 900 seconds after the start of the simulation are shown here:
+- [Current run: Kynema-SGF v4.4.1 (December 2026)](#current-run-kynema-sgf-v441-december-2026)
+- [Archived runs](#archived-runs)
+  - [AMR-Wind with OpenFAST v4.0.2 (March 2025)](#archived-runs)
 
-![turbine domain](images/XYdomain_INST_15900.png)
+## Current run: Kynema-SGF v4.4.1 (December 2026)
 
-Similarly, the instantaneous horizontal velocity flow near the turbine (at the hub-height z=90m plane) at 900 seconds after the start of the simulation is depicted in the image below.  The turbine hub-height center sits at (x,y)=(0,0) in this coordinate system:
+The current benchmark run used Kynema-SGF v4.4.1 (SHA 8b31a92), OpenFAST
+v5.0.0 and ROSCO 2.9.0, with the inputs `input_files/NREL5MW_ALM_BD.inp` as in
+kynema-benchmarks [#67](https://github.com/Kynema/kynema-benchmarks/pull/67).
+The inputs in the repository can be newer; see the
+[benchmark runs](../README.md#benchmark-runs-and-input-versions) for changes
+since this run. The case was run once with OpenFAST (BeamDyn) and once with the
+turbine modeled by [Kynema-FMB](../../NREL5MW_ALM_KYNEMA/README.md), whose
+input differs only in the turbine block. Both runs used the archived run's
+0.0172 s time step, ran on Kestrel in December 2026, and restarted from a new
+run of the [convective ABL precursor](../../../atmospheric_boundary_layer/convective_abl_nrel5mw/README.md)
+with the same build. They are compared with the archived AMR-Wind run below,
+which is still the reference for the comparisons.
 
-![instantaneous HH](images/turbineHH_INST_15900.png)
-
-The same image in streamwise plane gives a view of the vertical structure in the wake.
-
-![instantaneous SW](images/turbineSW_INST_15900.png)
-
-## Turbine results
-
-The time-history and time-averaged turbine performance is extracted and calculated from the OpenFAST output in the [OpenFAST_v40_Results](../postprocessing/OpenFAST_v40_Results.ipynb) scripts.  In this case, we assume that a 300 second initialization period is sufficient for the initial transients to decay and for the far wake region develop.  Averaged, 10-minute statistics from t=300s to t=900s are given in the table below
-
-|BldPitch1    |RotSpeed    |RotThrust  |RotTorq       |GenPwr|
-|---          | ----       |---        |---           |--- |
-|2.668 deg    |11.700 rpm  |564.884 kN |3127.292 kN-m |3653.283 kW|
-
-The full time history of the turbine power, rotor thrust, rotor speed, blade pitch, and rotor torque are also shown here:
-
-![GenPwr](images/OpenFAST_T0_GenPwr.png)
-![RotThrust](images/OpenFAST_T0_RotThrust.png)
-![RotSpeed](images/OpenFAST_T0_RotSpeed.png)
-![BldPitch1](images/OpenFAST_T0_BldPitch1.png)
-![RotTorq](images/OpenFAST_T0_RotTorq.png)
-
-## Blade loading profiles
-
-The averaged blade loading profiles and aerodynamic properties as a function of the blade span are calculated in the [OpenFAST_SectionalLoading](../postprocessing/OpenFAST_SectionalLoading.ipynb) scripts.  These include the angle of attack (AOA), inflow angle (Phi), lift/drag (Cl/Cd), and streamwise/tangential force (Fx/Fy) loading profiles shown here:
-
-![AOA](images/OpenFAST_T0_AOA.png)
-![ClCd](images/OpenFAST_T0_ClCd.png)
-![FxFy](images/OpenFAST_T0_FxFy.png)
-
-
-## Wake profile results
-
-The time averaged wake profiles are calculated in the [AVGPlanes](../postprocessing/AVGPlanes.ipynb) script.  Contours of the 10-minute averaged velocities, on both the hub-height and streamwise planes show the overall wake structure:
-
-![avg HH](images/turbineHH_AVG_300_900.png)
-![avg SW](images/turbineSW_AVG_300_900.png)
-
-Profiles of the wake velocity, normalized against $U_\infty$=11.4 m/s, are extracted from x/D = 1, 2, 3,...,9: 
-
-![Hub-height XY wake profile](images/WakeProfile_XY_300_900.png)
-![XZ wake profile](images/WakeProfile_XZ_300_900.png)
-
-## Kynema-SGF v4.4.1, full-length runs (December 2026)
-
-In December 2026 the full 1000 s case was rerun with Kynema-SGF v4.4.1, while
-the [monthly regression run](../README.md#monthly-regression-run) was being
-set up. It was run once with OpenFAST (BeamDyn) and once with the turbine
-modeled by [Kynema-FMB](../../NREL5MW_ALM_KYNEMA/README.md). Both runs used the
-reference's 0.0172 s time step, and both restarted
-from a new run of the [convective ABL precursor](../../../atmospheric_boundary_layer/convective_abl_nrel5mw/README.md)
-with the same build. Apart from the turbine model, the inputs are those of the
-regression inputs before they were trimmed.
-
-These runs differ from the reference in three ways:
+These runs differ from the archived reference run in three ways:
 
 - the inflow comes from a new precursor run, so it is a different realization
   of the same turbulence;
@@ -75,9 +37,9 @@ These runs differ from the reference in three ways:
 
 Expect agreement in the means, not in the time histories.
 
-The monthly regression cases are shorter and use a larger time step (500 s of
-turbine time, a 0.031 s step, averaged over 200–500 s). These full-length runs
-are the record of how the case compares with the reference.
+The monthly regression runs the same input for 500 s with a 0.031 s step and
+averages over 200–500 s; this full-length run is the record of how the case
+compares with the reference.
 
 ### Turbine means
 
@@ -142,3 +104,73 @@ Both runs ran on 10 nodes (1,040 ranks) of Kestrel's high-bandwidth partition
 Writing the velocity data at the actuator points
 (`fast_velocity_data/T0.nc`, `kynema_fmb_velocity_data/T0.nc`) took 0.3% of
 the run.
+
+## Archived runs
+
+These runs were replaced by a newer benchmark run. Their results are kept for
+reference; their inputs are in the kynema-benchmarks commit linked with each
+run.
+
+### Archived: AMR-Wind with OpenFAST v4.0.2 (March 2025)
+
+Run with AMR-Wind v3.4.0-16-g26063277, OpenFAST v4.0.2 and ROSCO 2.9 on
+Sandia's Flight cluster (see the [performance documentation](../performance/README.md)),
+with `input_files/NREL5MW_ALM_BD_OFv402.inp` and the setup notebook
+`setup/SetupALM_OFv402.ipynb` at kynema-benchmarks
+[f97c5e5](https://github.com/Kynema/kynema-benchmarks/tree/f97c5e54a4b2c71517e382f3c808e4477961596e/kynema-sgf/actuator_line/NREL5MW_ALM_BD).
+It was replaced by the [current run](#current-run-kynema-sgf-v441-december-2026)
+because current Kynema-SGF no longer builds against OpenFAST v4.0.2. These are
+still the reference results that the current and monthly runs are compared
+with (`OpenFAST_v402_out`, `HHProfiles_300_900`, `XZProfiles_300_900`).
+
+#### Contour visualizations
+
+Instantaneous velocity contours of the domain and near the turbine are created using the [InstantaneousAvgPlanes](../postprocessing/InstantaneousAvgPlanes.ipynb) scripts.
+The horizontal velocity contours at the hub-height (z=90m) plane at 900 seconds after the start of the simulation are shown here:
+
+![turbine domain](images/XYdomain_INST_15900.png)
+
+Similarly, the instantaneous horizontal velocity flow near the turbine (at the hub-height z=90m plane) at 900 seconds after the start of the simulation is depicted in the image below.  The turbine hub-height center sits at (x,y)=(0,0) in this coordinate system:
+
+![instantaneous HH](images/turbineHH_INST_15900.png)
+
+The same image in streamwise plane gives a view of the vertical structure in the wake.
+
+![instantaneous SW](images/turbineSW_INST_15900.png)
+
+#### Turbine results
+
+The time-history and time-averaged turbine performance is extracted and calculated from the OpenFAST output in the [OpenFAST_v40_Results](../postprocessing/OpenFAST_v40_Results.ipynb) scripts.  In this case, we assume that a 300 second initialization period is sufficient for the initial transients to decay and for the far wake region develop.  Averaged, 10-minute statistics from t=300s to t=900s are given in the table below
+
+|BldPitch1    |RotSpeed    |RotThrust  |RotTorq       |GenPwr|
+|---          | ----       |---        |---           |--- |
+|2.668 deg    |11.700 rpm  |564.884 kN |3127.292 kN-m |3653.283 kW|
+
+The full time history of the turbine power, rotor thrust, rotor speed, blade pitch, and rotor torque are also shown here:
+
+![GenPwr](images/OpenFAST_T0_GenPwr.png)
+![RotThrust](images/OpenFAST_T0_RotThrust.png)
+![RotSpeed](images/OpenFAST_T0_RotSpeed.png)
+![BldPitch1](images/OpenFAST_T0_BldPitch1.png)
+![RotTorq](images/OpenFAST_T0_RotTorq.png)
+
+#### Blade loading profiles
+
+The averaged blade loading profiles and aerodynamic properties as a function of the blade span are calculated in the [OpenFAST_SectionalLoading](../postprocessing/OpenFAST_SectionalLoading.ipynb) scripts.  These include the angle of attack (AOA), inflow angle (Phi), lift/drag (Cl/Cd), and streamwise/tangential force (Fx/Fy) loading profiles shown here:
+
+![AOA](images/OpenFAST_T0_AOA.png)
+![ClCd](images/OpenFAST_T0_ClCd.png)
+![FxFy](images/OpenFAST_T0_FxFy.png)
+
+
+#### Wake profile results
+
+The time averaged wake profiles are calculated in the [AVGPlanes](../postprocessing/AVGPlanes.ipynb) script.  Contours of the 10-minute averaged velocities, on both the hub-height and streamwise planes show the overall wake structure:
+
+![avg HH](images/turbineHH_AVG_300_900.png)
+![avg SW](images/turbineSW_AVG_300_900.png)
+
+Profiles of the wake velocity, normalized against $U_\infty$=11.4 m/s, are extracted from x/D = 1, 2, 3,...,9: 
+
+![Hub-height XY wake profile](images/WakeProfile_XY_300_900.png)
+![XZ wake profile](images/WakeProfile_XZ_300_900.png)

@@ -35,6 +35,13 @@ the full input or inputs it reduces ("full_inputs", in run order: later files,
 such as a sampling stage that restarts the spin-up, override earlier ones),
 relative to the case directory. Files included with FILE = are read in place.
 
+A case can instead run its benchmark input itself, made cheaper by
+command-line overrides ("regression_overrides", option -> value, which the
+run scripts pass after the input file). Its regression input is then the
+benchmark input, and its full input defaults to the same file, so the
+comparison shows exactly the overrides. Each override still needs its reason
+in input_differences.
+
 A case can also list "related_inputs": other inputs in the repository that
 are close variants of it (another resolution, a run without the turbine, an
 older model) and so are covered by its monthly run except where they differ.
@@ -231,7 +238,9 @@ def _counts(diffs: list) -> dict:
 def compare_case(case: dict, known: set | None = None) -> dict | None:
     """Compare a suite case's inputs; None when it names no full inputs."""
 
-    if not case.get("full_inputs") or not case.get("regression_input"):
+    overrides = case.get("regression_overrides", {})
+    full_inputs = case.get("full_inputs") or ([case["regression_input"]] if overrides else None)
+    if not full_inputs or not case.get("regression_input"):
         return None
     base = SGF_DIR / case["case_dir"]
 
@@ -241,8 +250,8 @@ def compare_case(case: dict, known: set | None = None) -> dict | None:
             params.update(parse(base / name))
         return params
 
-    reg = read([case["regression_input"]])
-    diffs = compare(read(case["full_inputs"]), reg, case.get("input_differences"), known)
+    reg = {**read([case["regression_input"]]), **overrides}
+    diffs = compare(read(full_inputs), reg, case.get("input_differences"), known)
     related = []
     for entry in case.get("related_inputs", []):
         names = _stages(entry)
@@ -252,7 +261,8 @@ def compare_case(case: dict, known: set | None = None) -> dict | None:
                       **case.get("related_differences", {}).get(" + ".join(names), {})}
         rdiffs = compare(read(names), reg, documented, known)
         related.append({"inputs": names, "counts": _counts(rdiffs), "differences": rdiffs})
-    return {"regression_input": case["regression_input"], "full_inputs": case["full_inputs"],
+    return {"regression_input": case["regression_input"], "full_inputs": full_inputs,
+            "regression_overrides": overrides,
             "counts": _counts(diffs), "differences": diffs, "related": related}
 
 
@@ -288,10 +298,11 @@ def main() -> int:
             continue
         report[case["id"]] = result
         groups = [(" + ".join(result["full_inputs"]), result)]
+        reg_label = result["regression_input"] + (" + regression_overrides" if result["regression_overrides"] else "")
         groups += [(" + ".join(r["inputs"]) + " (related)", r) for r in result["related"]]
         for label, res in groups:
             counts = ", ".join(f"{k} {v}" for k, v in sorted(res["counts"].items()))
-            print(f"{case['id']}: {result['regression_input']} vs {label}")
+            print(f"{case['id']}: {reg_label} vs {label}")
             print(f"  {counts or 'identical'}")
             for d in sorted(res["differences"], key=lambda d: (d["category"] != "unexpected", d["category"], d["key"])):
                 if shown and d["category"] not in shown:

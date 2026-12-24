@@ -411,6 +411,7 @@ def main():
         "collected": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "run_date": info.get("date"),
         "kynema_sgf_sha": info.get("kynema-sgf SHA"),
+        "benchmarks_version": info.get("benchmarks"),
         "build": info.get("build"),
         "job": info.get("job"),
         "qos": info.get("qos"),

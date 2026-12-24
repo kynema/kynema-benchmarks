@@ -104,9 +104,16 @@
       "title": "NREL 5MW actuator line, OpenFAST (BeamDyn)",
       "area": "Actuator line",
       "case_dir": "actuator_line/NREL5MW_ALM_BD",
-      "regression_input": "input_files/NREL5MW_ALM_BD_regression.inp",
-      "full_inputs": ["input_files/NREL5MW_ALM_BD_OFv402.inp"],
-      "related_inputs": ["input_files/NREL5MW_ALM_BD.inp", "input_files/NREL5MW_ALM_BD_noturb.inp", "../NREL5MW_ALM_RIGID/input_files/NREL5MW_ALM_RIGID_OFv402.inp", "../NREL5MW_ALM_RIGID/input_files/NREL5MW_ALM_RIGID_noturb.inp"],
+      "regression_input": "input_files/NREL5MW_ALM_BD.inp",
+      "regression_overrides": {
+        "time.stop_time": "15500.0",
+        "time.fixed_dt": "0.030991735537190082",
+        "time.plot_time_interval": "500.0",
+        "Actuator.T0.output_interval": "6",
+        "turbsw_.output_interval": "28",
+        "turbhh_.output_interval": "28"
+      },
+      "related_inputs": ["input_files/NREL5MW_ALM_BD_noturb.inp", "../NREL5MW_ALM_RIGID/input_files/NREL5MW_ALM_RIGID_OFv402.inp", "../NREL5MW_ALM_RIGID/input_files/NREL5MW_ALM_RIGID_noturb.inp"],
       "related_differences": {
         "input_files/NREL5MW_ALM_BD_noturb.inp": {
           "Actuator.*": "precursor run with no turbine",
@@ -120,6 +127,12 @@
         }
       },
       "input_differences": {
+        "time.stop_time": "monthly run: 500 s of turbine time (15000-15500 s) instead of 1000 s; the postprocessing averages 200-500 s",
+        "time.fixed_dt": "monthly run: a time step 1.8 times larger (36 OpenFAST steps), so the blade tip moves about one finest cell per step",
+        "time.plot_time_interval": "monthly run: one plot file at the end of the shorter run",
+        "Actuator.*.output_interval": "monthly run: scaled with the time step to keep the output spacing in time",
+        "turbsw_.output_interval": "monthly run: scaled with the time step to keep the sampling spacing in time",
+        "turbhh_.output_interval": "monthly run: scaled with the time step to keep the sampling spacing in time",
         "ABL.surface_temp_rate": "removed: 0.0 is the code default",
         "ABL.tendency_forcing": "removed: read only with mesoscale forcing input, which this case does not use",
         "Actuator.*.use_root_correction": "removed: read only by actuator disks, not by actuator line turbines",
@@ -129,7 +142,7 @@
       "website_page": "../actuator_line/NREL5MW_ALM_BD/README.html",
       "description": "The NREL 5MW reference turbine as an actuator line in the convective ABL, coupled to OpenFAST with BeamDyn blades and the ROSCO controller. It restarts from the convective precursor and compares turbine power, thrust, torque, rotor speed, pitch, blade sectional loads and wake profiles with an earlier OpenFAST run.",
       "features": ["Actuator line", "OpenFAST coupling (BeamDyn)", "ROSCO controller", "Boundary-plane inflow", "Wake sampling"],
-      "reference": "Earlier OpenFAST v4.0.2 run",
+      "reference": "AMR-Wind with OpenFAST v4.0.2 (archived run)",
       "visual": {"type": "image", "src": "actuator_line/NREL5MW_ALM_BD/results/images/NREL5MW_movie.gif", "caption": "Hub-height velocity through the turbine wake"},
       "plots_json": "nrel5mw_alm_plots.json",
       "scalars_csv": [],
@@ -145,13 +158,24 @@
       "title": "NREL 5MW actuator line, Kynema-FMB",
       "area": "Actuator line",
       "case_dir": "actuator_line/NREL5MW_ALM_KYNEMA",
-      "regression_input": "input_files/NREL5MW_ALM_KYNEMA_regression.inp",
-      "full_inputs": ["input_files/NREL_ALM_KYNEMA.inp"],
+      "regression_input": "input_files/NREL5MW_ALM_KYNEMA.inp",
+      "regression_overrides": {
+        "time.stop_time": "15500.0",
+        "time.fixed_dt": "0.030991735537190082",
+        "time.plot_time_interval": "500.0",
+        "Actuator.T0.output_interval": "6",
+        "turbsw_.output_interval": "28",
+        "turbhh_.output_interval": "28",
+        "Actuator.T0.dt": "0.015495867768595041"
+      },
       "input_differences": {
-        "ABL.surface_temp_rate": "removed: 0.0 is the code default",
-        "ABL.tendency_forcing": "removed: read only with mesoscale forcing input, which this case does not use",
-        "Actuator.*.num_struct_nodes_tower": "Kynema-SGF now requires it; the tower has no actuator points (num_points_tower = 0), as before",
-        "Actuator.*.dt": "two Kynema-FMB steps per flow step: the flow step is 1.8 times larger in the regression run"
+        "time.stop_time": "monthly run: 500 s of turbine time (15000-15500 s) instead of 1000 s; the postprocessing averages 200-500 s",
+        "time.fixed_dt": "monthly run: a time step 1.8 times larger (36 OpenFAST steps), so the blade tip moves about one finest cell per step",
+        "time.plot_time_interval": "monthly run: one plot file at the end of the shorter run",
+        "Actuator.*.output_interval": "monthly run: scaled with the time step to keep the output spacing in time",
+        "turbsw_.output_interval": "monthly run: scaled with the time step to keep the sampling spacing in time",
+        "turbhh_.output_interval": "monthly run: scaled with the time step to keep the sampling spacing in time",
+        "Actuator.*.dt": "monthly run: two Kynema-FMB steps per flow step, since the flow step is 1.8 times larger"
       },
       "website_page": null,
       "description": "The same turbine, inflow and controller as the OpenFAST case, with the turbine structure modeled by Kynema-FMB. There are no reference results for this model yet, so its results are compared with the OpenFAST case's (a code-to-code comparison) and with its own earlier months.",
