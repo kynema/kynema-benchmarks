@@ -11,7 +11,9 @@ aerodynamics) and [`DISCON.IN`](input_files/DISCON.IN) with
 
 There are no reference results for this case yet. Its results are compared
 with the OpenFAST case's results, which is a code-to-code comparison, not a
-check against the same model.
+check against the same model. A full-length (1000 s) run of this case with
+Kynema-SGF v4.4.1 is documented with the
+[OpenFAST case's results](../NREL5MW_ALM_BD/results/README.md#kynema-sgf-v441-full-length-runs-december-2026).
 
 ## Inputs
 

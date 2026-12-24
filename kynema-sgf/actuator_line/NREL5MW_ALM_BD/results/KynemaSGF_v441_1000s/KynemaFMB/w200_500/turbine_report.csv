@@ -1,0 +1,6 @@
+quantity,run,reference,difference_pct
+BldPitch1,2.96397,2.66842,11.0756
+RotSpeed,11.8799,11.7698,0.93564
+RotThrust,571.539,564.884,1.17816
+RotTorq,,3127.29,
+GenPwr,3798.89,3653.28,3.98569
