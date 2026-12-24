@@ -150,7 +150,8 @@
       "input_differences": {
         "ABL.surface_temp_rate": "removed: 0.0 is the code default",
         "ABL.tendency_forcing": "removed: read only with mesoscale forcing input, which this case does not use",
-        "Actuator.*.num_struct_nodes_tower": "Kynema-SGF now requires it; the tower has no actuator points (num_points_tower = 0), as before"
+        "Actuator.*.num_struct_nodes_tower": "Kynema-SGF now requires it; the tower has no actuator points (num_points_tower = 0), as before",
+        "Actuator.*.dt": "two Kynema-FMB steps per flow step: the flow step is 1.8 times larger in the regression run"
       },
       "website_page": null,
       "description": "The same turbine, inflow and controller as the OpenFAST case, with the turbine structure modeled by Kynema-FMB. There are no reference results for this model yet, so its results are compared with the OpenFAST case's (a code-to-code comparison) and with its own earlier months.",

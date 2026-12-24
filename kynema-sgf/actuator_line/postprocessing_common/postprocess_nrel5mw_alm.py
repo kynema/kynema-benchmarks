@@ -10,8 +10,8 @@ It computes the quantities in NREL5MW_ALM_BD/results with the settings of that
 case's postprocessing notebooks, and plots them against those reference
 results:
 
-* turbine time series and their mean over the 300-900 s window after the
-  turbine starts (OpenFAST_v40_Results): GenPwr, RotThrust, RotTorq, RotSpeed,
+* turbine time series and their mean over the 200-500 s window after the
+  turbine starts (the reference results average 300-900 s of a 1000 s run) (OpenFAST_v40_Results): GenPwr, RotThrust, RotTorq, RotSpeed,
   BldPitch1.  Kynema-FMB writes generator torque (GenTq) instead of rotor
   torque, so RotTorq is left empty for it.
 * blade sectional loads, mean over the same window (OpenFAST_SectionalLoading;
@@ -186,8 +186,8 @@ def main():
     parser.add_argument("--ref-dir", default=DEFAULT_REF, help="reference results (NREL5MW_ALM_BD/results)")
     parser.add_argument("--amrwind-frontend", default=os.environ.get("AMRWIND_FRONTEND"))
     parser.add_argument("--t0", type=float, default=15000.0, help="solver time when the turbine starts [s]")
-    parser.add_argument("--tavg", nargs=2, type=float, default=[300.0, 900.0],
-                        metavar=("T1", "T2"), help="averaging window after t0 [s] (default 300 900)")
+    parser.add_argument("--tavg", nargs=2, type=float, default=[200.0, 500.0],
+                        metavar=("T1", "T2"), help="averaging window after t0 [s] (default 200 500)")
     parser.add_argument("--label", default=None, help="legend label for this run")
     parser.add_argument("--skip-wake", action="store_true", help="skip the wake profiles")
     args = parser.parse_args()
@@ -256,7 +256,7 @@ def main():
         units = {"GenPwr": "kW", "RotThrust": "kN", "RotSpeed": "rpm", "BldPitch1": "deg", "RotTorq": "kN-m"}
         fig, axs = plt.subplots(len(TURB_VARS), 1, figsize=(10, 12), sharex=True)
         for ax, v in zip(axs, ["GenPwr", "RotThrust", "RotTorq", "RotSpeed", "BldPitch1"]):
-            ax.plot(ref_ts["Time"], ref_ts[v], "k-", lw=0.6, label="reference (OpenFAST v4.0.2)")
+            ax.plot(ref_ts["Time"], ref_ts[v], "k-", lw=0.6, label="reference (OpenFAST v4.0.2, mean over 300-900 s)")
             if v in df and np.isfinite(df[v]).any():
                 ax.plot(df["Time"], df[v], "r-", lw=0.6, label=label)
             ax.axvspan(t1, t2, color="0.9", zorder=0)
@@ -271,7 +271,7 @@ def main():
             ref_sec = pd.read_csv(os.path.join(ref_dir, "OpenFAST_v402_out", "NREL5MW_SECLOADS_mean_rpts.csv"))
             fig, axs = plt.subplots(3, 2, figsize=(10, 10))
             for ax, s in zip(axs.flat, SEC_VARS):
-                ax.plot(ref_sec["rpts"], ref_sec[s], "k-", label="reference")
+                ax.plot(ref_sec["rpts"], ref_sec[s], "k-", label="reference (300-900 s)")
                 ax.plot(sec["rpts"], sec[s], "r--", label=label)
                 ax.set_xlabel("Blade span r [m]")
                 ax.set_ylabel(s)
@@ -288,7 +288,7 @@ def main():
             ]:
                 fig, axs = plt.subplots(1, 9, figsize=(18, 5), sharey=True)
                 for x, ax in zip(range(1, 10), axs):
-                    for d, style, lab in [(os.path.join(ref_dir, refsub), "k-", "reference"),
+                    for d, style, lab in [(os.path.join(ref_dir, refsub), "k-", "reference (300-900 s)"),
                                           (os.path.join(out_dir, sub), "r--", label)]:
                         f = os.path.join(d, f"{kind}_wake_{x:02d}.csv")
                         if os.path.exists(f):

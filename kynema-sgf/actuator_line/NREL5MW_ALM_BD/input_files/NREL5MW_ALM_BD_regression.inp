@@ -11,6 +11,11 @@
 #   - samplers: the virtual met mast and the hub-height (turbhh_) and
 #     streamwise (turbsw_) planes used for the wake profiles; the other
 #     planes, which the postprocessing does not use, are left out
+#   - 500 s of turbine time (15000-15500 s) instead of 1000 s; the
+#     postprocessing averages 200-500 s instead of 300-900 s
+#   - time step 1.8 times larger (36 OpenFAST steps instead of 20), so the
+#     blade tip moves about one finest cell (2.5 m) per step; the sampling
+#     and actuator output intervals are scaled to keep their spacing in time
 #   - checkpoints every 250 s (only for continuing a stopped job), and one
 #     plot file at the end
 #   - current option names; options the code does not read are removed,
@@ -20,9 +25,9 @@
 #     kynema-sgf main no longer builds against); the directory name below
 #     matches what the regression setup creates
 # --- Simulation time control parameters ---
-time.stop_time                           = 16000.0             # Max (simulated) time to evolve [s]
+time.stop_time                           = 15500.0             # Max (simulated) time to evolve [s]
 time.max_step                            = -1
-time.fixed_dt                            = 0.01721763085399449 # Fixed timestep size (in seconds). If negative, then time.cfl is used
+time.fixed_dt                            = 0.030991735537190082 # 36 OpenFAST steps of 8.608815426997245e-4 s
 time.checkpoint_interval                 = -1
 time.checkpoint_time_interval            = 250.0               # Only for continuing a stopped job
 incflo.physics                           = ABL Actuator        # List of physics models to include in simulation.
@@ -110,7 +115,7 @@ ABL.deltaV                               = 1.0
 ABL.perturb_temperature                  = true
 ABL.theta_amplitude                      = 0.8
 ABL.cutoff_height                        = 50.0
-time.plot_time_interval                  = 1000.0              # One plot file at the end
+time.plot_time_interval                  = 500.0               # One plot file at the end
 io.plot_file                             = plt
 
 #---- tagging defs ----
@@ -164,7 +169,7 @@ Actuator.T0.openfast_stop_time           = 3000.0
 Actuator.T0.fllc                         = false
 Actuator.T0.nacelle_drag_coeff           = 0.0
 Actuator.T0.nacelle_area                 = 0.0
-Actuator.T0.output_interval              = 10
+Actuator.T0.output_interval              = 6
 Actuator.T0.density                      = 1.0
 Actuator.T0.num_blades                   = 3
 #---- postprocessing defs ----
@@ -173,10 +178,10 @@ metmast_.type                            = Sampling
 metmast_.output_interval                 = 1
 metmast_.fields                          = velocity temperature tke
 turbsw_.type                             = Sampling
-turbsw_.output_interval                  = 50
+turbsw_.output_interval                  = 28
 turbsw_.fields                           = velocity temperature tke
 turbhh_.type                             = Sampling
-turbhh_.output_interval                  = 50
+turbhh_.output_interval                  = 28
 turbhh_.fields                           = velocity temperature tke
 
 #---- sample defs ----
