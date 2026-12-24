@@ -1,0 +1,148 @@
+# Monthly regression variant of the GABLS stable ABL case (abl_stable.inp).
+# Differences from the paper input:
+#   - 256^3 grid (dx = 1.5625 m) and dt = 0.125 s instead of 512^3 / 0.0625 s
+#   - runs 4 h of simulated time; compare statistics averaged over 3-4 h
+#   - near-surface velocity perturbations (0.5 m/s) to shorten the laminar spin-up
+#   - output intervals set in simulated time; fixed box layout (see README)
+# The random temperature perturbations are seeded by MPI rank, so run with the
+# rank count given in the README to keep the initial condition reproducible.
+#¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨#
+#            SIMULATION STOP            #
+#.......................................#
+time.stop_time               = 14400.0  # Max (simulated) time to evolve (4 h)
+time.max_step                = -1      # No step limit
+
+
+#¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨#
+#         TIME STEP COMPUTATION         #
+#.......................................#
+time.fixed_dt         =   0.125         # Use this constant dt if > 0
+time.cfl              =   0.95          # CFL factor
+
+
+#¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨#
+#            INPUT AND OUTPUT           #
+#.......................................#
+time.plot_time_interval       =  7200.0 # Simulated seconds between plot files
+time.checkpoint_time_interval =  3600.0 # Simulated seconds between checkpoints (for restarts after preemption)
+
+
+#¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨#
+#               PHYSICS                 #
+#.......................................#
+incflo.gravity        =  0.0  0.0 -9.81  # Gravitational force (3D)
+incflo.density        =  1.3223            # Reference density
+incflo.use_godunov = 1
+incflo.godunov_type = weno_z
+transport.viscosity = 1.0E-5
+transport.laminar_prandtl = 0.7
+transport.turbulent_prandtl = 0.3333
+turbulence.model = Smagorinsky
+Smagorinsky_coeffs.Cs = 0.135
+incflo.physics = ABL
+ICNS.source_terms = BoussinesqBuoyancy CoriolisForcing GeostrophicForcing
+transport.reference_temperature = 263.5
+CoriolisForcing.east_vector = 1.0 0.0 0.0
+CoriolisForcing.north_vector = 0.0 1.0 0.0
+CoriolisForcing.latitude = 90.0
+CoriolisForcing.rotational_time_period = 90405.5439881955
+GeostrophicForcing.geostrophic_wind = 8.0 0.0 0.0
+incflo.velocity = 8.0 0.0 0.0
+ABL.temperature_heights = 0.0 100 400.0
+ABL.temperature_values = 265.0 265.0 268.0
+ABL.perturb_temperature = true
+ABL.cutoff_height = 50.0
+ABL.perturb_velocity = true
+ABL.perturb_ref_height = 50.0
+ABL.Uperiods = 4.0
+ABL.Vperiods = 4.0
+ABL.deltaU = 0.5
+ABL.deltaV = 0.5
+ABL.kappa = .40
+ABL.mo_gamma_m = 4.8
+ABL.mo_gamma_h = 7.8
+ABL.surface_roughness_z0 = 0.1
+ABL.surface_temp_rate = -0.25
+ABL.surface_temp_init = 265.0
+ABL.normal_direction = 2
+ABL.stats_output_interval = 8
+ABL.stats_output_format = netcdf
+
+
+## Set solver tolerances
+diffusion.mg_rtol                           = 1.0e-8
+diffusion.mg_atol                           = 1.0e-8
+
+# MLMG options for MAC Projection
+mac_proj.mg_rtol                            = 1.0e-8
+mac_proj.mg_atol                            = 1.0e-8
+
+# MLMG options for Nodal Projection
+nodal_proj.mg_rtol                          = 1.0e-8
+nodal_proj.mg_atol                          = 1.0e-8
+
+#¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨#
+#        ADAPTIVE MESH REFINEMENT       #
+#.......................................#
+amr.n_cell              = 256 256 256 # Grid cells at coarsest AMRlevel
+amr.max_level           = 0           # Max AMR level in hierarchy
+amr.max_grid_size       = 32          # with max_grid_size_z: 8 x 8 x 16 = 1024 boxes, one per MPI rank
+amr.max_grid_size_z     = 16
+amr.blocking_factor     = 8
+
+
+#¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨#
+#              GEOMETRY                 #
+#.......................................#
+geometry.prob_lo        =   0.       0.     0.  # Lo corner coordinates
+geometry.prob_hi        =   400.   400.   400.  # Hi corner coordinates
+geometry.is_periodic    =   1   1   0   # Periodicity x y z (0/1)
+# Boundary conditions
+zlo.type =   "wall_model"
+zlo.temperature_type = "wall_model"
+zhi.type =   "slip_wall"
+zhi.temperature_type = "fixed_gradient"
+zhi.temperature = 0.01
+incflo.verbose          =   0
+
+#¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨#
+#              SAMPLING                 #
+#.......................................#
+incflo.post_processing = sampling slices
+
+# Frequency of output for the data
+sampling.output_interval = 4800
+
+sampling.labels = z_plane
+# Fields to output
+sampling.fields = velocity temperature
+# Definitions for each probe
+sampling.z_plane.type = PlaneSampler
+sampling.z_plane.axis1 = 398.4375 0.0 0.0
+sampling.z_plane.axis2 = 0.0 398.4375 0.0
+sampling.z_plane.origin = 0.78125 0.78125 0.0
+sampling.z_plane.num_points = 256 256
+sampling.z_plane.offset_vector = 0.0 0.0 1.0
+sampling.z_plane.offsets = 9.765625 49.609375 99.609375 149.609375
+
+#¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨¨#
+#     SLICES (figures, as in the paper) #
+#.......................................#
+# x-z plane through the domain centre (cell centres, z < 225 m) and a horizontal plane at z = 99.6 m (cell centre), every 1800 s
+slices.type = Sampling
+slices.output_format = netcdf
+slices.output_interval = 14400
+slices.fields = velocity temperature
+slices.labels = xz_plane z_plane
+slices.xz_plane.type = PlaneSampler
+slices.xz_plane.origin = 0.78125 199.21875 0.78125
+slices.xz_plane.axis1 = 398.4375 0.0 0.0
+slices.xz_plane.axis2 = 0.0 0.0 223.4375
+slices.xz_plane.num_points = 256 144
+slices.z_plane.type = PlaneSampler
+slices.z_plane.origin = 0.78125 0.78125 0.0
+slices.z_plane.axis1 = 398.4375 0.0 0.0
+slices.z_plane.axis2 = 0.0 398.4375 0.0
+slices.z_plane.num_points = 256 256
+slices.z_plane.offset_vector = 0.0 0.0 1.0
+slices.z_plane.offsets = 99.609375
