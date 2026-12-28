@@ -15,7 +15,7 @@
 # Run it on a login node: it downloads the OpenFAST turbine model, which needs
 # internet access. Each turbine job first runs prepare_boundary_restart.py to
 # point its input at the precursor's checkpoint and boundary planes and to
-# recompute the forcing and wall-function values from the precursor's
+# recompute the forcing and temperature profile from the precursor's
 # statistics, then runs the solver.
 #
 #   KYNEMA_SGF_EXE=... RUN_ROOT=/scratch/$USER/regression/2026-12 \

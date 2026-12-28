@@ -13,7 +13,9 @@ precursor and the turbine cases without editing inputs by hand:
 * ``ABL.bndry_file``: the precursor's boundary plane directory
 * ``BodyForce.magnitude``: ``abl_forcing_x/y`` averaged over ``--tavg``
 * ``ABL.wf_velocity``, ``ABL.wf_vmag``, ``ABL.wf_theta``: mean ``u``, ``v``,
-  ``hvelmag`` and ``theta`` at the lowest cell, averaged over ``--tavg``
+  ``hvelmag`` and ``theta`` at the lowest cell, averaged over ``--tavg``; only
+  when the input sets ``ABL.inflow_outflow_mode = true``, the only case in
+  which Kynema-SGF reads them (otherwise the wall function uses plane averages)
 * the ``ABLMeanBoussinesq`` temperature profile file: mean ``theta`` profile
   averaged over ``--tavg``
 
@@ -180,12 +182,16 @@ def main():
         ("io.restart_file", chk),
         ("ABL.bndry_file", bndry),
         ("BodyForce.magnitude", f"{fmt(fx)} {fmt(fy)} 0.0"),
-        ("ABL.wf_velocity", f"{fmt(prof['u'][0])} {fmt(prof['v'][0])}"),
-        ("ABL.wf_vmag", fmt(prof["hvelmag"][0])),
-        ("ABL.wf_theta", fmt(prof["theta"][0])),
         ("ABLMeanBoussinesq.read_temperature_profile", "true"),
         ("ABLMeanBoussinesq.temperature_profile_filename", theta_name),
     ]
+    inflow_outflow = (get_input(lines, "ABL.inflow_outflow_mode") or "").lower() in ("true", "1")
+    if inflow_outflow:
+        changes += [
+            ("ABL.wf_velocity", f"{fmt(prof['u'][0])} {fmt(prof['v'][0])}"),
+            ("ABL.wf_vmag", fmt(prof["hvelmag"][0])),
+            ("ABL.wf_theta", fmt(prof["theta"][0])),
+        ]
     for kv in args.set:
         key, sep, value = kv.partition("=")
         if not sep:

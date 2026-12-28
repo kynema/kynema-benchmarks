@@ -5,10 +5,9 @@
 # (atmospheric_boundary_layer/convective_abl_nrel5mw) at t = 15000 s, reads its
 # boundary planes, and runs for 1000 s. Before running, fill in the precursor
 # with regression_tools/prepare_boundary_restart.py: it sets the checkpoint and
-# boundary-plane paths (PRECURSOR_DIR below), and recomputes the body force,
-# the wall-function values and avg_theta.dat from the precursor's statistics
-# over 15000-16000 s. The values given below for those are from an earlier
-# precursor run. See setup/README.md.
+# boundary-plane paths (PRECURSOR_DIR below), and recomputes the body force
+# and avg_theta.dat from the precursor's statistics over 15000-16000 s. The
+# body force given below is from an earlier precursor run. See setup/README.md.
 #
 # The OpenFAST model is the r-test v5.0.0 NREL 5MW model, set up with
 # setup/nrel5mw_v500_rosco.yaml; the directory name below matches what the
@@ -27,6 +26,14 @@
 #   - checkpoints every 250 s, one plot file at the end
 #   - current option names; options the code does not read are removed,
 #     including CoriolisForcing.turn_off_vertical_force (never read)
+#
+# Changed since the December 2026 benchmark run (kynema-benchmarks #67), with
+# no effect on the results: removed ABL.wf_velocity, ABL.wf_vmag and
+# ABL.wf_theta (read only with ABL.inflow_outflow_mode = true, which this case
+# has never set, the archived run included: the wall function uses plane
+# averages), ABL.bndry_planes (read only when writing boundary planes) and
+# ABLForcing.abl_forcing_height (read only by ABLForcing; this case uses
+# BodyForce).
 # --- Simulation time control parameters ---
 time.stop_time                           = 16000.0             # Max (simulated) time to evolve [s]
 time.max_step                            = -1
@@ -84,21 +91,16 @@ ABL.stats_output_interval                = 1
 ABL.stats_output_format                  = netcdf
 ABL.bndry_io_mode                        = 1
 ABL.bndry_file                           = PRECURSOR_DIR/bndry_file  # Set by prepare_boundary_restart.py
-ABL.bndry_planes                         = xlo ylo
 ABL.bndry_output_start_time              = 15000.0
 ABL.bndry_var_names                      = velocity temperature tke
 ABL.bndry_output_format                  = native
 incflo.velocity                          = 9.8726896031426 5.7 0.0
-ABLForcing.abl_forcing_height            = 90.0
 ABL.kappa                                = 0.41
 ABL.normal_direction                     = 2
 ABL.surface_roughness_z0                 = 0.01
 ABL.surface_temp_flux                    = 0.005               # Surface temperature flux [K-m/s]
 ABL.log_law_height                       = 5.0
 ABL.wall_shear_stress_type               = local
-ABL.wf_velocity                          = 6.0977889026612075 3.6097639593035185  # Reference value; reset by prepare_boundary_restart.py
-ABL.wf_vmag                              = 7.103916682319445  # Reference value; reset by prepare_boundary_restart.py
-ABL.wf_theta                             = 300.20261481689676  # Reference value; reset by prepare_boundary_restart.py
 CoriolisForcing.latitude                 = 40.0
 CoriolisForcing.rotational_time_period   = 86400.0
 CoriolisForcing.north_vector             = 0.0 1.0 0.0

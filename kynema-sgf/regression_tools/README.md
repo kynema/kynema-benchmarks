@@ -71,9 +71,10 @@ export AMRWIND_FRONTEND=/scratch/$USER/regression-python/amr-wind-frontend
 
 [`prepare_boundary_restart.py`](prepare_boundary_restart.py) fills in a turbine
 input from the precursor run it restarts from: the checkpoint at the restart
-time, the boundary plane directory, the body force and wall-function values
-averaged over a window of the precursor's statistics, and the mean temperature
-profile file. It does what amr-wind-frontend's `boundaryplane_restart` did in
+time, the boundary plane directory, the body force averaged over a window of
+the precursor's statistics, and the mean temperature profile file. It also
+sets the wall-function reference values (`ABL.wf_*`) when the input turns on
+`ABL.inflow_outflow_mode`, the only case in which Kynema-SGF reads them. It does what amr-wind-frontend's `boundaryplane_restart` did in
 the cases' setup notebooks, and gives the same values.
 
 [`kestrel/submit_convective_turbine_chain.sh`](kestrel/submit_convective_turbine_chain.sh)

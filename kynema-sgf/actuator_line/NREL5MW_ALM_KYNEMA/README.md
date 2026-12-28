@@ -22,7 +22,16 @@ be newer than the last benchmark run; changes since that run are listed below.
 |---  |---            |---     |---      |
 | **Current** (December 2026) | Kynema-SGF v4.4.1, Kynema-FMB 5724f54, ROSCO 2.9.0 | `input_files/NREL5MW_ALM_KYNEMA.inp` as in kynema-benchmarks [#67](https://github.com/Kynema/kynema-benchmarks/pull/67) | [with the OpenFAST case's results](../NREL5MW_ALM_BD/results/README.md#current-run-kynema-sgf-v441-december-2026) |
 
-Input changes since the current run: none.
+Input changes since the current run, with no effect on the results:
+
+- **Five options the code does not read removed** (kynema-benchmarks #67,
+  after the run). They are `ABL.wf_velocity`, `ABL.wf_vmag` and
+  `ABL.wf_theta`, which Kynema-SGF reads only with
+  `ABL.inflow_outflow_mode = true`, which this case has never set, the
+  archived run included; `ABL.bndry_planes`, read only when writing boundary
+  planes; and `ABLForcing.abl_forcing_height`, read only by `ABLForcing`
+  where this case uses `BodyForce`. The monthly regression lists them as
+  options not read.
 
 The original input, `NREL_ALM_KYNEMA.inp`, which has no documented results, is
 at kynema-benchmarks

@@ -26,7 +26,16 @@ inputs it used.
 | **Current** (December 2026) | Kynema-SGF v4.4.1, OpenFAST v5.0.0, ROSCO 2.9.0 | `input_files/NREL5MW_ALM_BD.inp` as in kynema-benchmarks [#67](https://github.com/Kynema/kynema-benchmarks/pull/67) | [results](results/README.md#current-run-kynema-sgf-v441-december-2026) |
 | Archived (March 2025) | AMR-Wind v3.4.0-16-g26063277, OpenFAST v4.0.2, ROSCO 2.9 | `input_files/NREL5MW_ALM_BD_OFv402.inp` at kynema-benchmarks [f97c5e5](https://github.com/Kynema/kynema-benchmarks/tree/f97c5e54a4b2c71517e382f3c808e4477961596e/kynema-sgf/actuator_line/NREL5MW_ALM_BD) | [results](results/README.md#archived-runs) |
 
-Input changes since the current run: none.
+Input changes since the current run, with no effect on the results:
+
+- **Five options the code does not read removed** (kynema-benchmarks #67,
+  after the run). They are `ABL.wf_velocity`, `ABL.wf_vmag` and
+  `ABL.wf_theta`, which Kynema-SGF reads only with
+  `ABL.inflow_outflow_mode = true`, which this case has never set, the
+  archived run included; `ABL.bndry_planes`, read only when writing boundary
+  planes; and `ABLForcing.abl_forcing_height`, read only by `ABLForcing`
+  where this case uses `BodyForce`. The monthly regression lists them as
+  options not read.
 
 ## Simulation description and setup
 

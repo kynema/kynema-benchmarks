@@ -99,12 +99,13 @@ $ mv NREL5MW_v500_ROSCO/ T0_NREL5MW_v500_ROSCO/
 
 The input file restarts from the precursor's checkpoint at 15,000 s and reads
 its boundary planes. It also needs the precursor's mean driving force
-(`BodyForce.magnitude`), the wall-function reference values (`ABL.wf_velocity`,
-`ABL.wf_vmag`, `ABL.wf_theta`) and its mean temperature profile
-(`avg_theta.dat`), averaged over 15,000–16,000 s. The values in the input are
-from an earlier precursor run.
+(`BodyForce.magnitude`) and its mean temperature profile (`avg_theta.dat`),
+averaged over 15,000–16,000 s. The body force in the input is from an earlier
+precursor run. (The wall function takes its reference values from plane
+averages of the flow, so the `ABL.wf_*` values of the archived setup are not
+needed: Kynema-SGF reads them only with `ABL.inflow_outflow_mode = true`.)
 [`prepare_boundary_restart.py`](https://github.com/Kynema/kynema-benchmarks/blob/main/kynema-sgf/regression_tools/prepare_boundary_restart.py)
-computes them from the precursor run directory, sets the checkpoint and
+computes these from the precursor run directory, sets the checkpoint and
 boundary-plane paths (`PRECURSOR_DIR` in the input), and writes
 `avg_theta.dat`:
 

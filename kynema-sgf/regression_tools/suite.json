@@ -137,7 +137,10 @@
         "ABL.tendency_forcing": "removed: read only with mesoscale forcing input, which this case does not use",
         "Actuator.*.use_root_correction": "removed: read only by actuator disks, not by actuator line turbines",
         "Actuator.*.use_tip_correction": "removed: read only by actuator disks, not by actuator line turbines",
-        "Actuator.*.yaw": "removed: read only by actuator disks; the actuator line uses yaw_deg/yaw_rad"
+        "Actuator.*.yaw": "removed: read only by actuator disks; the actuator line uses yaw_deg/yaw_rad",
+        "ABL.wf_*": "removed: read only with ABL.inflow_outflow_mode = true, which this case does not set; the wall function uses plane averages",
+        "ABL.bndry_planes": "removed: read only when writing boundary planes (bndry_io_mode = 0); the turbine case reads them",
+        "ABLForcing.abl_forcing_height": "removed: read only by ABLForcing; the turbine case drives the flow with BodyForce"
       },
       "website_page": "../actuator_line/NREL5MW_ALM_BD/README.html",
       "description": "The NREL 5MW reference turbine as an actuator line in the convective ABL, coupled to OpenFAST with BeamDyn blades and the ROSCO controller. It restarts from the convective precursor and compares turbine power, thrust, torque, rotor speed, pitch, blade sectional loads and wake profiles with an earlier OpenFAST run.",
