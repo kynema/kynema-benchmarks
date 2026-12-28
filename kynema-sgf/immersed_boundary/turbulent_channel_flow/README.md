@@ -99,10 +99,14 @@ model only where drag cells were marked, so the two forms mean the same. Since
 #2134, `is_laminar = 0` turns the wall model on, which conflicts with
 `initialize_drag_cells = false` in the $Re_\tau = 180$ case.
 
-The wall model's roughness is `DragForcing.stair_step.minimum_z0`, left at its
-default of $10^{-4}$ m. The inputs also set `ABL.surface_roughness_z0 =
-0.00001`, which Kynema-SGF does not read in these cases (the v4.4.1 runs
-list it as unread).
+The wall model's roughness is set by `DragForcing.stair_step.minimum_z0 =
+1.0e-4` m in the $Re_\tau = 395$ inputs, about 4 in wall units ($z_0^+ = z_0
+u_\tau/\nu$). That is the value every run of this case has used: it is the
+default, and before
+[kynema-sgf#1983](https://github.com/kynema/kynema-sgf/pull/1983) it was
+fixed in the code. Earlier inputs set `ABL.surface_roughness_z0 = 0.00001`
+instead, which `DragForcing` never read; that line is removed. The
+$Re_\tau = 180$ case has no wall model, so no roughness applies.
 
 Shared solver settings are in `cases/base.inp`. Each case directory contains:
 

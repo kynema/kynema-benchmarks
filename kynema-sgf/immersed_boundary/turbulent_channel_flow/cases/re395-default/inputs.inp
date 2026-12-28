@@ -24,7 +24,10 @@ DragForcing.stair_step.wall_model = log_law
 DragForcing.stair_step.terrain_use_original_implementation = false
 DragForcing.stair_step.terrain_use_original_limiter = false
 DragForcing.stair_step.bc_forcing_time_factor = 1
-ABL.surface_roughness_z0 = 0.00001
+# Wall-model roughness: the value every run of this case has used (the
+# default; hard-coded before kynema-sgf#1983). The ABL.surface_roughness_z0
+# that earlier inputs set was never read by DragForcing.
+DragForcing.stair_step.minimum_z0 = 1.0e-4
 
 # Immersed-boundary channel between z = -delta and z = +delta
 ChannelBuilder.initialize_velocity = false
