@@ -329,6 +329,7 @@ def build_case(case, recs, suite):
         {
             "month": m["record"]["month"],
             "sha": m["record"].get("kynema_sgf_sha"),
+            "benchmarks_version": m["record"].get("benchmarks_version"),
             "s_per_step": m["record"]["performance"].get("s_per_step_mean"),
             "core_hours": m["record"]["performance"].get("core_hours"),
             "wall_s": m["record"]["performance"].get("wall_s"),
@@ -357,6 +358,7 @@ def build_case(case, recs, suite):
         summary["latest"] = {
             "month": latest["record"]["month"],
             "sha": latest["record"].get("kynema_sgf_sha"),
+            "benchmarks_version": latest["record"].get("benchmarks_version"),
             "note": latest["record"].get("note", ""),
             "comparison": {k: v for k, v in latest["comparison"].items() if k != "plots"},
         }
@@ -388,7 +390,7 @@ def write_static(app, exception):
                         v[key] = None
             visual = v if v.get("src") else None
         info = {k: case.get(k) for k in ("id", "title", "area", "description", "features",
-                                          "reference", "website_page", "case_dir")}
+                                          "reference", "website_page", "case_dir", "comparison")}
         info["visual"] = visual
         info["github"] = ("https://github.com/Kynema/kynema-benchmarks/tree/main/kynema-sgf/"
                           + case["case_dir"])

@@ -17,7 +17,12 @@
 #                   e.g. to fill the input from a precursor run's output; it
 #                   sees INPUT_LOCAL (the input file name in RUN_DIR)
 #   BENCHMARKS_VERSION  kynema-benchmarks commit the input comes from, recorded
-#                   in run_info.txt (submit_convective_turbine_chain.sh sets it)
+#                   in run_info.txt and shown with the run on the website.
+#                   Taken from git when the input is in a git checkout; set
+#                   it when the scripts were copied without .git, e.g.
+#                   BENCHMARKS_VERSION=$(git rev-parse --short=12 HEAD) on the
+#                   machine the files were synced from
+#                   (submit_convective_turbine_chain.sh sets it)
 #
 # Pass PRE_RUN and EXTRA_ARGS through the environment with --export=ALL, not
 # in the --export list, which splits values at commas.
@@ -38,6 +43,7 @@ EXTRA_ARGS=${EXTRA_ARGS:-}
 PRE_RUN=${PRE_RUN:-}
 
 INPUT=$(readlink -f "${INPUT}")
+BENCHMARKS_VERSION=${BENCHMARKS_VERSION:-$(git -C "$(dirname "${INPUT}")" describe --always --dirty --abbrev=12 2>/dev/null || echo unknown)}
 EXE=$(readlink -f "${KYNEMA_SGF_EXE}")
 mkdir -p "${RUN_DIR}"
 cd "${RUN_DIR}"

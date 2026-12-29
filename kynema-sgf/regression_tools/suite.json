@@ -19,6 +19,11 @@
       },
       "website_page": null,
       "description": "A stably stratified atmospheric boundary layer driven by a geostrophic wind with surface cooling, after Sullivan et al. (2016). The monthly run uses a 256³ mesh of the 400 m domain from a fixed initial condition and averages the profiles near the end of the run, so it is shorter and coarser than the published case but stresses the same physics.",
+      "comparison": {
+        "abbreviated": true,
+        "reference": "Disagreement with Sullivan et al. (2016) is expected: this case is abbreviated so that it can run every month. Comparisons with earlier runs in this suite are direct, unless the inputs commit changed between them.",
+        "benchmark": "It differs from the full benchmark input (abl_stable.inp): a 256³ mesh instead of 512³, twice the time step, 4 h of simulated time instead of 10 h, and near-surface perturbations to shorten the spin-up."
+      },
       "features": ["Smagorinsky LES", "WENO-Z advection", "Coriolis and geostrophic forcing", "Surface cooling", "Plane sampling"],
       "reference": "Sullivan et al. (2016), digitized",
       "visual": {"type": "image", "src": "atmospheric_boundary_layer/stable/results/images/abl_stable_z_slices.png", "caption": "Temperature and horizontal velocity at z = 99.6 m, end of the 4 h run"},
@@ -44,6 +49,11 @@
       },
       "website_page": null,
       "description": "A convective boundary layer with a prescribed surface heat flux and weak geostrophic wind, after Sullivan and Patton (2011). The monthly run is shortened from the published case and compares the mean temperature, heat flux, velocity variances and skewness, and the growth of the inversion height.",
+      "comparison": {
+        "abbreviated": true,
+        "reference": "Disagreement with Sullivan and Patton (2011) is expected: this case is abbreviated so that it can run every month. Comparisons with earlier runs in this suite are direct, unless the inputs commit changed between them.",
+        "benchmark": "It differs from the full benchmark input (abl_unstable.inp): it stops at 6000 s instead of 20,000 s and adds near-surface perturbations to shorten the spin-up. The mesh and time step are the same."
+      },
       "features": ["One-equation KSGS model", "WENO-Z advection", "Surface heat flux", "Capping inversion"],
       "reference": "Sullivan & Patton (2011), 1024³ case, digitized",
       "visual": {"type": "image", "src": "atmospheric_boundary_layer/unstable/results/images/abl_unstable_z_slices.png", "caption": "Vertical velocity at four heights in the convective boundary layer"},
@@ -64,6 +74,11 @@
       "related_inputs": [["input_files/abl_neutral_D_grid.inp", "input_files/abl_neutral_D_grid_sampling.inp"]],
       "website_page": "../atmospheric_boundary_layer/neutral/README.html",
       "description": "A conventionally neutral boundary layer driven by a 5 m/s geostrophic wind under a capping inversion, after Berg et al. (2020). The monthly run uses Berg's mesh B (10 m by 10 m by 7 m cells) and compares profiles averaged over 55–65 eddy turnover times with Berg's results on the same mesh.",
+      "comparison": {
+        "abbreviated": true,
+        "reference": "Close agreement with Berg et al.'s mesh B results is expected: they use the same mesh and the same averaging window (55–65 eddy turnover times). Differences from their finer meshes come from resolution. Comparisons with earlier runs in this suite are direct, unless the inputs commit changed between them.",
+        "benchmark": "It differs from the full benchmark input (abl_neutral.inp, 5 m mesh): it uses mesh B (10 m × 10 m × 7 m cells, 1/6 of the cells), a 1 s time step instead of 0.5 s, and stops at 110,500 s instead of 125,000 s."
+      },
       "features": ["One-equation KSGS model", "WENO-Z advection", "Geostrophic forcing and Coriolis", "Capping inversion"],
       "reference": "Berg et al. (2020), meshes A–D, digitized",
       "visual": {"type": "image", "src": "atmospheric_boundary_layer/neutral/results/images/abl_neutral_z_slices.png", "caption": "Streamwise and vertical velocity at z/z_i = 0.1 and 0.9"},
@@ -89,6 +104,11 @@
       },
       "website_page": "../atmospheric_boundary_layer/convective_abl_nrel5mw/README.html",
       "description": "The convective precursor that supplies inflow to the NREL 5MW actuator line cases. Besides the boundary-layer profiles, the run writes boundary planes that the two turbine cases read, so a change here shows up in all three.",
+      "comparison": {
+        "abbreviated": false,
+        "reference": "The reference is the archived 2024 AMR-Wind run of the same setup. The random initial perturbations are seeded by MPI rank and differ between the two runs, so statistics should agree but instantaneous fields and short time series will not. Comparisons with earlier runs in this suite are direct, unless the inputs commit changed between them.",
+        "benchmark": "This is the full benchmark, run in one job with less sampling than the two-stage benchmark inputs. The December 2026 run is the case's current benchmark run."
+      },
       "features": ["One-equation KSGS model", "Coriolis", "Boundary-plane output", "Line and plane sampling", "ABL statistics"],
       "reference": "Earlier AMR-Wind run of the same input",
       "visual": {"type": "image", "src": "atmospheric_boundary_layer/convective_abl_nrel5mw/results/XYdomain_15000.png", "caption": "Hub-height horizontal velocity at t = 15,000 s"},
@@ -144,6 +164,11 @@
       },
       "website_page": "../actuator_line/NREL5MW_ALM_BD/README.html",
       "description": "The NREL 5MW reference turbine as an actuator line in the convective ABL, coupled to OpenFAST with BeamDyn blades and the ROSCO controller. It restarts from the convective precursor and compares turbine power, thrust, torque, rotor speed, pitch, blade sectional loads and wake profiles with an earlier OpenFAST run.",
+      "comparison": {
+        "abbreviated": true,
+        "reference": "Disagreement with the archived AMR-Wind and OpenFAST v4.0.2 run is expected: this case is abbreviated so that it can run every month. Comparisons with earlier runs in this suite are direct, unless the inputs commit changed between them.",
+        "benchmark": "It differs from the full benchmark (NREL5MW_ALM_BD.inp): 500 s of turbine time instead of 1000 s, averaged over 200–500 s, with a time step 1.8 times larger and output intervals scaled to match. The full benchmark's current run (Kynema-SGF v4.4.1, December 2026) is on the full case description page."
+      },
       "features": ["Actuator line", "OpenFAST coupling (BeamDyn)", "ROSCO controller", "Boundary-plane inflow", "Wake sampling"],
       "reference": "AMR-Wind with OpenFAST v4.0.2 (archived run)",
       "visual": {"type": "image", "src": "actuator_line/NREL5MW_ALM_BD/results/images/NREL5MW_movie.gif", "caption": "Hub-height velocity through the turbine wake"},
@@ -182,6 +207,11 @@
       },
       "website_page": null,
       "description": "The same turbine, inflow and controller as the OpenFAST case, with the turbine structure modeled by Kynema-FMB. There are no reference results for this model yet, so its results are compared with the OpenFAST case's (a code-to-code comparison) and with its own earlier months.",
+      "comparison": {
+        "abbreviated": true,
+        "reference": "There are no reference results for this turbine model. The results are compared with the OpenFAST case's, so differences between the two structural models are expected, and this case is also abbreviated so that it can run every month. Comparisons with earlier runs in this suite are direct, unless the inputs commit changed between them.",
+        "benchmark": "It differs from the full benchmark (NREL5MW_ALM_KYNEMA.inp): 500 s of turbine time instead of 1000 s, averaged over 200–500 s, with a time step 1.8 times larger and the turbine time step and output intervals scaled to match. The full benchmark's current run (Kynema-SGF v4.4.1, December 2026) is on the full case description page."
+      },
       "features": ["Actuator line", "Kynema-FMB coupling", "ROSCO controller", "Boundary-plane inflow"],
       "reference": "OpenFAST case results (code-to-code)",
       "visual": {"type": "image", "src": "actuator_line/NREL5MW_ALM_BD/results/images/turbineHH_INST_15900.png", "caption": "Hub-height velocity behind the NREL 5MW rotor (image from the OpenFAST case, same turbine and inflow)"},
@@ -203,6 +233,11 @@
       "full_inputs": ["cases/re395-default/inputs.inp"],
       "website_page": null,
       "description": "Pressure-driven turbulent channel flow at Reτ = 395 with walls represented by ChannelBuilder immersed boundaries, the DragForcing wall model and one level of refinement near each wall. The run spins up for 70 viscous time units from a perturbed laminar profile and averages 100 wall-parallel plane samples over the next 10, and compares the mean and RMS velocity in wall units with the DNS of Moser et al. (1999).",
+      "comparison": {
+        "abbreviated": false,
+        "reference": "This case is the full validation case, so its comparison with the DNS is the benchmark's comparison. Differences from the DNS come from the wall model and the immersed-boundary walls, not from shortening the run. Comparisons with earlier runs in this suite are direct, unless the inputs commit changed between them.",
+        "benchmark": "It matches the full benchmark (cases/re395-default/inputs.inp with cases/base.inp written in): the same physics, mesh, spin-up and statistics window. The only difference is that it writes no plot files."
+      },
       "features": ["Immersed boundaries (ChannelBuilder)", "DragForcing wall model", "Smagorinsky LES", "WENO-Z advection", "Static mesh refinement"],
       "reference": "Moser, Kim & Mansour (1999), DNS",
       "visual": {"type": "image", "src": "immersed_boundary/turbulent_channel_flow/figures/re395_mean_velocity.png", "caption": "Mean velocity in wall units against the DNS, from the validation run"},
@@ -221,6 +256,11 @@
       "case_dir": "multiphase/breaking_waves",
       "website_page": null,
       "description": "A steep deep-water wave (third-order profile, steepness ε = ak = 0.4) that overturns, plunges and entrains air, after Kuhn et al. (2023) and Iafrati (2009). The water and air are resolved with the mass-momentum consistent volume-of-fluid method at a density ratio of 800, on a uniform 7.8 mm grid. The run compares the decay of the total mechanical energy with Iafrati's results and earlier 1.95 mm uniform-grid runs. Bubble formation near t = 0.8 s is a hard test for the pressure projections.",
+      "comparison": {
+        "abbreviated": true,
+        "reference": "Disagreement with the reference data is expected: the grid is four times coarser than the 2023 uniform-grid runs, and a single realization is not expected to match Iafrati's ensemble average, so the references bound the result rather than match it. Comparisons with earlier runs in this suite are direct, unless the inputs commit changed between them.",
+        "benchmark": "It also differs from the paper's case: a uniform 7.8 mm grid instead of two levels of refinement down to 1.95 mm, CFL 0.95 instead of 0.45, GMRES with BoomerAMG for both projections, and a stop at 2.5 s."
+      },
       "features": [
         "Volume of fluid (mass-momentum consistent)",
         "Two-phase transport",

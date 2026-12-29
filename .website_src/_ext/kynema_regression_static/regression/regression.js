@@ -74,6 +74,17 @@
     return sha ? sha.slice(0, 9) : "–";
   }
 
+  // The kynema-benchmarks commit a run's inputs came from, linked to the
+  // case's folder at that commit. "-dirty" marks uncommitted changes.
+  function inputsCommit(version, caseDir) {
+    if (!version || version === "unknown") return el("span", { class: "kr-muted", text: "not recorded" });
+    const dirty = /-dirty$/.test(version);
+    const sha = version.replace(/-dirty$/, "").replace(/^.*-g([0-9a-f]+)$/, "$1");
+    const link = el("a", { href: "https://github.com/Kynema/kynema-benchmarks/tree/" + sha + "/kynema-sgf/" + (caseDir || ""),
+      title: "kynema-benchmarks commit of the inputs" }, el("code", { class: "kr-sha", text: sha.slice(0, 7) }));
+    return dirty ? el("span", {}, [link, el("span", { class: "kr-worse kr-small", text: " with uncommitted changes" })]) : link;
+  }
+
   function changeClass(pct, flag) {
     if (pct === null || pct === undefined || !isFinite(pct)) return "kr-neutral";
     if (Math.abs(pct) <= flag) return "kr-neutral";
@@ -279,7 +290,9 @@
         : el("img", { src: "../../_static/regression/" + c.visual.src, alt: "", class: "kr-thumb" }))
         : el("div", { class: "kr-thumb kr-thumb-empty", text: c.area.split(" ").map(w => w[0]).join("").slice(0, 3).toUpperCase() });
       const caseCell = el("td", { class: "kr-case-cell" }, el("a", { href: caseUrl(c.id), class: "kr-case-link" }, [
-        thumb, el("span", {}, [el("strong", { text: c.title }), el("br"), el("span", { class: "kr-muted", text: c.area })]),
+        thumb, el("span", {}, [el("strong", { text: c.title }), el("br"), el("span", { class: "kr-muted", text: c.area }),
+          c.comparison && c.comparison.abbreviated ? el("span", {}, [el("br"), el("span", { class: "kr-tag",
+            title: c.comparison.benchmark, text: "Abbreviated from the full benchmark" })]) : null]),
       ]));
       const ts = last ? timestepText(last.timestep) : null;
       const tsCell = el("td", {}, ts ? el("a", { href: caseUrl(c.id, "checks"), class: "kr-cell-link", title: ts[2] }, [
@@ -312,8 +325,10 @@
         })) : el("span", { class: "kr-muted", text: "–" }));
       body.appendChild(el("tr", {}, [caseCell,
         el("td", { class: "kr-run-cell" }, [statusBadge(c.status)].concat(last ? issuesList(last.issues).concat([el("br"),
-          el("span", { text: monthName(last.month) + " " }),
-          el("code", { class: "kr-sha", title: "Kynema-SGF commit", text: shortSha(last.sha).slice(0, 7) })]) : [])),
+          el("span", { text: monthName(last.month) }), el("br"),
+          el("span", { class: "kr-muted kr-small", text: "Kynema-SGF " }),
+          el("code", { class: "kr-sha", title: "Kynema-SGF commit", text: shortSha(last.sha).slice(0, 7) }), el("br"),
+          el("span", { class: "kr-muted kr-small", text: "Inputs " }), inputsCommit(last.benchmarks_version, c.case_dir)]) : [])),
         tsCell, perfCell, coreCell, curveCell, metricCell]));
     }
     table.appendChild(body);
@@ -322,6 +337,8 @@
       `Changes are relative to each case's previous monthly run. Time per step and core-hours are flagged when they change by more than ${flag}%; ` +
       `result curves are flagged when any curve differs from the previous month by more than ${fmtRel(suite.curve_change_flag)} (relative L2). ` +
       "A run needs attention if it did not finish, stopped before its stop time or step, printed a NaN or Inf, had every linear solve report 0 iterations for 10 or more steps in a row (how a NaN usually shows), had any linear solve reach its iteration cap, or if its input stopped the run, uses deprecated options, sets options the code does not read, or differs unexpectedly from the full benchmark input. " +
+      "Cases marked as abbreviated are shorter or coarser than their full benchmark so that they can run every month: disagreement with their reference data is expected, while comparisons between monthly runs are direct. " +
+      "Each run lists the Kynema-SGF commit it ran and the kynema-benchmarks commit its inputs came from. " +
       `Runs on ${suite.machine}.` }));
   }
 
@@ -354,6 +371,8 @@
       el("div", { class: "kr-hero-text" }, [
         el("div", {}, [statusBadge(summary.status), el("span", { class: "kr-muted kr-area", text: info.area })]),
         el("p", { text: info.description }),
+        info.comparison && info.comparison.reference ? el("p", { class: "kr-caveat" }, el("strong", { text: info.comparison.reference })) : null,
+        info.comparison && info.comparison.benchmark ? el("p", { class: "kr-caveat" }, el("strong", { text: info.comparison.benchmark })) : null,
         el("div", { class: "kr-chips" }, (info.features || []).map(f => el("span", { class: "kr-chip", text: f }))),
         el("p", { class: "kr-muted" }, ["Reference: ", info.reference || "–"]),
         el("div", { class: "kr-links" }, links),
@@ -387,7 +406,7 @@
 
     function drawResults() {
       const cur = months[current], cmpM = compare >= 0 ? months[compare] : null;
-      runInfo.replaceChildren(runInfoBlock(cur, cmpM));
+      runInfo.replaceChildren(runInfoBlock(cur, cmpM, info.case_dir));
       plotArea.replaceChildren();
       const grid = el("div", { class: "kr-plot-grid" });
       const cmpPlots = cmpM ? Object.fromEntries(cmpM.record.plots.map(p => [p.id, p])) : {};
@@ -447,10 +466,11 @@
     }
   }
 
-  function runInfoBlock(cur, cmpM) {
+  function runInfoBlock(cur, cmpM, caseDir) {
     const r = cur.record, p = r.performance;
     const items = [
       ["Kynema-SGF", el("code", { text: shortSha(r.kynema_sgf_sha) })],
+      ["Inputs (kynema-benchmarks)", inputsCommit(r.benchmarks_version, caseDir)],
       ["Run", r.run_date ? r.run_date.slice(0, 10) : "–"],
       ["Nodes / ranks", `${p.nodes ?? "–"} / ${p.ranks ?? "–"}`],
       ["Steps", fmt(p.steps, 0)],
@@ -459,8 +479,11 @@
     const block = el("div", { class: "kr-runinfo" }, items.map(([k, v]) =>
       el("span", {}, [el("span", { class: "kr-muted", text: k + " " }), v])));
     const notes = [];
+    if (r.benchmarks_version_note) notes.push(el("p", { class: "kr-muted kr-small", text: "Inputs commit: " + r.benchmarks_version_note }));
     if (r.note) notes.push(el("p", { class: "kr-note-block", text: r.note }));
     if (cmpM && cmpM.record.kynema_sgf_sha === r.kynema_sgf_sha) notes.push(el("p", { class: "kr-muted", text: "Both months ran the same Kynema-SGF commit." }));
+    if (cmpM && cmpM.record.benchmarks_version !== r.benchmarks_version) notes.push(el("p", { class: "kr-note-block",
+      text: "The inputs commit differs between these months: check the case's input changes before attributing differences to the code." }));
     return el("div", {}, [block].concat(notes));
   }
 
@@ -540,7 +563,7 @@
     wrap.appendChild(grid);
 
     const t = el("table", { class: "kr-table kr-table-compact" });
-    t.appendChild(el("thead", {}, el("tr", {}, ["Month", "Kynema-SGF", "Nodes", "Ranks", "Steps", "s / step", "Change", "Wall time (h)", "Core-hours"]
+    t.appendChild(el("thead", {}, el("tr", {}, ["Month", "Kynema-SGF", "Inputs", "Nodes", "Ranks", "Steps", "s / step", "Change", "Wall time (h)", "Core-hours"]
       .map(x => el("th", { text: x })))));
     const body = el("tbody");
     for (let i = hist.length - 1; i >= 0; i--) {
@@ -548,6 +571,7 @@
       const pct = prev ? pctChange(h.s_per_step, prev.s_per_step) : null;
       body.appendChild(el("tr", {}, [
         el("td", { text: monthName(h.month) }), el("td", {}, el("code", { text: shortSha(h.sha) })),
+        el("td", {}, inputsCommit(h.benchmarks_version, summary.case_dir)),
         el("td", { text: String(h.nodes ?? "–") + (prev && prev.nodes !== h.nodes ? " *" : "") }),
         el("td", { text: String(h.ranks ?? "–") }), el("td", { text: fmt(h.steps, 0) }),
         el("td", { text: fmt(h.s_per_step, 3) }),

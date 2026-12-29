@@ -101,6 +101,14 @@ table.kr-table-compact td, table.kr-table-compact th { padding: 0.35em 0.6em; }
   background: var(--kr-soft); border: 1px solid var(--kr-line); border-radius: 999px;
   padding: 0.1em 0.6em; font-size: 0.8em;
 }
+.kr-hero-text p.kr-caveat {
+  border-left: 3px solid var(--kr-warn); background: var(--kr-soft);
+  padding: 0.35em 0.7em; border-radius: 0 4px 4px 0;
+}
+.kr-tag {
+  display: inline-block; margin-top: 0.2em; font-size: 0.75em; font-weight: 600;
+  border: 1px solid var(--kr-warn); border-radius: 4px; padding: 0 0.4em; color: inherit;
+}
 .kr-links { display: flex; flex-wrap: wrap; gap: 1.2em; font-size: 0.9em; }
 
 .kr-controls { display: flex; flex-wrap: wrap; gap: 0.8em; align-items: center; margin: 0.4em 0 0.8em; }

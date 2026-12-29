@@ -97,12 +97,21 @@ further input overrides can be set through environment variables (see the top
 of the script), for example to run a short test of the whole chain on a
 coarse grid. The chain records the kynema-benchmarks commit of the inputs in
 `chain_info.txt` and in each `run_info.txt`; when the scripts are copied to
-the cluster without the `.git` directory, give it as `BENCHMARKS_VERSION`.
+the cluster without the `.git` directory, give it as `BENCHMARKS_VERSION`
+(for example `$(git rev-parse --short=12 HEAD)` where the files were synced
+from). `run_case.sbatch` records it the same way. The website shows it with
+each run and links the case's inputs at that commit, because the inputs in the
+repository may be newer than the last run; `collect_results.py
+--benchmarks-version` sets it when `run_info.txt` does not have it.
 
 ## Monthly results and the website
 
 [`suite.json`](suite.json) lists the cases of the monthly suite: their
-description, image or video, postprocessing outputs and headline metrics. The
+description, image or video, postprocessing outputs and headline metrics.
+Its `comparison` entry says, in bold under the description on the case's
+page, whether disagreement with the reference data is expected and how the
+monthly input differs from the full benchmark; `abbreviated` marks cases that
+are shorter or coarser than their full benchmark. The
 website's regression dashboard (Kynema-SGF Benchmarks → Monthly regression
 suite) is built from it.
 

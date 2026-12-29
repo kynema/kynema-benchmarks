@@ -382,6 +382,8 @@ def main():
     p.add_argument("--post-dir", required=True, help="output directory of the case's postprocessing script")
     p.add_argument("--results-dir", default=str(DEFAULT_RESULTS), help="where the monthly records go")
     p.add_argument("--note", default="", help="free-text note shown with this month's results")
+    p.add_argument("--benchmarks-version", default=None,
+                   help="kynema-benchmarks commit of the run's inputs, if run_info.txt does not record it")
     p.add_argument("--source", type=Path,
                    help="src directory of the Kynema-SGF source the run was built from, for "
                         "the input comparison (see compare_inputs.py)")
@@ -397,6 +399,11 @@ def main():
     run_dir, post_dir = Path(args.run_dir), Path(args.post_dir)
 
     info = read_run_info(run_dir)
+    benchmarks_version = args.benchmarks_version or info.get("benchmarks")
+    if benchmarks_version in (None, "", "unknown"):
+        benchmarks_version = None
+        print("WARNING: the kynema-benchmarks commit of the inputs is not recorded; "
+              "give it with --benchmarks-version")
     parsed = parse_logs(run_dir)
     perf, checks = checks_and_performance(parsed, read_params(run_dir, info), info, suite["cores_per_node"])
 
@@ -411,7 +418,7 @@ def main():
         "collected": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "run_date": info.get("date"),
         "kynema_sgf_sha": info.get("kynema-sgf SHA"),
-        "benchmarks_version": info.get("benchmarks"),
+        "benchmarks_version": benchmarks_version,
         "build": info.get("build"),
         "job": info.get("job"),
         "qos": info.get("qos"),
