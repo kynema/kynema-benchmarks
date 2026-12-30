@@ -1,6 +1,3 @@
-.. role:: raw-html(raw)
-   :format: html
-
 Immersed boundary
 =================
 
@@ -18,7 +15,7 @@ The immersed-boundary cases evaluate channel walls represented with
 
 #. `Turbulent channel flow <immersed_boundary/turbulent_channel_flow/README.html>`__:
    Wall-resolved LES of turbulent channel flow at :math:`Re_\tau = 180` and
-   :math:`Re_\tau = 395`, compared with DNS data. The :math:`Re_\tau = 395` case runs in the monthly regression suite. :raw-html:`<a class="kr-suite-tag" href="regression/cases/channel_re395_ib.html" title="Monthly regression results">monthly regression</a>`
+   :math:`Re_\tau = 395`, compared with DNS data.
 
    * `Setup and execution <immersed_boundary/turbulent_channel_flow/README.html#run-the-solver>`__
    * `Statistics analysis <immersed_boundary/turbulent_channel_flow/README.html#analyze-statistics>`__

@@ -14,13 +14,7 @@ incflo.physics = ChannelFlow ChannelBuilder
 ICNS.source_terms = BodyForce DragForcing
 BodyForce.magnitude = 1514.0797750819656358 0.0 0.0
 
-# Immersed-boundary forcing, default (stair_step) DragForcing implementation,
-# without a wall model. Kynema-SGF v4.4.0 and later (kynema-sgf#2134) name
-# these options under DragForcing.stair_step. Before, this case set
-# DragForcing.is_laminar = 0 with ChannelBuilder.initialize_drag_cells = false:
-# with no drag cells the wall model was never applied, which is what
-# wall_model = none states. (Since #2134, is_laminar = 0 turns the wall model
-# on and conflicts with initialize_drag_cells = false.)
+# Immersed-boundary forcing, default (stair_step) DragForcing implementation
 DragForcing.ib_method = stair_step
 DragForcing.stair_step.wall_model = none
 DragForcing.stair_step.terrain_use_original_implementation = false

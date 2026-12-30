@@ -1,7 +1,7 @@
 """Postprocess a monthly regression run of the turbulent channel flow.
 
 Reads the ``channel_stats`` sampler output of one run directory (a run of
-``regression/channel_re395_ib_regression.inp``) with the readers of
+``regression/channel_re180_ib_regression.inp``) with the readers of
 ``analyze.py`` and writes, to ``--out-dir``:
 
 - ``channel_<case>.pdf`` and ``channel_<case>_plots.json``: mean velocity and
@@ -18,7 +18,7 @@ Reads the ``channel_stats`` sampler output of one run directory (a run of
   sampler output.
 
 Usage:
-    python regression_postprocess.py re395-default <run dir> --out-dir <dir>
+    python regression_postprocess.py re180-default <run dir> --out-dir <dir>
 """
 
 from __future__ import annotations
@@ -44,7 +44,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "regression_tools")
 from plot_record import RecordingPdfPages  # noqa: E402
 
 RUN_LABEL = "Kynema-SGF"
-REGRESSION_CASES = ("re395-default",)
+REGRESSION_CASES = ("re180-default", "re395-default")
 
 
 def output_time(particle_dir: Path) -> float | None:

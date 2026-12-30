@@ -5,6 +5,7 @@
     {"id": "ib_laminar_flat_no_ib", "inputs": ["immersed_boundary/laminar_channel_flow/cases/base.inp", "immersed_boundary/laminar_channel_flow/cases/flat-no-ib.inp"], "nprocs": 4},
     {"id": "ib_laminar_slanted", "inputs": ["immersed_boundary/laminar_channel_flow/cases/base.inp", "immersed_boundary/laminar_channel_flow/cases/slanted.inp"], "nprocs": 4},
     {"id": "ib_channel_re180_default", "inputs": ["immersed_boundary/turbulent_channel_flow/cases/re180-default/inputs.inp"], "mirror": "immersed_boundary/turbulent_channel_flow/cases", "cwd": "immersed_boundary/turbulent_channel_flow/cases/re180-default", "nprocs": 52},
+    {"id": "ib_channel_re395_default", "inputs": ["immersed_boundary/turbulent_channel_flow/cases/re395-default/inputs.inp"], "mirror": "immersed_boundary/turbulent_channel_flow/cases", "cwd": "immersed_boundary/turbulent_channel_flow/cases/re395-default", "nprocs": 52},
     {"id": "ib_channel_re180_no_ib", "inputs": ["immersed_boundary/turbulent_channel_flow/cases/re180-no-ib/inputs.inp"], "mirror": "immersed_boundary/turbulent_channel_flow/cases", "cwd": "immersed_boundary/turbulent_channel_flow/cases/re180-no-ib", "nprocs": 52},
     {"id": "actuator_disk_ws07", "inputs": ["validation/actuator_disk_turbine/NREL-2.8-127.20240827/Calibrate_dx2p5_0_EPS5.00_WS_7.0/Calibrate_dx2p5_0_EPS5.00_WS_7.0.inp"], "nprocs": 104},
     {"id": "actuator_disk_ws09", "inputs": ["validation/actuator_disk_turbine/NREL-2.8-127.20240827/Calibrate_dx2p5_1_EPS5.00_WS_9.0/Calibrate_dx2p5_1_EPS5.00_WS_9.0.inp"], "nprocs": 104},
