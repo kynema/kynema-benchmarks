@@ -1,4 +1,7 @@
-# AMR-Wind code performance
+# AMR-Wind code performance (archived run)
+
+This page describes the archived AMR-Wind run of December 2024. The cost of the
+current Kynema-SGF v4.4.1 run on Kestrel is on the [case page](../README.md#performance).
 
 ## Overview  
 

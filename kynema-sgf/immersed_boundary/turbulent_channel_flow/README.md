@@ -86,8 +86,26 @@ domain boundary.
 | IB (`default`) | 180 | `ChannelBuilder` with `DragForcing` | `cases/re180-default` |
 | IB (`default`) | 395 | `ChannelBuilder` with `DragForcing` | `cases/re395-default` |
 
-The `default` IB configuration uses the current `DragForcing` implementation,
-with `ABL.surface_roughness_z0 = 0.00001`. The $Re_\tau = 395$ employs a wall model by setting `ChannelBuilder.initialize_drag_cells = true`.
+The `default` IB configuration uses the current (`stair_step`) `DragForcing`
+implementation. The $Re_\tau = 395$ case uses its log-law wall model
+(`DragForcing.stair_step.wall_model = log_law`) in the drag cells that
+`ChannelBuilder.initialize_drag_cells = true` marks next to the walls; the
+$Re_\tau = 180$ case uses none (`wall_model = none`). These option names need
+Kynema-SGF v4.4.0 or later
+([kynema-sgf#2134](https://github.com/kynema/kynema-sgf/pull/2134)). Earlier
+inputs set `DragForcing.is_laminar = 0` in both cases; it applied the wall
+model only where drag cells were marked, so the two forms mean the same. Since
+#2134, `is_laminar = 0` turns the wall model on, which conflicts with
+`initialize_drag_cells = false` in the $Re_\tau = 180$ case.
+
+The wall model's roughness is set by `DragForcing.stair_step.minimum_z0 =
+1.0e-4` m in the $Re_\tau = 395$ inputs, about 4 in wall units ($z_0^+ = z_0
+u_\tau/\nu$). That is the value every run of this case has used: it is the
+default, and before
+[kynema-sgf#1983](https://github.com/kynema/kynema-sgf/pull/1983) it was
+fixed in the code. Earlier inputs set `ABL.surface_roughness_z0 = 0.00001`
+instead, which `DragForcing` never read; that line is removed. The
+$Re_\tau = 180$ case has no wall model, so no roughness applies.
 
 Shared solver settings are in `cases/base.inp`. Each case directory contains:
 

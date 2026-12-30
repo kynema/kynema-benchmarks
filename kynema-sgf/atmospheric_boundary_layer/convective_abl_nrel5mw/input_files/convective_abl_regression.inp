@@ -1,0 +1,129 @@
+# Monthly regression variant of the convective ABL precursor for the NREL 5MW
+# cases (convective_abl.inp + convective_abl_bndry.inp). Differences:
+#   - one run from t = 0 to 20000 s, with no restart between the spin-up and
+#     the 15000-20000 s statistics window
+#   - boundary planes are written from 15000 s, as in the reference run
+#   - samplers start at 15000 s: the virtual met mast every step and the
+#     27 m and 90 m XY planes every 5 steps (2.5 s); the rotor, side-view,
+#     hub-height and 153 m planes, which the postprocessing does not use, are
+#     left out
+#   - output intervals in simulated time, current option names, and a fixed
+#     box layout (see README)
+#   - unused options removed, including CoriolisForcing.turn_off_vertical_force,
+#     which no code version read: the reference run also had full 3-D Coriolis
+# The random initial perturbations are seeded by MPI rank, so run with the
+# rank count given in the README to keep the initial condition reproducible.
+# --- Simulation time control parameters ---
+time.stop_time                           = 20000.0             # Max (simulated) time to evolve [s]
+time.max_step                            = -1                  
+time.fixed_dt                            = 0.5                 # Fixed timestep size (in seconds). If negative, then time.cfl is used
+time.checkpoint_time_interval            = 5000.0              # Only for restarting a stopped job
+incflo.physics                           = ABL                 # List of physics models to include in simulation.
+incflo.verbose                           = 0                   
+io.check_file                            = chk                 
+incflo.use_godunov                       = true                
+incflo.godunov_type                      = weno_z              
+turbulence.model                         = OneEqKsgsM84        
+TKE.source_terms                         = KsgsM84Src          
+nodal_proj.mg_rtol                       = 1e-08               
+nodal_proj.mg_atol                       = 1e-08               
+mac_proj.mg_rtol                         = 1e-08               
+mac_proj.mg_atol                         = 1e-08               
+diffusion.mg_rtol                        = 1e-08               
+diffusion.mg_atol                        = 1e-08               
+temperature_diffusion.mg_rtol            = 1e-08               
+temperature_diffusion.mg_atol            = 1e-08               
+incflo.gravity                           = 0.0 0.0 -9.81       # Gravitational acceleration vector (x,y,z) [m/s^2]
+incflo.density                           = 1.0                 # Fluid density [kg/m^3]
+transport.viscosity                      = 0.0                 # Fluid dynamic viscosity [kg/m-s]
+transport.laminar_prandtl                = 0.7                 # Laminar prandtl number
+transport.turbulent_prandtl              = 0.3333              # Turbulent prandtl number
+
+# --- Geometry and Mesh ---
+geometry.prob_lo                         = 0.0 0.0 0.0         
+geometry.prob_hi                         = 5120.0 5120.0 1920.0
+amr.n_cell                               = 512 512 192         # Number of cells in x, y, and z directions
+amr.max_level                            = 0                   
+amr.max_grid_size                        = 32                  # 16 x 16 x 6 = 1536 boxes
+amr.blocking_factor                      = 8                   
+geometry.is_periodic                     = 1 1 0               
+zlo.type                                 = wall_model          
+zlo.temperature_type                     = wall_model          
+zlo.tke_type                             = zero_gradient       
+zhi.type                                 = slip_wall           
+zhi.temperature_type                     = fixed_gradient      
+zhi.temperature                          = 0.003               
+
+# --- ABL parameters ---
+ICNS.source_terms                        = ABLForcing BoussinesqBuoyancy CoriolisForcing ABLMeanBoussinesq
+ABL.stats_output_interval                = 1                   
+ABL.stats_output_format                  = netcdf              
+ABL.bndry_io_mode                        = 0                   
+ABL.bndry_file                           = bndry_file          
+ABL.bndry_planes                         = xlo ylo             
+ABL.bndry_output_start_time              = 15000.0             
+ABL.bndry_var_names                      = velocity temperature tke
+ABL.bndry_output_format                  = native              
+incflo.velocity                          = 9.8726896031426 5.7 0.0
+ABLForcing.abl_forcing_height            = 90.0                
+ABL.kappa                                = 0.41                
+ABL.normal_direction                     = 2                   
+ABL.surface_roughness_z0                 = 0.01                
+ABL.surface_temp_flux                    = 0.005               # Surface temperature flux [K-m/s]
+ABL.log_law_height                       = 5.0                 
+CoriolisForcing.latitude                 = 40.0                
+CoriolisForcing.rotational_time_period   = 86400.0             
+CoriolisForcing.north_vector             = 0.0 1.0 0.0         
+CoriolisForcing.east_vector              = 1.0 0.0 0.0         
+transport.reference_temperature          = 300.0               
+ABL.temperature_heights                  = 0.0 750.0 850.0 2000.0
+ABL.temperature_values                   = 300.0 300.0 308.0 311.45
+ABLMeanBoussinesq.read_temperature_profile = false               
+ABL.perturb_velocity                     = true                
+ABL.perturb_ref_height                   = 50.0                
+ABL.Uperiods                             = 4.0                 
+ABL.Vperiods                             = 4.0                 
+ABL.deltaU                               = 1.0                 
+ABL.deltaV                               = 1.0                 
+ABL.perturb_temperature                  = true                
+ABL.theta_amplitude                      = 0.8                 
+ABL.cutoff_height                        = 50.0                
+time.plot_time_interval                  = 5000.0              
+io.plot_file                             = plt                 
+
+#---- postprocessing defs ----
+incflo.post_processing                   = metmast_ XYdomain_027_ XYdomain_090_
+metmast_.type                            = Sampling            
+metmast_.output_time_interval            = 0.5                 # every step
+metmast_.output_time_delay               = 15000.0             
+metmast_.fields                          = velocity temperature tke
+XYdomain_027_.type                       = Sampling            
+XYdomain_027_.output_time_interval       = 2.5                 # every 5 steps
+XYdomain_027_.output_time_delay          = 15000.0             
+XYdomain_027_.fields                     = velocity temperature tke
+XYdomain_090_.type                       = Sampling            
+XYdomain_090_.output_time_interval       = 2.5                 # every 5 steps
+XYdomain_090_.output_time_delay          = 15000.0             
+XYdomain_090_.fields                     = velocity temperature tke
+
+#---- sample defs ----
+metmast_.labels                          = virtualmast         
+XYdomain_027_.labels                     = Farm_XYdomain027    
+XYdomain_090_.labels                     = Farm_XYdomain090    
+metmast_.virtualmast.type                = LineSampler         
+metmast_.virtualmast.num_points          = 20                  
+metmast_.virtualmast.start               = 1800.0 1800.0 10.0  
+metmast_.virtualmast.end                 = 1800.0 1800.0 200.0 
+XYdomain_027_.Farm_XYdomain027.type      = PlaneSampler        
+XYdomain_027_.Farm_XYdomain027.num_points = 513 513             
+XYdomain_027_.Farm_XYdomain027.origin    = 0.0001 0.0001 27.0  
+XYdomain_027_.Farm_XYdomain027.axis1     = 5119.9998 0.0 0.0   
+XYdomain_027_.Farm_XYdomain027.axis2     = 0.0 5119.9998 0.0   
+XYdomain_090_.Farm_XYdomain090.type      = PlaneSampler        
+XYdomain_090_.Farm_XYdomain090.num_points = 513 513             
+XYdomain_090_.Farm_XYdomain090.origin    = 0.0001 0.0001 90.0  
+XYdomain_090_.Farm_XYdomain090.axis1     = 5119.9998 0.0 0.0   
+XYdomain_090_.Farm_XYdomain090.axis2     = 0.0 5119.9998 0.0   
+
+#== END AMR-WIND INPUT ==
+

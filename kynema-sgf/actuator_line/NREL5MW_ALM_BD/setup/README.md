@@ -1,11 +1,16 @@
-# Setting up the single turbine NREL5MW case in AMR-Wind
+# Setting up the single turbine NREL5MW case in Kynema-SGF
+
+These steps set up the current inputs, `input_files/NREL5MW_ALM_BD.inp`, for
+the latest Kynema-SGF. The inputs and setup of the archived AMR-Wind run with
+OpenFAST v4.0.2 are in kynema-benchmarks
+[f97c5e5](https://github.com/Kynema/kynema-benchmarks/tree/f97c5e54a4b2c71517e382f3c808e4477961596e/kynema-sgf/actuator_line/NREL5MW_ALM_BD/setup).
 
 **Contents**
 
 - [Prerequisites](#prerequisites)
 - [Step 1: create the run directory](#step-1-create-the-run-directory)
 - [Step 2: download the openfast model](#step-2-download-the-openfast-model)
-- [Step 3: edit the file locations](#step-3-edit-the-file-locations)
+- [Step 3: fill in the precursor](#step-3-fill-in-the-precursor)
 - [Step 4: submit the run](#step-4-submit-the-run)
 - [Turbine and mesh settings](#turbine-and-mesh-settings)
 - [Optional: using the jupyter notebook](#optional-using-the-jupyter-notebook)
@@ -15,13 +20,11 @@
 1.  Download the benchmarks repository
 
 	```bash
-	$ git clone --recursive git@github.com:Exawind/exawind-benchmarks.git BENCHMARKDIR
+	$ git clone --recursive git@github.com:Kynema/kynema-benchmarks.git BENCHMARKDIR
 	```
-    
-    
-    Here the optional argument `BENCHMARKDIR` is the location where you'd like the 
-    benchmark repository to be cloned.  If it is not provided, then the repo will be cloned into `exawind-benchmarks` in the current directory.
 
+    Here the optional argument `BENCHMARKDIR` is the location where you'd like the
+    benchmark repository to be cloned.  If it is not provided, then the repo will be cloned into `kynema-benchmarks` in the current directory.
 
 2.  Run the [slightly convective ABL benchmark](https://github.com/Kynema/kynema-benchmarks/tree/main/kynema-sgf/atmospheric_boundary_layer/convective_abl_nrel5mw) case.
 
@@ -29,7 +32,13 @@
     condition data which is generated during that ABL benchmark case,
     so it needs to be run before the NREL5MW case can be run.
 
-3.  Download the [AMR-Wind front end](https://github.com/Exawind/amr-wind-frontend) tool.
+3.  Build Kynema-SGF with OpenFAST and ROSCO.
+
+    The turbine model is the OpenFAST v5.0.0 NREL5MW model, so build
+    Kynema-SGF against OpenFAST v5.0.0 (or a version that reads its
+    files), and build the ROSCO controller library, `libdiscon.so`.
+
+4.  Download the [AMR-Wind front end](https://github.com/Exawind/amr-wind-frontend) tool.
 
 	The AMR-Wind front end tool has useful utilities which can be used
     for setting up the OpenFAST turbine model and postprocessing
@@ -41,7 +50,8 @@
 
     where `AMRWINDFEDIR` is the location you'd like the tool to be
     located.  For the basic use of front end tool, the usual python 3
-    libraries (numpy, scipy, pandas, etc.) are required.
+    libraries (numpy, scipy, pandas, etc.) are required; step 3 also
+    needs netCDF4.
 
 ## Step 1: create the run directory
 
@@ -54,9 +64,8 @@ $ mkdir RUNDIR
 Note that `RUNDIR` can be an arbitrary name or location chosen to be convenient for the user or HPC system.  Then copy the necessary input files into `RUNDIR`
 
 ```bash
-$ cp BENCHMARKDIR/amr-wind/actuator_line/NREL5MW_ALM_BD/input_files/NREL5MW_ALM_BD_OFv402.inp RUNDIR
-$ cp BENCHMARKDIR/amr-wind/actuator_line/NREL5MW_ALM_BD/input_files/avg_theta.dat RUNDIR
-$ cp BENCHMARKDIR/amr-wind/actuator_line/NREL5MW_ALM_BD/setup/nrel5mw_v402_rosco.yaml RUNDIR
+$ cp BENCHMARKDIR/kynema-sgf/actuator_line/NREL5MW_ALM_BD/input_files/NREL5MW_ALM_BD.inp RUNDIR
+$ cp BENCHMARKDIR/kynema-sgf/actuator_line/NREL5MW_ALM_BD/setup/nrel5mw_v500_rosco.yaml RUNDIR
 ```
 
 ## Step 2: download the openfast model
@@ -67,74 +76,77 @@ By default, the NREL5MW files required for the single turbine simulation are not
 $ cd RUNDIR
 ```
 
-Edit the file `nrel5mw_v402_rosco.yaml` and change the `DLL_FileName` parameter to point to the ROSCO library location:
+Edit the file `nrel5mw_v500_rosco.yaml` and change the `DLL_FileName` parameter to point to the ROSCO library location:
 ```yaml
   ServoFile:
-    # THIS ROSCO PATH NEEDS TO BE EDITED!
-    DLL_FileName: PLEASEEDITTHIS
+    DLL_FileName: ROSCO_LIB_PATH
 ```
-Note: if you leave it as `PLEASEEDITTHIS`, the next command will fail.
 
 Then use the [`downloadOFmodel.py`](https://github.com/Exawind/amr-wind-frontend/blob/main/utilities/downloadOFmodel.py) to download all of the required turbine files.
 
 ```bash
-$ AMRWINDFEDIR/utilities/downloadOFmodel.py nrel5mw_v402_rosco.yaml
+$ AMRWINDFEDIR/utilities/downloadOFmodel.py nrel5mw_v500_rosco.yaml
 ```
 
-The `downloadOFmodel.py` will pull the necessary files straight from the OpenFAST repo, ensure files are from the right OpenFAST version, and make edits to the OpenFAST parameters so that the turbine is correctly configured for this case.
+The `downloadOFmodel.py` will pull the necessary files straight from the OpenFAST r-test repo, ensure files are from the right OpenFAST version, and make edits to the OpenFAST parameters so that the turbine is correctly configured for this case.
 
 Then change the name of the directory to match what is used in the input file
 ```bash
-$ mv NREL5MW_v402_ROSCO/ T0_NREL5MW_v402_ROSCO/
+$ mv NREL5MW_v500_ROSCO/ T0_NREL5MW_v500_ROSCO/
 ```
 
-## Step 3: edit the file locations
+## Step 3: fill in the precursor
 
-There are two edits required to the input file `NREL5MW_ALM_BD_OFv402.inp` in order to properly refer to the right locations.  The first is the location of the restart file: 
+The input file restarts from the precursor's checkpoint at 15,000 s and reads
+its boundary planes. It also needs the precursor's mean driving force
+(`BodyForce.magnitude`) and its mean temperature profile (`avg_theta.dat`),
+averaged over 15,000–16,000 s. The body force in the input is from an earlier
+precursor run. (The wall function takes its reference values from plane
+averages of the flow, so the `ABL.wf_*` values of the archived setup are not
+needed: Kynema-SGF reads them only with `ABL.inflow_outflow_mode = true`.)
+[`prepare_boundary_restart.py`](https://github.com/Kynema/kynema-benchmarks/blob/main/kynema-sgf/regression_tools/prepare_boundary_restart.py)
+computes these from the precursor run directory, sets the checkpoint and
+boundary-plane paths (`PRECURSOR_DIR` in the input), and writes
+`avg_theta.dat`:
 
+```bash
+$ python BENCHMARKDIR/kynema-sgf/regression_tools/prepare_boundary_restart.py \
+    NREL5MW_ALM_BD.inp --precursor-dir PRECURSORDIR --tavg 15000 16000
 ```
-io.restart_file                          = /gpfs/lcheung/HFM/exawind-benchmarks/Neutral_ABL/chk30000
-```
 
-The second is the location of the boundary I/O files: 
-
-```
-ABL.bndry_file                           = /gpfs/lcheung/HFM/exawind-benchmarks/convective_abl/bndry_file
-```
-
-In each of these lines, change the path to match the location where the precursor directory was run.
+where `PRECURSORDIR` is the directory where the precursor was run. It edits
+the input in place and logs each change in `prepare_boundary_restart.log`.
 
 ## Step 4: submit the run
 
 On many HPC platforms, a submission script needs to be used to launch the case.  For slurm based systems, a submit script like this `submit.sh` file is used:
 ```bash
 #!/bin/bash
-#SBATCH --nodes=8
-#SBATCH --time=47:59:59        # Wall clock time (HH:MM:SS) - once the job exceeds this time, the job will be terminated (default is 5 minutes)
-#SBATCH --job-name=NREL5MW # Name of job
-#SBATCH --partition=batch      # partition/queue name: short or batch
-#SBATCH --qos=normal           # Quality of Service: long, large, priority or normal 
-export nodes=$SLURM_JOB_NUM_NODES
+#SBATCH --nodes=10
+#SBATCH --time=36:00:00        # Wall clock time (HH:MM:SS)
+#SBATCH --job-name=NREL5MW     # Name of job
 
 # Load any required modules here
 #module purge
 #module load ...
 
-export EXE=/projects/wind_uq/lcheung/AMRWindBuilds/hfm.20250211/amr-wind/build/amr_wind
+export EXE=/path/to/kynema_sgf
 
-# Number MPI processes to run on each node (a.k.a. PPN)
-export cores=112
-export ncpus=$((nodes * cores))
-export OMP_PROC_BIND=spread 
-export OMP_PLACES=threads
-
-time mpiexec --bind-to core --npernode $cores --n $ncpus $EXE NREL5MW_ALM_BD_OFv402.inp 
+srun -n $SLURM_NTASKS $EXE NREL5MW_ALM_BD.inp
 ```
 
+The current benchmark run used 10 nodes (1,040 ranks) of NLR's Kestrel and
+took 26 hours (see the [code performance](../README.md#code-performance)).
 Then, for slurm based queueing systems, submit the run with a command like:  
 ```
 $ sbatch submit.sh
 ```
+
+On Kestrel,
+[`submit_convective_turbine_chain.sh`](https://github.com/Kynema/kynema-benchmarks/blob/main/kynema-sgf/regression_tools/kestrel/submit_convective_turbine_chain.sh)
+does steps 1–4, and the precursor run, as one chain of jobs; with
+`FULL_BENCHMARK=1` it runs this benchmark rather than the shorter monthly
+regression run. See the case's [monthly regression run](../README.md#monthly-regression-run).
 
 ## Turbine and mesh settings
 
@@ -155,7 +167,7 @@ The domain that is used in the NREL5MW case is the same as in the precursor ABL,
 
 ### OpenFAST settings
 
-The following changes need to be made to the default NREL5MW model.  These changes are automatically made `nrel5mw_v402_rosco.yaml`
+The following changes need to be made to the default NREL5MW model.  These changes are automatically made by `nrel5mw_v500_rosco.yaml`
 
 **OpenFAST FST file**
 
@@ -164,7 +176,7 @@ The following changes need to be made to the default NREL5MW model.  These chang
 | DT       | 0.0008608815426997245 | Typically DT=0.005, but a smaller value is used for beamdyn |
 | DT_Out   | 0.0215220385675       | Output OpenFAST data at 25 times `DT`     |
 | CompElast | 2    | Use beamdyn module for structural modeling |
-| CompInflow| 2    | Inflow is defined from external source (AMR-Wind)            |
+| CompInflow| 2    | Inflow is defined from external source (Kynema-SGF)            |
 | OutFileFmt| 3    |             |
 | AirDens   | 1.00 | A density of 1.00 kg/m^3 was used in the precursor            |
 
@@ -180,10 +192,10 @@ The following changes need to be made to the default NREL5MW model.  These chang
 
 |Parameter | Value | Comment |
 |---       | ---   | ---     |
-| Wake_Mod | 0     | Required when coupling OpenFAST with AMR-Wind|
+| Wake_Mod | 0     | Required when coupling OpenFAST with Kynema-SGF|
 | UA_Mod   | 0     | Turn off unsteady aerodynamics model|
 
-Some of these changes are necessary when coupling OpenFAST with AMR-Wind, and many of these parameters are chosen to maintain consistency with the blade-resolved version of the NREL5MW run.  
+Some of these changes are necessary when coupling OpenFAST with Kynema-SGF, and many of these parameters are chosen to maintain consistency with the blade-resolved version of the NREL5MW run.  
 
 Several of the settings related to blade-element momentum theory and unsteady aerodynamics model remain unchanged from the OpenFAST defaults.  For instance, the tip-loss and hub-loss models are not used in this simulation:
 
@@ -233,20 +245,30 @@ In addition to the changes listed above, we also remove one of the blade station
 
 ### ALM settings
 
-When using the actuator line method in AMR-Wind, several additional parameters need to be set for this case.  The number of actuator line points along the length of the blade and tower needs to be set, as well as the magnitude of epsilon, which sets the amount of smearing required for the applied force at each actuator force point.  These settings are defined through these parameters in the AMR-Wind input file:
+When using the actuator line method in Kynema-SGF, several additional parameters need to be set for this case.  The number of actuator line points along the length of the blade and tower needs to be set, as well as the magnitude of epsilon, which sets the amount of smearing required for the applied force at each actuator force point.  These settings are defined through these parameters in the input file:
 
 ```
 Actuator.T0.num_points_blade             = 25                  
 Actuator.T0.num_points_tower             = 11                  
-Actuator.T0.epsilon                      = 1.5 1.5 1.5         
-Actuator.T0.epsilon_tower                = 1.5 1.5 1.5         
+Actuator.T0.epsilon                      = 2.0 2.0 2.0
+Actuator.T0.epsilon_tower                = 2.0 2.0 2.0
 ```
 
 ## Optional: using the jupyter notebook
 
-If you're interested in modifying the AMR-Wind input file, for instance, to change the refinement regions or sampling planes, you can use the Jupyter notebook [SetupALM_OFv402.ipynb](SetupALM_OFv402.ipynb).  This will allow you to visualize the locations of the refinements or planes, and will generate the AMR-Wind input file [NREL5MW_ALM_BD_OFv402.inp](https://github.com/Kynema/kynema-benchmarks/blob/main/amr-wind/actuator_line/NREL5MW_ALM_BD/input_files/NREL5MW_ALM_BD_OFv402.inp) at the end of the process.
+The Jupyter notebook [SetupALM_OFv402.ipynb](SetupALM_OFv402.ipynb) generated
+the input of the archived run, `NREL5MW_ALM_BD_OFv402.inp`, along with
+`NREL5MW_ALM_BD_noturb.inp` (no turbine) and `NREL5MW_BR.inp` (blade
+resolved). The current input was derived from it: the v5.0.0 OpenFAST model,
+fewer sampling planes, and current option names (see the header of
+`NREL5MW_ALM_BD.inp`). The notebook is still the way to see and change the
+refinement regions or sampling planes; it writes inputs in the archived
+run's form, which need the same updates before they run with current
+Kynema-SGF.
 
-There are a few modifications required to execute the notebook.  First, the location of the AMR-Wind front end directory (and the utilities subdirectory) should be provided in the `amrwindfedirs` list here: 
+To run the notebook:
+
+First, the location of the AMR-Wind front end directory (and the utilities subdirectory) should be provided in the `amrwindfedirs` list here: 
 ```python
 # Add any possible locations of amr-wind-frontend here
 amrwindfedirs = ['/projects/wind_uq/lcheung/amrwind-frontend',

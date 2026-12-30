@@ -1,3 +1,8 @@
+# Convective ABL precursor for the NREL 5MW cases, stage 2: restarts from the
+# stage 1 checkpoint (convective_abl.inp) at t = 15000 s and writes the
+# boundary planes and samples until 20000 s. Option changes since the archived
+# run are listed in convective_abl.inp.
+
 # --- Simulation time control parameters ---
 time.stop_time                           = 20000.0             # Max (simulated) time to evolve [s]
 time.max_step                            = -1                  
@@ -42,7 +47,6 @@ zhi.temperature                          = 0.003
 ICNS.source_terms                        = ABLForcing BoussinesqBuoyancy CoriolisForcing ABLMeanBoussinesq
 ABL.stats_output_frequency               = 1                   
 ABL.stats_output_format                  = netcdf              
-ABL.tendency_forcing                     = false               
 ABL.bndry_io_mode                        = 0                   
 ABL.bndry_file                           = bndry_file          
 ABL.bndry_planes                         = xlo ylo             
@@ -54,15 +58,13 @@ ABLForcing.abl_forcing_height            = 90.0
 ABL.kappa                                = 0.41                
 ABL.normal_direction                     = 2                   
 ABL.surface_roughness_z0                 = 0.01                
-ABL.reference_temperature                = 300.0               
-ABL.surface_temp_rate                    = 0.0                 
+transport.reference_temperature          = 300.0               
 ABL.surface_temp_flux                    = 0.005               # Surface temperature flux [K-m/s]
 ABL.log_law_height                       = 5.0                 
 CoriolisForcing.latitude                 = 40.0                
 CoriolisForcing.rotational_time_period   = 86400.0             
 CoriolisForcing.north_vector             = 0.0 1.0 0.0         
 CoriolisForcing.east_vector              = 1.0 0.0 0.0         
-BoussinesqBuoyancy.reference_temperature = 300.0               
 ABL.temperature_heights                  = 0.0 750.0 850.0 2000.0
 ABL.temperature_values                   = 300.0 300.0 308.0 311.45
 ABLMeanBoussinesq.read_temperature_profile = false               
@@ -77,7 +79,6 @@ ABL.theta_amplitude                      = 0.8
 ABL.cutoff_height                        = 50.0                
 time.plot_interval                       = 10000               
 io.plot_file                             = plt                 
-io.KE_int                                = -1                  
 
 #---- postprocessing defs ----
 incflo.post_processing                   = metmast_ rotorplaneUP_ rotorplaneDN_ turbsw_ turbhh_ XYdomain_027_ XYdomain_090_ XYdomain_153_
@@ -165,6 +166,4 @@ XYdomain_153_.Farm_XYdomain153.axis2     = 0.0 5119.9998 0.0
 XYdomain_153_.Farm_XYdomain153.offset_vector = 0.0 0.0 0.0         
 
 #---- extra params ----
-io.line_plot_int                         = 1                   
-CoriolisForcing.turn_off_vertical_force  = True                
 #== END AMR-WIND INPUT ==
