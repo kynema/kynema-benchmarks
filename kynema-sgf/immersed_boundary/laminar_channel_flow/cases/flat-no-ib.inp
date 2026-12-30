@@ -1,20 +1,16 @@
 # Flat Poiseuille flow without an immersed boundary
 incflo.constant_density = true
-incflo.temperature = 300.0
-incflo.velocity = 100.0 0.0 0.0
 incflo.physics = ChannelFlow
 
 ICNS.source_terms = BodyForce
 BodyForce.magnitude = 1.600 0.0 0.0
 
-ChannelFlow.re_tau = 12.25
 ChannelFlow.normal_direction = 2
 ChannelFlow.flow_direction = 0
 ChannelFlow.perturb_velocity = false
 ChannelFlow.error_log_file = ""
 
 # Values used by post-processing to define the analytical solution
-ChannelBuilder.s1.flow_speed = 100.0000
 ChannelBuilder.s1.height_start = 500.0000
 ChannelBuilder.s1.segment_start_point = 0.0 62.5 500.0
 ChannelBuilder.s1.segment_end_point = 1000.0 62.5 500.0

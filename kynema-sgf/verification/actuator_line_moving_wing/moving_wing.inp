@@ -70,7 +70,7 @@ xlo.density = 1.0
 xlo.velocity = 5.0 0.0 0.0
 xhi.type = "pressure_outflow"
 zlo.type = "pressure_outflow"
-zhi.type = "pressure_inflow"
+zhi.type = "pressure_outflow"
 
 incflo.verbose          =   0          # incflo_level
 nodal_proj.verbose = 0
