@@ -14,12 +14,12 @@ incflo.physics = ChannelFlow ChannelBuilder
 ICNS.source_terms = BodyForce DragForcing
 BodyForce.magnitude = 1514.0797750819656358 0.0 0.0
 
-# Immersed-boundary forcing, default (stair_step) DragForcing implementation
-DragForcing.ib_method = stair_step
-DragForcing.stair_step.wall_model = none
-DragForcing.stair_step.terrain_use_original_implementation = false
-DragForcing.stair_step.terrain_use_original_limiter = false
-DragForcing.stair_step.bc_forcing_time_factor = 1
+# Immersed-boundary wall model, default DragForcing implementation
+DragForcing.is_laminar = 0
+DragForcing.terrain_use_original_implementation = false
+DragForcing.terrain_use_original_limiter = false
+DragForcing.bc_forcing_time_factor = 1
+ABL.surface_roughness_z0 = 0.00001
 
 # Immersed-boundary channel between z = -delta and z = +delta
 ChannelBuilder.initialize_velocity = false

@@ -7,7 +7,7 @@
 - [Contour plots](#contour-plots)
 - [Averaged wake profiles](#averaged-wake-profiles)
 
-The following document describes the post-processing procedures for the archived AMR-Wind turbine simulation, which made the archived results and the reference data in `results`.  The current and monthly runs are postprocessed with [`postprocess_nrel5mw_alm.py`](https://github.com/Kynema/kynema-benchmarks/blob/main/kynema-sgf/actuator_line/postprocessing_common/postprocess_nrel5mw_alm.py), which uses the same settings (see the case's [postprocessing](../README.md#postprocessing) section); the notebooks also make the contour plots, and work for newer runs once their paths are changed.
+The following document describes the post-processing procedures for the AMR-Wind turbine simulation.  
 
 **Note**: In many of the python scripts and Jupyter notebooks provided, the path to the [AMR-Wind front end](https://github.com/Exawind/amr-wind-frontend) library must be provided.  If necessary, download the library and edit the lines in the python code which define `amrwindfedirs` to include any locations of that library.
 ```python
