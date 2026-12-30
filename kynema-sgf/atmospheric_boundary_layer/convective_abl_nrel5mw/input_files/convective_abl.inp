@@ -1,17 +1,3 @@
-# Convective ABL precursor for the NREL 5MW cases, stage 1: spin-up from
-# t = 0 to 15000 s. Stage 2 (convective_abl_bndry.inp) restarts from its
-# checkpoint and writes the boundary planes and samples from 15000 to 20000 s.
-#
-# Changed since the archived AMR-Wind run (inputs at kynema-benchmarks
-# f97c5e5), with no effect on the results: ABL.reference_temperature and
-# BoussinesqBuoyancy.reference_temperature are now
-# transport.reference_temperature, and options the code does not read or that
-# repeat the default are removed (ABL.tendency_forcing, ABL.surface_temp_rate,
-# io.KE_int, io.line_plot_int, CoriolisForcing.turn_off_vertical_force; the
-# last was never read, so the 3-D Coriolis force was always on). The current
-# Kynema-SGF v4.4.1 run used convective_abl_regression.inp, which runs both
-# stages as one job (see README).
-
 # --- Simulation time control parameters ---
 time.stop_time                           = 15000.0             # Max (simulated) time to evolve [s]
 time.max_step                            = -1                  
@@ -55,6 +41,7 @@ zhi.temperature                          = 0.003
 ICNS.source_terms                        = ABLForcing BoussinesqBuoyancy CoriolisForcing ABLMeanBoussinesq
 ABL.stats_output_frequency               = 1                   
 ABL.stats_output_format                  = netcdf              
+ABL.tendency_forcing                     = false               
 ABL.bndry_io_mode                        = 0                   
 ABL.bndry_file                           = bndry_file          
 ABL.bndry_planes                         = xlo ylo             
@@ -66,13 +53,15 @@ ABLForcing.abl_forcing_height            = 90.0
 ABL.kappa                                = 0.41                
 ABL.normal_direction                     = 2                   
 ABL.surface_roughness_z0                 = 0.01                
-transport.reference_temperature          = 300.0               
+ABL.reference_temperature                = 300.0               
+ABL.surface_temp_rate                    = 0.0                 
 ABL.surface_temp_flux                    = 0.005               # Surface temperature flux [K-m/s]
 ABL.log_law_height                       = 5.0                 
 CoriolisForcing.latitude                 = 40.0                
 CoriolisForcing.rotational_time_period   = 86400.0             
 CoriolisForcing.north_vector             = 0.0 1.0 0.0         
 CoriolisForcing.east_vector              = 1.0 0.0 0.0         
+BoussinesqBuoyancy.reference_temperature = 300.0               
 ABL.temperature_heights                  = 0.0 750.0 850.0 2000.0
 ABL.temperature_values                   = 300.0 300.0 308.0 311.45
 ABLMeanBoussinesq.read_temperature_profile = false               
@@ -87,6 +76,7 @@ ABL.theta_amplitude                      = 0.8
 ABL.cutoff_height                        = 50.0                
 time.plot_interval                       = 10000               
 io.plot_file                             = plt                 
+io.KE_int                                = -1                  
 
 #---- postprocessing defs ----
 incflo.post_processing                   = metmast_ rotorplaneUP_ rotorplaneDN_ turbsw_ turbhh_ XYdomain_027_ XYdomain_090_ XYdomain_153_
@@ -174,4 +164,6 @@ XYdomain_153_.Farm_XYdomain153.axis2     = 0.0 5119.9998 0.0
 XYdomain_153_.Farm_XYdomain153.offset_vector = 0.0 0.0 0.0         
 
 #---- extra params ----
+io.line_plot_int                         = 1                   
+CoriolisForcing.turn_off_vertical_force  = True                
 #== END AMR-WIND INPUT ==

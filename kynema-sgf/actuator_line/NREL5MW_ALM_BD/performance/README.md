@@ -1,10 +1,4 @@
-# AMR-Wind code performance (archived run)
-
-This page describes the archived AMR-Wind run of March 2025, with the inputs
-at kynema-benchmarks
-[f97c5e5](https://github.com/Kynema/kynema-benchmarks/tree/f97c5e54a4b2c71517e382f3c808e4477961596e/kynema-sgf/actuator_line/NREL5MW_ALM_BD).
-The cost of the current run is in the case's
-[code performance](../README.md#code-performance) section.
+# AMR-Wind code performance
 
 ## Overview
 
