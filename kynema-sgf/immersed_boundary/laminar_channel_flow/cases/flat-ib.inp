@@ -1,6 +1,5 @@
 # Flat Poiseuille flow with a cell-face-aligned immersed boundary
 incflo.physics = ChannelBuilder
-incflo.velocity = 0.0 0.0 0.0
 
 ICNS.source_terms = DragForcing BodyForce
 BodyForce.magnitude = 1.600 0.0 0.0
@@ -28,4 +27,3 @@ geometry.prob_hi = 1000.0 125.0 1000.0
 geometry.is_periodic = 1 1 1
 
 xlo.density = 1.0
-xlo.temperature = 300.0

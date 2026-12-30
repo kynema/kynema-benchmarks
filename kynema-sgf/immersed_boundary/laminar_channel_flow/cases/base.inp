@@ -13,7 +13,6 @@ time.plot_time_interval = 500
 time.checkpoint_time_interval = -1
 
 # Physics
-incflo.gravity = 0.0 0.0 0.0
 incflo.density = 1.0
 incflo.use_godunov = 1
 incflo.godunov_type = "weno"

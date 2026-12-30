@@ -121,6 +121,10 @@ def run_check(check: dict, args) -> dict:
     rc = run_until_done(cmd, run_dir, run_dir / "kynema_sgf.check.log", args.timeout)
     parsed = parse_logs(run_dir)
     found = parsed["inputs"]
+    # options a case sets on purpose for its own postprocessing, not for the solver
+    expected = set(check.get("expected_unused", []))
+    found["expected_unused"] = [o for o in found["unused"] if o in expected]
+    found["unused"] = [o for o in found["unused"] if o not in expected]
     if rc != 0 or not parsed["finalized"] or found["errors"]:
         status = "error"
     elif found["deprecated"] or found["unused"]:

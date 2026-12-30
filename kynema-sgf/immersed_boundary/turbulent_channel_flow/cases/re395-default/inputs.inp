@@ -63,14 +63,10 @@ sampling.fields = velocity
 
 sampling.labels = channel_stats
 sampling.channel_stats.type = PlaneSampler
-sampling.channel_stats.fields = velocity
 sampling.channel_stats.num_points = 400 192
 sampling.channel_stats.origin = 0.0 0.0 -0.01
 sampling.channel_stats.axis1 = 0.0624 0.0 0.0
 sampling.channel_stats.axis2 = 0.0 0.0312 0.0
-sampling.channel_stats.axis_normal = 2
-sampling.channel_stats.start = -0.01
-sampling.channel_stats.end = 0.01
 
 # 82 planes at level 1 and level 0 cell centers
 sampling.channel_stats.offset_vector = 0.0 0.0 1.0

@@ -2,7 +2,6 @@
 time.cfl = 0.5
 
 incflo.physics = ChannelBuilder
-incflo.velocity = 0.0 0.0 0.0
 
 ICNS.source_terms = DragForcing BodyForce
 BodyForce.magnitude = 1.1313708498984762 0.0 1.1313708498984760
@@ -56,4 +55,3 @@ geometry.prob_hi = 1000.0 125.0 1000.0
 geometry.is_periodic = 1 1 1
 
 xlo.density = 1.0
-xlo.temperature = 300.0

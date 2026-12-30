@@ -11,7 +11,6 @@ time.plot_time_interval = 1.0e-3
 time.checkpoint_time_interval = 1.0e-2
 
 # Physics
-incflo.gravity = 0.0 0.0 0.0
 incflo.density = 0.468793
 incflo.constant_density = true
 incflo.use_godunov = 1

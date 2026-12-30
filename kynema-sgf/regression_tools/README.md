@@ -224,7 +224,9 @@ three things: input errors, deprecated options and options not read. One step,
 not `incflo.dry_run`: a dry run skips the projections, so the options read only
 there (`nodal_proj.*`) would be listed as unused. Each check runs in a copy of
 its case directory made of links, so nothing is written into the benchmarks.
-All of them fit in one node for well under an hour:
+An option a case sets only for its own postprocessing, which the solver does
+not read, goes in the check's `expected_unused` list: it is reported apart and
+does not count as an issue. All of them fit in one node for well under an hour:
 
 ```bash
 cd kestrel
