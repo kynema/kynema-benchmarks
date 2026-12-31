@@ -14,7 +14,7 @@ Benchmark problems are grouped by the program used to perform the simulation. Fo
 
 To cite the cases and data from this repository, please use the following references (which contain the published versions of the cases and results):
 
-- Kuhn, M., Henry de Frahan, M., Mohan, P., Deskos, G., Churchfield, M., Cheung, L., Sharma, A., Almgren, A., Ananthan, S., Brazell, M., Martínez-Tossas, L., Thedin, R., Rood, J., Sakievich, P., Vijayakumar, G., Zhang, W. and Sprague, M. (2025), AMR-Wind: A Performance-Portable, High-Fidelity Flow Solver for Wind Farm Simulations. Wind Energy, 28: e70010. [https://doi.org/10.1002/we.70010](https://doi.org/10.1002/we.2886)<details>
+- Kuhn, M., Henry de Frahan, M., Mohan, P., Deskos, G., Churchfield, M., Cheung, L., Sharma, A., Almgren, A., Ananthan, S., Brazell, M., Martínez-Tossas, L., Thedin, R., Rood, J., Sakievich, P., Vijayakumar, G., Zhang, W. and Sprague, M. (2025), AMR-Wind: A Performance-Portable, High-Fidelity Flow Solver for Wind Farm Simulations. Wind Energy, 28: e70010. [https://doi.org/10.1002/we.70010](https://doi.org/10.1002/we.70010)<details>
   <summary><b>bibtex citation</b></summary>
   <pre>
   @article{amrwind2025,
