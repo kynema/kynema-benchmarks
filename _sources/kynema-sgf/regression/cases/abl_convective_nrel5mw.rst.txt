@@ -1,0 +1,8 @@
+Convective ABL for the NREL 5MW inflow
+======================================
+
+.. raw:: html
+
+   <div id="kr-case" data-case="abl_convective_nrel5mw"></div>
+   <script src="../../../_static/regression/summary.js"></script>
+   <script src="../../../_static/regression/case_abl_convective_nrel5mw.js"></script>

@@ -1,0 +1,8 @@
+Neutral ABL (Berg et al.)
+=========================
+
+.. raw:: html
+
+   <div id="kr-case" data-case="abl_neutral"></div>
+   <script src="../../../_static/regression/summary.js"></script>
+   <script src="../../../_static/regression/case_abl_neutral.js"></script>

@@ -1,0 +1,572 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Convectively unstable ABL for wind turbine simulations &mdash; Kynema Benchmarks 0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/regression/regression.css?v=4e59c08f" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=2709fde1"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/regression/regression.js?v=e1444231"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Kynema Benchmarks
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../kynema-driver/benchmarks.html">Kynema Hybrid Solver Benchmarks</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../benchmarks.html">Kynema-SGF Benchmarks</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../kynema-ugf/benchmarks.html">Kynema-UGF Benchmarks</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../notes.html">Notes and additional cases</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Kynema Benchmarks</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Convectively unstable ABL for wind turbine simulations</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/kynema-sgf/atmospheric_boundary_layer/convective_abl_nrel5mw/README.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- This file is automatically compiled into the website. Please copy linked files into .website_src/ paths to enable website rendering -->
+<section class="tex2jax_ignore mathjax_ignore" id="convectively-unstable-abl-for-wind-turbine-simulations">
+<h1>Convectively unstable ABL for wind turbine simulations<a class="headerlink" href="#convectively-unstable-abl-for-wind-turbine-simulations" title="Link to this heading"></a></h1>
+<p>This benchmark problem is a slightly convective unstable atmospheric boundary
+layer that is used as an inflow for the <a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/tree/main/kynema-sgf/actuator_line/NREL5MW_ALM_BD">actuator line
+NREL5MW</a> and <a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/tree/main/kynema-driver/NREL_5MW_Turbine">geometry resolved NREL5MW</a>
+benchmark cases. The conditions and details of the case are summarized below:</p>
+<ul class="simple">
+<li><p>Hub-height wind speed: 11.4 m/s</p></li>
+<li><p>Hub-height wind direction: 240 degrees SW</p></li>
+<li><p>Surface roughness: 0.01 m</p></li>
+<li><p>Surface temperature flux: 0.005 K-m/s</p></li>
+<li><p>Domain size: 5120m x 5120m x 1920m</p></li>
+<li><p>Mesh size: 512 x 512 x 192</p></li>
+<li><p>Total mesh size: 50331648 cells</p></li>
+</ul>
+<p><strong>Contents</strong></p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#simulation-setup">Simulation setup</a></p></li>
+<li><p><a class="reference internal" href="#benchmark-runs-and-input-versions">Benchmark runs and input versions</a></p></li>
+<li><p><a class="reference internal" href="#performance">Performance</a></p></li>
+<li><p><a class="reference internal" href="#results">Results</a> (current run)</p></li>
+<li><p><a class="reference internal" href="#archived-runs">Archived runs</a></p></li>
+<li><p><a class="reference internal" href="#monthly-regression-run">Monthly regression run</a></p></li>
+</ul>
+<section id="simulation-setup">
+<h2>Simulation Setup<a class="headerlink" href="#simulation-setup" title="Link to this heading"></a></h2>
+<p>Full details of the simulation setup are provided in <a class="reference internal" href="setup/README.html"><span class="std std-doc"><strong>setup documentation</strong></span></a>.</p>
+<p>The case was set up using the <a class="reference external" href="https://github.com/Exawind/amr-wind-frontend">AMR-Wind frontend</a> with the notebook <a class="reference internal" href="setup/convectiveABL_setup.html"><span class="std std-doc">convectiveABL_setup.ipynb</span></a>.  This allows the locations of the refinement regions and sampling planes to be setup properly relative to the location of the NREL5MW turbine.</p>
+<p>Input files are in the <a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/tree/main/kynema-sgf/atmospheric_boundary_layer/convective_abl_nrel5mw/input_files">input_files</a> directory.  There are two stages to this run:</p>
+<ol class="arabic simple">
+<li><p>Spin-up of the precursor: Use the <a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/tree/main/kynema-sgf/atmospheric_boundary_layer/convective_abl_nrel5mw/input_files/convective_abl.inp">convective_abl.inp</a> input file to run the case from t=0 to 15,000 seconds.</p></li>
+<li><p>Capture the boundary plane and sampling plane data: Use <a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/tree/main/kynema-sgf/atmospheric_boundary_layer/convective_abl_nrel5mw/input_files/convective_abl_bndry.inp">convective_abl_bndry.inp</a> to run the case from t=15,000 to 20,000 seconds to output the data needed to run the turbine cases.</p></li>
+</ol>
+<p><a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/blob/main/kynema-sgf/atmospheric_boundary_layer/convective_abl_nrel5mw/input_files/convective_abl_regression.inp"><code class="docutils literal notranslate"><span class="pre">convective_abl_regression.inp</span></code></a>
+runs both stages as one job, as the monthly regression runs do (see
+<a class="reference internal" href="#monthly-regression-run">Monthly regression run</a>).</p>
+</section>
+<section id="benchmark-runs-and-input-versions">
+<h2>Benchmark runs and input versions<a class="headerlink" href="#benchmark-runs-and-input-versions" title="Link to this heading"></a></h2>
+<p>The page shows the current run first. Replaced runs are kept under
+<a class="reference internal" href="#archived-runs">Archived runs</a>. Their inputs are in the git history of
+kynema-benchmarks, at the version listed.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Run</p></th>
+<th class="head"><p>Code</p></th>
+<th class="head"><p>Machine</p></th>
+<th class="head"><p>Inputs (kynema-benchmarks version)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Current</strong> (December 2026)</p></td>
+<td><p>Kynema-SGF v4.4.1 (<a class="reference external" href="https://github.com/kynema/kynema-sgf/commit/8b31a9246c57b58450f81dbdbbcbbaf50b238042">8b31a9246</a>)</p></td>
+<td><p>NREL Kestrel, 8 standard nodes, 768 ranks</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">convective_abl_regression.inp</span></code> (one job, 0 to 20,000 s), as in <a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/pull/67">#67</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Archived (2024)</p></td>
+<td><p>AMR-Wind v3.1.4-17-gf67a52dd (<a class="reference external" href="https://github.com/Exawind/amr-wind/commit/f67a52dd6aa1882595d16700527470bc8097cb13">f67a52dd</a>)</p></td>
+<td><p>Sandia Flight, 8 nodes, 896 CPUs</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">convective_abl.inp</span></code> and <code class="docutils literal notranslate"><span class="pre">convective_abl_bndry.inp</span></code> (two stages), at <a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/tree/f97c5e54a4b2c71517e382f3c808e4477961596e/kynema-sgf/atmospheric_boundary_layer/convective_abl_nrel5mw/input_files">f97c5e5</a></p></td>
+</tr>
+</tbody>
+</table>
+<p>The two runs have the same grid, time step and physics. The current run
+differs in how it was run, not in the flow:</p>
+<ul class="simple">
+<li><p>it runs as one job, with no checkpoint restart at 15,000 s;</p></li>
+<li><p>its random initial perturbations differ, since they are seeded by MPI rank;</p></li>
+<li><p>it samples only what the scripted postprocessing uses: the met mast, and the
+27 m and 90 m XY planes. It leaves out the rotor, side-view and 153 m planes.</p></li>
+</ul>
+<p>The NREL 5MW actuator line cases’ current runs restart from the current run.</p>
+<p>Input changes since the current run, with no effect on the results:</p>
+<ul>
+<li><p><strong>Two-stage inputs brought up to current option names</strong> (#67). This applies
+to <code class="docutils literal notranslate"><span class="pre">convective_abl.inp</span></code> and <code class="docutils literal notranslate"><span class="pre">convective_abl_bndry.inp</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">ABL.reference_temperature</span></code> and <code class="docutils literal notranslate"><span class="pre">BoussinesqBuoyancy.reference_temperature</span></code>
+are now <code class="docutils literal notranslate"><span class="pre">transport.reference_temperature</span></code>;</p></li>
+<li><p>options the code does not read, or that repeat the default, are removed.</p></li>
+</ul>
+<p>With these changes the two-stage inputs differ from the current run’s input
+only in staging and sampling. They have not been run with Kynema-SGF.</p>
+</li>
+</ul>
+</section>
+<section id="performance">
+<h2>Performance<a class="headerlink" href="#performance" title="Link to this heading"></a></h2>
+<p>The current run, on NREL’s Kestrel (two Intel Xeon Sapphire Rapids CPUs, 104
+cores per node):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Number of nodes</p></td>
+<td><p>8 (standard partition)</p></td>
+</tr>
+<tr class="row-odd"><td><p>MPI ranks</p></td>
+<td><p>768</p></td>
+</tr>
+<tr class="row-even"><td><p>Time steps</p></td>
+<td><p>40,000 (0 to 20,000 s)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Wall time</p></td>
+<td><p>7.2 hours</p></td>
+</tr>
+<tr class="row-even"><td><p>Time per step</p></td>
+<td><p>0.645 s</p></td>
+</tr>
+<tr class="row-odd"><td><p>Core-hours</p></td>
+<td><p>5,960</p></td>
+</tr>
+</tbody>
+</table>
+<p>The archived run’s 15,000 s spin-up took 5.4 hours on 896 Flight cores, about
+0.65 s per step (see <a class="reference internal" href="#archived-runs">Archived runs</a>).</p>
+</section>
+<section id="results">
+<h2>Results<a class="headerlink" href="#results" title="Link to this heading"></a></h2>
+<p>Statistics are computed over <span class="math notranslate nohighlight">\(t \in [15000, 20000]\)</span> s with
+<a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/blob/main/kynema-sgf/atmospheric_boundary_layer/convective_abl_nrel5mw/postprocessing/postprocess_convective_abl.py"><code class="docutils literal notranslate"><span class="pre">postprocessing/postprocess_convective_abl.py</span></code></a>,
+which scripts the profile, met mast and spectra notebooks with the same
+settings. The processed data are in
+<a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/tree/main/kynema-sgf/atmospheric_boundary_layer/convective_abl_nrel5mw/results/KynemaSGF_v441"><code class="docutils literal notranslate"><span class="pre">results/KynemaSGF_v441</span></code></a>. The figures compare the
+current run with the archived run.</p>
+<p>Horizontally averaged statistics at the bottom tip, hub height and top tip of
+the NREL 5MW, with the archived run’s values in parentheses:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>z</p></th>
+<th class="head"><p>Horizontal velocity</p></th>
+<th class="head"><p>Wind direction</p></th>
+<th class="head"><p>TI (TKE)</p></th>
+<th class="head"><p>Shear exponent</p></th>
+<th class="head"><p>Veer</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>27 m</p></td>
+<td><p>9.90 m/s (9.89)</p></td>
+<td><p>239.76 deg (239.74)</p></td>
+<td><p>8.35 % (8.29)</p></td>
+<td><p>0.129 (0.130)</p></td>
+<td><p>0.0080 deg/m (0.0087)</p></td>
+</tr>
+<tr class="row-odd"><td><p>90 m</p></td>
+<td><p>11.40 m/s (11.40)</p></td>
+<td><p>240.00 deg (240.00)</p></td>
+<td><p>6.27 % (6.17)</p></td>
+<td><p>0.082 (0.082)</p></td>
+<td><p>0.0014 deg/m (0.0006)</p></td>
+</tr>
+<tr class="row-even"><td><p>153 m</p></td>
+<td><p>11.92 m/s (11.90)</p></td>
+<td><p>240.13 deg (240.02)</p></td>
+<td><p>5.53 % (5.38)</p></td>
+<td><p>0.077 (0.069)</p></td>
+<td><p>0.0026 deg/m (0.0001)</p></td>
+</tr>
+</tbody>
+</table>
+<p>Over the rotor disk, the fitted shear exponent is 0.095 (0.094) and the veer is
+0.0022 deg/m (0.0015). Other quantities:</p>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(u^*\)</span> = 0.469 m/s (0.468)</p></li>
+<li><p><span class="math notranslate nohighlight">\(z_i\)</span> = 805 m (803). This is the height of the largest gradient of the
+planar-averaged potential temperature, averaged over the window.</p></li>
+<li><p>Obukhov length = -2433 m (-2447), computed at z = 27 m.</p></li>
+</ul>
+<section id="horizontal-profiles">
+<h3>Horizontal profiles<a class="headerlink" href="#horizontal-profiles" title="Link to this heading"></a></h3>
+<p><img alt="Mean profiles" src="../../../_images/convective_v441_profiles.png" /></p>
+<p><img alt="Resolved Reynolds stresses" src="../../../_images/convective_v441_stresses.png" /></p>
+<p><img alt="Resolved vertical heat flux" src="../../../_images/convective_v441_heatflux.png" /></p>
+</section>
+<section id="met-mast-profiles">
+<h3>Met mast profiles<a class="headerlink" href="#met-mast-profiles" title="Link to this heading"></a></h3>
+<p><img alt="Met mast average" src="../../../_images/convective_v441_metmast.png" /></p>
+</section>
+<section id="spectra">
+<h3>Spectra<a class="headerlink" href="#spectra" title="Link to this heading"></a></h3>
+<p>Temporal spectra from the 27 m and 90 m XY planes, with the Kaimal spectrum:</p>
+<p><img alt="Temporal spectra" src="../../../_images/convective_v441_temporal_spectra.png" /></p>
+<p>2D wavenumber spectra of the same planes:</p>
+<p><img alt="Wavenumber spectra" src="../../../_images/convective_v441_wavenumber_spectra.png" /></p>
+<p>The integral length scales and instantaneous flow visualizations are not
+scripted, and were not repeated for the current run. See the archived run.</p>
+</section>
+</section>
+<section id="archived-runs">
+<h2>Archived runs<a class="headerlink" href="#archived-runs" title="Link to this heading"></a></h2>
+<section id="archived-amr-wind-f67a52dd-on-flight-2024">
+<h3>Archived: AMR-Wind f67a52dd on Flight (2024)<a class="headerlink" href="#archived-amr-wind-f67a52dd-on-flight-2024" title="Link to this heading"></a></h3>
+<p>Run with the two-stage inputs at kynema-benchmarks
+<a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/tree/f97c5e54a4b2c71517e382f3c808e4477961596e/kynema-sgf/atmospheric_boundary_layer/convective_abl_nrel5mw/input_files">f97c5e5</a>.
+Its processed data are in <a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/tree/main/kynema-sgf/atmospheric_boundary_layer/convective_abl_nrel5mw/results"><code class="docutils literal notranslate"><span class="pre">results</span></code></a>, and the figures were made with
+the notebooks in <a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/tree/main/kynema-sgf/atmospheric_boundary_layer/convective_abl_nrel5mw/postprocessing"><code class="docutils literal notranslate"><span class="pre">postprocessing</span></code></a>.</p>
+<section id="performance-archived-run">
+<h4>Performance (archived run)<a class="headerlink" href="#performance-archived-run" title="Link to this heading"></a></h4>
+<p>Full details are in the <a class="reference internal" href="performance/README.html"><span class="std std-doc"><strong>performance documentation</strong></span></a>.</p>
+<p>The simulation was run on the Sandia Flight HPC cluster using the following resources:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Number of nodes</p></td>
+<td><p>8</p></td>
+</tr>
+<tr class="row-odd"><td><p>Number of CPUs</p></td>
+<td><p>896</p></td>
+</tr>
+<tr class="row-even"><td><p>Wall-time</p></td>
+<td><p>5.4 hours</p></td>
+</tr>
+<tr class="row-odd"><td><p>CPU-hours</p></td>
+<td><p>4821.7</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="results-archived-run">
+<h4>Results (archived run)<a class="headerlink" href="#results-archived-run" title="Link to this heading"></a></h4>
+<p>Statistics from the ABL are calculated over the time interval <span class="math notranslate nohighlight">\(t \in [15000 , 20000]s\)</span> using scripts and notebooks from the <a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/tree/main/kynema-sgf/atmospheric_boundary_layer/convective_abl_nrel5mw/postprocessing">postprocessing</a> directory. The results are saved to the <a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/tree/main/kynema-sgf/atmospheric_boundary_layer/convective_abl_nrel5mw/results/">results</a> directory.</p>
+<p>Horizontally averaged statistics are computed in the
+<a class="reference internal" href="postprocessing/AVG_horiz_profiles.html"><span class="std std-doc">AVG_horiz_profiles.ipynb</span></a> notebook and
+are summarized in the following table at the bottom-tip, hub-height, and top-tip
+location of the NREL5MW:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>z</p></th>
+<th class="head"><p>Horizontal Velocity</p></th>
+<th class="head"><p>Wind Direction</p></th>
+<th class="head"><p>TI (TKE)</p></th>
+<th class="head"><p>Shear Exponent</p></th>
+<th class="head"><p>Veer</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>27 m</p></td>
+<td><p>9.89 m/s</p></td>
+<td><p>239.74 deg</p></td>
+<td><p>8.29 %</p></td>
+<td><p>0.1300</p></td>
+<td><p>0.0087 deg/m</p></td>
+</tr>
+<tr class="row-odd"><td><p>90 m</p></td>
+<td><p>11.40 m/s</p></td>
+<td><p>240.00 deg</p></td>
+<td><p>6.17 %</p></td>
+<td><p>0.0815</p></td>
+<td><p>0.0006 deg/m</p></td>
+</tr>
+<tr class="row-even"><td><p>153 m</p></td>
+<td><p>11.90 m/s</p></td>
+<td><p>240.02 deg</p></td>
+<td><p>5.38 %</p></td>
+<td><p>0.0693</p></td>
+<td><p>0.0001 deg/m</p></td>
+</tr>
+</tbody>
+</table>
+<p>The veer and shear exponent over the rotor disk are 0.0015 deg/m and 0.0944, respectively. The corresponding friction velocity, <span class="math notranslate nohighlight">\(u^*\)</span>, inversion height, <span class="math notranslate nohighlight">\(z_i\)</span>, and Obukhov length-scale for this simulation are:</p>
+<ul class="simple">
+<li><p><span class="math notranslate nohighlight">\(u^*\)</span> = 0.468 m/s</p></li>
+<li><p><span class="math notranslate nohighlight">\(z_i\)</span> = 803.133 m</p></li>
+<li><p>Obukhov Length = -2447.446 m (computed at z=27 m)</p></li>
+</ul>
+<section id="flow-visualizations">
+<h5>Flow Visualizations<a class="headerlink" href="#flow-visualizations" title="Link to this heading"></a></h5>
+<p>An instantaneous hub-height visualization of the horizontal velocity at <span class="math notranslate nohighlight">\(t=15,000s\)</span> is included below.
+<img alt="HH WS contour" src="../../../_images/XYdomain_15000.png" /></p>
+</section>
+<section id="id1">
+<h5>Horizontal Profiles<a class="headerlink" href="#id1" title="Link to this heading"></a></h5>
+<p>Horizontally averaged profiles are computed in the <a class="reference internal" href="postprocessing/AVG_horiz_profiles.html"><span class="std std-doc">AVG_horiz_profiles.ipynb</span></a> Jupyter notebook are shown below.</p>
+<p><strong>Note</strong>: The python routines for computing horizontal profiles from the statistics file(s) generated by AMR-Wind rely on importing the <a class="reference external" href="https://github.com/Exawind/amr-wind-frontend/blob/main/postproamrwindabl.py">postproamrwindabl</a> module from the <a class="reference external" href="https://github.com/Exawind/amr-wind-frontend">AMR-Wind front end</a> library. It is not necessary to import the entire AMR-Wind front end library to compute the horizontal profiles.  If necessary, download the module files and edit the lines in the python code which define <code class="docutils literal notranslate"><span class="pre">postproamrwinddir</span></code> to include the location of that module:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Location of postproamrwindabl module inside the amr-wind-frontend</span>
+<span class="n">postproamrwinddir</span> <span class="o">=</span> <span class="s1">'~/src/amr-wind-frontend/'</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span><span class="o">,</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">shutil</span><span class="o">,</span><span class="w"> </span><span class="nn">io</span>
+<span class="k">if</span> <span class="n">postproamrwinddir</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="p">:</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">postproamrwinddir</span><span class="p">)</span>
+</pre></div>
+</div>
+<section id="horizontal-velocity">
+<h6>Horizontal velocity:<a class="headerlink" href="#horizontal-velocity" title="Link to this heading"></a></h6>
+<p><img alt="Uhoriz_Profile" src="../../../_images/AVG_horiz_profiles_Uhoriz.png" /></p>
+</section>
+<section id="temperature">
+<h6>Temperature:<a class="headerlink" href="#temperature" title="Link to this heading"></a></h6>
+<p><img alt="T_Profile" src="../../../_images/AVG_horiz_profiles_T.png" /></p>
+</section>
+<section id="wind-direction">
+<h6>Wind Direction:<a class="headerlink" href="#wind-direction" title="Link to this heading"></a></h6>
+<p><img alt="winddir_profile" src="../../../_images/AVG_horiz_profiles_WindDir.png" /></p>
+</section>
+<section id="turbulence-intensity-tke">
+<h6>Turbulence Intensity (TKE):<a class="headerlink" href="#turbulence-intensity-tke" title="Link to this heading"></a></h6>
+<p><img alt="TI_profile" src="../../../_images/AVG_horiz_profiles_TI.png" /></p>
+</section>
+<section id="resolved-reynolds-stresses">
+<h6>Resolved Reynolds stresses:<a class="headerlink" href="#resolved-reynolds-stresses" title="Link to this heading"></a></h6>
+<p><img alt="uw_profile" src="../../../_images/AVG_horiz_profiles_RE.png" /></p>
+</section>
+<section id="resolved-temperature-fluxes">
+<h6>Resolved Temperature Fluxes:<a class="headerlink" href="#resolved-temperature-fluxes" title="Link to this heading"></a></h6>
+<p><img alt="vw_profile" src="../../../_images/AVG_horiz_profiles_uT.png" /></p>
+</section>
+</section>
+<section id="metmast-profiles">
+<h5>Metmast Profiles<a class="headerlink" href="#metmast-profiles" title="Link to this heading"></a></h5>
+<p>Averaged wind profiles from a virtual metmast at the turbine location are computed in the <a class="reference internal" href="postprocessing/AVG_metmast.html"><span class="std std-doc">AVG_metmast.ipynb</span></a> Jupyter notebook and are shown below.</p>
+<p><img alt="Met mast average" src="../../../_images/avgmetmast_0600.png" /></p>
+<p><strong>Note</strong>: The path to the <a class="reference external" href="https://github.com/Exawind/amr-wind-frontend">AMR-Wind front end</a> library must be provided in the <a class="reference internal" href="postprocessing/AVG_metmast.html"><span class="std std-doc">AVG_metmast.ipynb</span></a> Jupyter notebook.  If necessary, download the library and edit the lines which define <code class="docutils literal notranslate"><span class="pre">amrwindfedirs</span></code> to include any locations of that library, e.g.,</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Add any possible locations of amr-wind-frontend here</span>
+<span class="n">amrwindfedirs</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'/projects/wind_uq/lcheung/amrwind-frontend/'</span><span class="p">,</span>
+                 <span class="s1">'/ccs/proj/cfd162/lcheung/amrwind-frontend/'</span><span class="p">]</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span><span class="o">,</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">shutil</span><span class="o">,</span><span class="w"> </span><span class="nn">io</span>
+<span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">amrwindfedirs</span><span class="p">:</span> <span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="wavenumber-spectra">
+<h5>Wavenumber Spectra<a class="headerlink" href="#wavenumber-spectra" title="Link to this heading"></a></h5>
+<p>Two-dimensional (2D) wavenumber spectra are computed from the XY planes sampled from AMR-Wind using the <a class="reference external" href="https://github.com/Exawind/amr-wind-frontend/tree/main/postproengine">post-processing engine</a> in the the <a class="reference external" href="https://github.com/Exawind/amr-wind-frontend">AMR-Wind front end</a> library. The <a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/blob/main/amr-wind/atmospheric_boundary_layer/convective_abl_nrel5mw/postprocessing/postpro_windspectra.yaml">yaml file</a> for computing 2D wavenumber spectra of vertical planes sampled in this benchmark case can be called using the <a class="reference external" href="https://github.com/Exawind/amr-wind-frontend/blob/main/utilities/ppengine.py">ppengine.py</a> utility as</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">python</span> <span class="n">ppengine</span><span class="o">.</span><span class="n">py</span> <span class="n">postpro_windspectra</span><span class="o">.</span><span class="n">yaml</span>
+</pre></div>
+</div>
+<p>Details of the 2D wavenumber computation can be found in the <a class="reference external" href="https://github.com/Exawind/amr-wind-frontend/tree/main/postproengine/doc">documentation</a> for the post-processing engine.
+The <a class="reference internal" href="postprocessing/ABL_wavenumber_spectra.html"><span class="std std-doc">ABL_wavenumber_spectra.ipynb</span></a> Jupyter notebook plots the energy, horizontal, and vertical 2D wavenumber spectra, which are reported below at the bottom-tip and hub-height locations of the NREL5MW:</p>
+<p><img alt="wavenumber_spectra" src="../../../_images/ABL_wavenumber_spectra.png" /></p>
+</section>
+<section id="temporal-spectra">
+<h5>Temporal Spectra<a class="headerlink" href="#temporal-spectra" title="Link to this heading"></a></h5>
+<p>Temporal spectra are computed from the XY planes sampled from AMR-Wind using the <a class="reference external" href="https://github.com/Exawind/amr-wind-frontend/tree/main/postproengine">post-processing engine</a> in the <a class="reference external" href="https://github.com/Exawind/amr-wind-frontend">AMR-Wind front end</a> library. The <a class="reference internal" href="postprocessing/ABL_temporal_spectra.html"><span class="std std-doc">ABL_temporal_spectra.ipynb</span></a> Jupyter notebook can be used to compute the temporal spectra and to plot the results against a Kaimal spectra.
+Details of the temporal spectra computation can be found in the <a class="reference external" href="https://github.com/Exawind/amr-wind-frontend/tree/main/postproengine/doc">documentation</a> for the post-processing engine.</p>
+<p><strong>Note</strong>: The path to the <a class="reference external" href="https://github.com/Exawind/amr-wind-frontend">AMR-Wind front end</a> library must be provided in the <a class="reference internal" href="postprocessing/ABL_temporal_spectra.html"><span class="std std-doc">ABL_temporal_spectra.ipynb</span></a> Jupyter notebook.  If necessary, download the library and edit the lines which define <code class="docutils literal notranslate"><span class="pre">amrwindfedirs</span></code> to include any locations of that library, e.g.,</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Add any possible locations of amr-wind-frontend here</span>
+<span class="n">amrwindfedirs</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'/projects/wind_uq/lcheung/amrwind-frontend/'</span><span class="p">,</span>
+                 <span class="s1">'/ccs/proj/cfd162/lcheung/amrwind-frontend/'</span><span class="p">]</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span><span class="o">,</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">shutil</span><span class="o">,</span><span class="w"> </span><span class="nn">io</span>
+<span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">amrwindfedirs</span><span class="p">:</span> <span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The streamwise, lateral, and vertical temporal spectra sampled from XY planes at the bottom-tip and hub-height locations of the NREL5MW are reported below:</p>
+<section id="z-27m">
+<h6>z = 27m<a class="headerlink" href="#z-27m" title="Link to this heading"></a></h6>
+<p><img alt="temporal_spectra_27" src="../../../_images/ABL_temporal_spectra_z27.png" /></p>
+</section>
+<section id="z-90m">
+<h6>z = 90m<a class="headerlink" href="#z-90m" title="Link to this heading"></a></h6>
+<p><img alt="temporal_spectra_90" src="../../../_images/ABL_temporal_spectra_z90.png" /></p>
+</section>
+</section>
+<section id="integral-length-scale">
+<h5>Integral Length scale<a class="headerlink" href="#integral-length-scale" title="Link to this heading"></a></h5>
+<p>The longitudinal and latitudinal integral length scales are computed in the <a class="reference internal" href="postprocessing/ABL_integral_lengthscale.html"><span class="std std-doc">ABL_integral_lengthscale.ipynb</span></a> notebook, resulting in</p>
+<ul class="simple">
+<li><p>Longitudinal length scale = 539.61 m</p></li>
+<li><p>Latitudinal length scale  = 97.13 m</p></li>
+</ul>
+<p>The computation of the integral length scale relies on the <a class="reference external" href="https://github.com/Exawind/amr-wind-frontend">AMR-Wind front end</a> library to compute the two-point correlation.</p>
+<p><strong>Note</strong>: The path to the <a class="reference external" href="https://github.com/Exawind/amr-wind-frontend">AMR-Wind front end</a> library and the AMR-Wind front end <a class="reference external" href="https://github.com/Exawind/amr-wind-frontend/tree/main/utilities">utilities</a> must be provided in the <a class="reference internal" href="postprocessing/ABL_integral_lengthscale.html"><span class="std std-doc">ABL_integral_lengthscale.ipynb</span></a> notebook. If necessary, download the library and edit the lines which define <code class="docutils literal notranslate"><span class="pre">amrwindfedirs</span></code> to include any locations of that library, e.g.,</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Add any possible locations of amr-wind-frontend here</span>
+<span class="n">amrwindfedirs</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'/projects/wind_uq/lcheung/amrwind-frontend/'</span><span class="p">,</span>
+                 <span class="s1">'/ccs/proj/cfd162/lcheung/amrwind-frontend/'</span><span class="p">]</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span><span class="o">,</span><span class="w"> </span><span class="nn">os</span><span class="o">,</span><span class="w"> </span><span class="nn">shutil</span>
+<span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">amrwindfedirs</span><span class="p">:</span> <span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">amrwindfedirs</span><span class="p">:</span> <span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">x</span><span class="o">+</span><span class="s1">'/utilities'</span><span class="p">)</span>  
+</pre></div>
+</div>
+<p>The two-point correlation, <span class="math notranslate nohighlight">\(R_{ij}\)</span>, as a function of longitudinal and latitudinal separation distance <span class="math notranslate nohighlight">\(\boldsymbol{\xi}\)</span> are shown below at multiple locations, <span class="math notranslate nohighlight">\(\boldsymbol{x}\)</span>, on the XY-plane at z=90m:</p>
+<p><img alt="intL_long" src="../../../_images/ABL_integral_lengthscale_long.png" />
+<img alt="intL_lat" src="../../../_images/ABL_integral_lengthscale_lat.png" /></p>
+</section>
+</section>
+</section>
+</section>
+<section id="monthly-regression-run">
+<h2>Monthly regression run<a class="headerlink" href="#monthly-regression-run" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/blob/main/kynema-sgf/atmospheric_boundary_layer/convective_abl_nrel5mw/input_files/convective_abl_regression.inp"><code class="docutils literal notranslate"><span class="pre">input_files/convective_abl_regression.inp</span></code></a>
+is the variant used for the monthly Kynema-SGF regression runs. It has the same
+grid, time step and physics as the two inputs above, but runs as one job from
+t = 0 to 20,000 s, starting from the input-file initial condition with no
+checkpoint restart between the stages:</p>
+<ul class="simple">
+<li><p>the boundary planes (<code class="docutils literal notranslate"><span class="pre">xlo</span></code>, <code class="docutils literal notranslate"><span class="pre">ylo</span></code>) are written from 15,000 s, as before;</p></li>
+<li><p>the virtual met mast is sampled every step and the 27 m and 90 m XY planes
+every 2.5 s (5 steps), both from 15,000 s. The temporal spectra in the
+reference used every 5th step as well. The rotor, side-view, hub-height and
+153 m planes are left out, since no postprocessing uses them;</p></li>
+<li><p>plot files are written every 5000 s and checkpoints every 5000 s (only for
+continuing a stopped job);</p></li>
+<li><p>options renamed since the reference run use their current names, and unused
+options are removed. One of them, <code class="docutils literal notranslate"><span class="pre">CoriolisForcing.turn_off_vertical_force</span></code>,
+was never read by any code version, so the reference run also used the full
+3-D Coriolis force.</p></li>
+</ul>
+<section id="running-on-kestrel">
+<h3>Running on Kestrel<a class="headerlink" href="#running-on-kestrel" title="Link to this heading"></a></h3>
+<p>Build Kynema-SGF with <a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/blob/main/kynema-sgf/regression_tools/kestrel/build_kynema_sgf.sh"><code class="docutils literal notranslate"><span class="pre">build_kynema_sgf.sh</span></code></a>
+and run with <a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/blob/main/kynema-sgf/regression_tools/kestrel/run_case.sbatch"><code class="docutils literal notranslate"><span class="pre">run_case.sbatch</span></code></a>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">KYNEMA_SGF_EXE</span><span class="o">=</span>&lt;kynema_sgf<span class="w"> </span>from<span class="w"> </span>the<span class="w"> </span>build&gt;
+sbatch<span class="w"> </span>--nodes<span class="o">=</span><span class="m">8</span><span class="w"> </span>--ntasks<span class="o">=</span><span class="m">768</span><span class="w"> </span>--time<span class="o">=</span><span class="m">16</span>:00:00<span class="w"> </span>--qos<span class="o">=</span>normal<span class="w"> </span>--job-name<span class="o">=</span>convective-abl<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--export<span class="o">=</span>ALL,INPUT<span class="o">=</span><span class="nv">$PWD</span>/input_files/convective_abl_regression.inp,RUN_DIR<span class="o">=</span>&lt;run<span class="w"> </span>directory&gt;<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>../../regression_tools/kestrel/run_case.sbatch
+</pre></div>
+</div>
+<p>The input sets 1536 boxes (<code class="docutils literal notranslate"><span class="pre">amr.max_grid_size</span> <span class="pre">=</span> <span class="pre">32</span></code>). Run with <strong>768 MPI ranks</strong>
+(two boxes each, 96 per node on 8 nodes) so that every run starts from the
+same initial condition: the random perturbations are seeded by MPI rank. If the
+rank count changes, start a new baseline. Resubmitting the same command
+continues a stopped run from its latest checkpoint. Use <code class="docutils literal notranslate"><span class="pre">--qos=standby</span></code> for the
+regular monthly runs.</p>
+<p>The NREL 5MW actuator line cases restart from this run. To run them as well,
+submit the whole chain with
+<a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/blob/main/kynema-sgf/regression_tools/kestrel/submit_convective_turbine_chain.sh"><code class="docutils literal notranslate"><span class="pre">submit_convective_turbine_chain.sh</span></code></a>
+instead (see the <a class="reference internal" href="../../actuator_line/NREL5MW_ALM_BD/README.html#monthly-regression-run"><span class="std std-ref">NREL 5MW case</span></a>).</p>
+<p>The December 2026 run took 7.2 h (0.645 s per step) and about 6,000
+core-hours on 8 standard Kestrel nodes. The run writes about 80 GB of boundary planes, 40 GB
+of XY planes and 25 GB of plot files.</p>
+</section>
+<section id="postprocessing">
+<h3>Postprocessing<a class="headerlink" href="#postprocessing" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/blob/main/kynema-sgf/atmospheric_boundary_layer/convective_abl_nrel5mw/postprocessing/postprocess_convective_abl.py"><code class="docutils literal notranslate"><span class="pre">postprocessing/postprocess_convective_abl.py</span></code></a>
+is a scripted version of the profile, met mast and spectra notebooks. It calls
+the same <a class="reference external" href="https://github.com/Exawind/amr-wind-frontend">amr-wind-frontend</a>
+functions with the same settings, writes CSV files with the same names and
+columns as those in <a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/tree/main/kynema-sgf/atmospheric_boundary_layer/convective_abl_nrel5mw/results"><code class="docutils literal notranslate"><span class="pre">results</span></code></a>, and plots each against <code class="docutils literal notranslate"><span class="pre">results</span></code> in
+<code class="docutils literal notranslate"><span class="pre">convective_abl.pdf</span></code>.</p>
+<p>Requirements: Python 3 with <code class="docutils literal notranslate"><span class="pre">numpy</span></code>, <code class="docutils literal notranslate"><span class="pre">scipy</span></code>, <code class="docutils literal notranslate"><span class="pre">matplotlib</span></code>, <code class="docutils literal notranslate"><span class="pre">netCDF4</span></code>,
+<code class="docutils literal notranslate"><span class="pre">xarray</span></code>, <code class="docutils literal notranslate"><span class="pre">pandas</span></code> and <code class="docutils literal notranslate"><span class="pre">pyyaml</span></code> (or <code class="docutils literal notranslate"><span class="pre">ruamel.yaml</span></code>), and a clone of
+amr-wind-frontend.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>postprocessing/postprocess_convective_abl.py<span class="w"> </span>&lt;run<span class="w"> </span>directory&gt;<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--amrwind-frontend<span class="w"> </span>&lt;amr-wind-frontend&gt;<span class="w"> </span>--out-dir<span class="w"> </span>&lt;output<span class="w"> </span>directory&gt;
+</pre></div>
+</div>
+<p>Besides the profile, met mast and spectra CSV files, it writes
+<code class="docutils literal notranslate"><span class="pre">report_heights.csv</span></code> (the <a class="reference internal" href="#results">results table</a> at 27, 90 and 153 m, with the fitted
+shear exponent and veer over the rotor) and <code class="docutils literal notranslate"><span class="pre">report_scalars.csv</span></code> (<span class="math notranslate nohighlight">\(u_*\)</span> and
+<span class="math notranslate nohighlight">\(z_i\)</span>). <span class="math notranslate nohighlight">\(z_i\)</span> is the height of the largest gradient of the planar-averaged
+potential temperature, averaged over the window; the code’s own <code class="docutils literal notranslate"><span class="pre">zi</span></code> is kept as
+<code class="docutils literal notranslate"><span class="pre">zi_stats</span></code> because CPU builds from August 2025 until v4.4.1
+(<a class="reference external" href="https://github.com/kynema/kynema-sgf/pull/2139">kynema/kynema-sgf#2139</a>) write
+a wrong constant there (see the <a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/blob/main/kynema-sgf/atmospheric_boundary_layer/unstable/README.md">unstable case</a>). <code class="docutils literal notranslate"><span class="pre">--skip-spectra</span></code> skips the slower spectra. The integral length scale
+and instantaneous-plane notebooks are not scripted.</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

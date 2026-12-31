@@ -1,0 +1,332 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Actuator line NREL5MW in convectively unstable ABL &mdash; Kynema Benchmarks 0.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/regression/regression.css?v=4e59c08f" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=2709fde1"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../../_static/regression/regression.js?v=e1444231"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            Kynema Benchmarks
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../kynema-driver/benchmarks.html">Kynema Hybrid Solver Benchmarks</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../benchmarks.html">Kynema-SGF Benchmarks</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../kynema-ugf/benchmarks.html">Kynema-UGF Benchmarks</a></li>
+</ul>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../notes.html">Notes and additional cases</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">Kynema Benchmarks</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Actuator line NREL5MW in convectively unstable ABL</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/kynema-sgf/actuator_line/NREL5MW_ALM_BD/README.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <!-- This file is automatically compiled into the website. Please copy linked files into .website_src/ paths to enable website rendering -->
+<section class="tex2jax_ignore mathjax_ignore" id="actuator-line-nrel5mw-in-convectively-unstable-abl">
+<h1>Actuator line NREL5MW in convectively unstable ABL<a class="headerlink" href="#actuator-line-nrel5mw-in-convectively-unstable-abl" title="Link to this heading"></a></h1>
+<p>This benchmark problem describes the simulation of a single NREL5MW turbine using an actuator line model in a turbulent, slightly convective unstable atmospheric boundary layer.</p>
+<p><strong>Contents</strong></p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#benchmark-runs-and-input-versions">Benchmark runs and input versions</a></p></li>
+<li><p><a class="reference internal" href="#simulation-description-and-setup">Simulation description and setup</a></p></li>
+<li><p><a class="reference internal" href="#postprocessing">Postprocessing</a></p></li>
+<li><p><a class="reference internal" href="#code-performance">Code performance</a></p></li>
+<li><p><a class="reference internal" href="#results">Results</a></p></li>
+<li><p><a class="reference internal" href="#monthly-regression-run">Monthly regression run</a></p></li>
+</ul>
+<section id="benchmark-runs-and-input-versions">
+<h2>Benchmark runs and input versions<a class="headerlink" href="#benchmark-runs-and-input-versions" title="Link to this heading"></a></h2>
+<p>The inputs in this folder are kept up to date for the latest Kynema-SGF. They
+can be newer than the last benchmark run: when the inputs change without a
+new run, for example to keep them working with a newer code version, the
+changes are listed below. Each run names the kynema-benchmarks version of the
+inputs it used.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Run</p></th>
+<th class="head"><p>Code versions</p></th>
+<th class="head"><p>Inputs</p></th>
+<th class="head"><p>Results</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>Current</strong> (December 2026)</p></td>
+<td><p>Kynema-SGF v4.4.1, OpenFAST v5.0.0, ROSCO 2.9.0</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">input_files/NREL5MW_ALM_BD.inp</span></code> as in kynema-benchmarks <a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/pull/67">#67</a></p></td>
+<td><p><a class="reference internal" href="results/README.html#current-run-kynema-sgf-v4-4-1-december-2026"><span class="std std-ref">results</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Archived (March 2025)</p></td>
+<td><p>AMR-Wind v3.4.0-16-g26063277, OpenFAST v4.0.2, ROSCO 2.9</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">input_files/NREL5MW_ALM_BD_OFv402.inp</span></code> at kynema-benchmarks <a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/tree/f97c5e54a4b2c71517e382f3c808e4477961596e/kynema-sgf/actuator_line/NREL5MW_ALM_BD">f97c5e5</a></p></td>
+<td><p><a class="reference internal" href="results/README.html#archived-runs"><span class="std std-ref">results</span></a></p></td>
+</tr>
+</tbody>
+</table>
+<p>Input changes since the current run, with no effect on the results:</p>
+<ul class="simple">
+<li><p><strong>Five options the code does not read removed</strong> (kynema-benchmarks #67,
+after the run). They are <code class="docutils literal notranslate"><span class="pre">ABL.wf_velocity</span></code>, <code class="docutils literal notranslate"><span class="pre">ABL.wf_vmag</span></code> and
+<code class="docutils literal notranslate"><span class="pre">ABL.wf_theta</span></code>, which Kynema-SGF reads only with
+<code class="docutils literal notranslate"><span class="pre">ABL.inflow_outflow_mode</span> <span class="pre">=</span> <span class="pre">true</span></code>, which this case has never set, the
+archived run included; <code class="docutils literal notranslate"><span class="pre">ABL.bndry_planes</span></code>, read only when writing boundary
+planes; and <code class="docutils literal notranslate"><span class="pre">ABLForcing.abl_forcing_height</span></code>, read only by <code class="docutils literal notranslate"><span class="pre">ABLForcing</span></code>
+where this case uses <code class="docutils literal notranslate"><span class="pre">BodyForce</span></code>. The monthly regression lists them as
+options not read.</p></li>
+</ul>
+</section>
+<section id="simulation-description-and-setup">
+<h2>Simulation description and setup<a class="headerlink" href="#simulation-description-and-setup" title="Link to this heading"></a></h2>
+<p>Full details provided in <a class="reference internal" href="setup/README.html"><span class="std std-doc"><strong>setup documentation</strong></span></a>.</p>
+<p>The characteristics of the NREL5MW turbine used in this study are are defined in the technical report <a class="reference external" href="https://www.nrel.gov/docs/fy09osti/38060.pdf">NREL/TP-500-38060</a>.  The basic properties are included below</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Turbine property</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Rotor diameter</p></td>
+<td><p>126 m</p></td>
+</tr>
+<tr class="row-odd"><td><p>Hub-height</p></td>
+<td><p>90 m</p></td>
+</tr>
+<tr class="row-even"><td><p>Rated power</p></td>
+<td><p>5 MW</p></td>
+</tr>
+<tr class="row-odd"><td><p>Rated wind speed</p></td>
+<td><p>11.4 m/s</p></td>
+</tr>
+<tr class="row-even"><td><p>Rated rotor speed</p></td>
+<td><p>12.1 rpm</p></td>
+</tr>
+<tr class="row-odd"><td><p>Cut in wind speed</p></td>
+<td><p>3 m/s</p></td>
+</tr>
+<tr class="row-even"><td><p>Cut out wind speed</p></td>
+<td><p>25 m/s</p></td>
+</tr>
+</tbody>
+</table>
+<p>An OpenFAST turbine model is used to represent the aerodynamic, structural, and turbine controller dynamics.  The <a class="reference external" href="https://github.com/NREL/ROSCO">ROSCO controller</a> is used to govern the turbine operation.  The NREL5MW turbine is placed in a 5km x 5km x 2km domain with a total mesh size of 70.5 million elements.  The background mesh resolution is 10m, with two levels of refinement to reach 2.5m resolution at the rotor disk.  For the blade-resolved problem, an additional two levels of refinement are used in the Kynema-SGF domain.</p>
+<p><img alt="domain" src="../../../_images/NREL5MW_domain.png" /></p>
+<p>This atmospheric inflow for this case is generated via the <a class="reference internal" href="../../atmospheric_boundary_layer/convective_abl_nrel5mw/README.html"><span class="std std-doc">convectively unstable</span></a> benchmark case.</p>
+<p>The same case with the turbine modeled by Kynema-FMB instead of OpenFAST is
+<a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/blob/main/kynema-sgf/actuator_line/NREL5MW_ALM_KYNEMA/README.md">NREL5MW_ALM_KYNEMA</a>.</p>
+</section>
+<section id="postprocessing">
+<h2>Postprocessing<a class="headerlink" href="#postprocessing" title="Link to this heading"></a></h2>
+<p><a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/blob/main/kynema-sgf/actuator_line/postprocessing_common/postprocess_nrel5mw_alm.py"><code class="docutils literal notranslate"><span class="pre">postprocess_nrel5mw_alm.py</span></code></a>
+computes the turbine means, blade sectional loads and wake profiles of a run,
+and plots them against the reference results in <a class="reference internal" href="results/README.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">results</span></code></span></a>
+in <code class="docutils literal notranslate"><span class="pre">nrel5mw_alm.pdf</span></code>. It averages over 200–500 s after the turbine starts by
+default, the window of the monthly regression run; use <code class="docutils literal notranslate"><span class="pre">--tavg</span> <span class="pre">300</span> <span class="pre">900</span></code> for
+the full benchmark. It needs numpy, pandas, matplotlib and netCDF4, and a
+clone of <a class="reference external" href="https://github.com/Exawind/amr-wind-frontend">amr-wind-frontend</a> for
+the wake profiles.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>../postprocessing_common/postprocess_nrel5mw_alm.py<span class="w"> </span>&lt;run<span class="w"> </span>directory&gt;<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--amrwind-frontend<span class="w"> </span>&lt;amr-wind-frontend&gt;<span class="w"> </span>--tavg<span class="w"> </span><span class="m">300</span><span class="w"> </span><span class="m">900</span>
+</pre></div>
+</div>
+<p>The Jupyter notebooks and scripts described in the
+<a class="reference internal" href="postprocessing/README.html"><span class="std std-doc"><strong>postprocessing documentation</strong></span></a> processed the
+archived run. The script follows their settings, and they also make the
+contour visualizations, which the script does not.</p>
+</section>
+<section id="code-performance">
+<h2>Code performance<a class="headerlink" href="#code-performance" title="Link to this heading"></a></h2>
+<p>The current run used 10 nodes (1,040 ranks) of the high-bandwidth (<code class="docutils literal notranslate"><span class="pre">hbw</span></code>)
+partition of NLR’s Kestrel cluster, for 1000 s of turbine time (58,081 steps of
+0.0172 s):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Number of nodes</p></td>
+<td><p>10</p></td>
+</tr>
+<tr class="row-odd"><td><p>Number of CPUs</p></td>
+<td><p>1,040</p></td>
+</tr>
+<tr class="row-even"><td><p>Wall-time</p></td>
+<td><p>26.1 hours</p></td>
+</tr>
+<tr class="row-odd"><td><p>CPU-hours</p></td>
+<td><p>27,100</p></td>
+</tr>
+<tr class="row-even"><td><p>Time per step</p></td>
+<td><p>1.62 s</p></td>
+</tr>
+</tbody>
+</table>
+<p>On Kestrel’s standard nodes a step took 2.4 s. The archived run took
+23.3 hours on 8 nodes (896 CPUs) of Sandia’s Flight cluster, 1.44 s per step;
+see the <a class="reference internal" href="performance/README.html"><span class="std std-doc"><strong>performance documentation</strong></span></a> of that run.</p>
+</section>
+<section id="results">
+<h2>Results<a class="headerlink" href="#results" title="Link to this heading"></a></h2>
+<p>Full details provided in <a class="reference internal" href="results/README.html"><span class="std std-doc"><strong>results documentation</strong></span></a>.</p>
+<p>The results documentation compares the current run with the archived
+AMR-Wind run, the reference for this case: turbine means and time series,
+blade loading and wake profiles.</p>
+<p><img alt="Hub-height XY wake profile" src="../../../_images/KynemaSGF_v441_wake_XY.png" />
+<img alt="XZ wake profile" src="../../../_images/KynemaSGF_v441_wake_XZ.png" /></p>
+</section>
+<section id="monthly-regression-run">
+<h2>Monthly regression run<a class="headerlink" href="#monthly-regression-run" title="Link to this heading"></a></h2>
+<p>The monthly Kynema-SGF regression suite runs
+<a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/blob/main/kynema-sgf/actuator_line/NREL5MW_ALM_BD/input_files/NREL5MW_ALM_BD.inp"><code class="docutils literal notranslate"><span class="pre">input_files/NREL5MW_ALM_BD.inp</span></code></a> itself,
+made cheaper by command-line overrides. They are listed with their reasons
+under <code class="docutils literal notranslate"><span class="pre">regression_overrides</span></code> and <code class="docutils literal notranslate"><span class="pre">input_differences</span></code> in
+<a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/blob/main/kynema-sgf/regression_tools/suite.json"><code class="docutils literal notranslate"><span class="pre">suite.json</span></code></a>:</p>
+<ul class="simple">
+<li><p>500 s of turbine time (15,000–15,500 s) instead of 1000 s, averaged over
+200–500 s instead of 300–900 s. The wake reaches the farthest profile
+(x/D = 9) in about 150 s, and every month sees the same inflow from the
+precursor, so the shorter window is enough to compare one month with the
+next. Over that window the benchmark run’s means differ from its 300–900 s
+means by about 1% in power and torque and under 0.5% in thrust and rotor
+speed (see the <a class="reference internal" href="results/README.html#current-run-kynema-sgf-v4-4-1-december-2026"><span class="std std-ref">results</span></a>);</p></li>
+<li><p>a time step 1.8 times larger, 0.031 s (36 OpenFAST steps instead of 20), so
+the blade tip moves about one finest cell (2.5 m) per step instead of half
+a cell. The sampling and actuator output intervals are scaled to keep their
+spacing in time;</p></li>
+<li><p>one plot file at the end.</p></li>
+</ul>
+<p>So a fix to the input reaches both the monthly run and the benchmark. The
+monthly run comes after the monthly run of the
+<a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/blob/main/kynema-sgf/atmospheric_boundary_layer/convective_abl_nrel5mw/README.md#monthly-regression-run">convective ABL precursor</a>,
+restarting from its checkpoint at 15,000 s and reading its boundary planes, so
+the whole chain is rerun from scratch each month. The same chain runs the
+<a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/blob/main/kynema-sgf/actuator_line/NREL5MW_ALM_KYNEMA/README.md">Kynema-FMB version</a> of this case.</p>
+<section id="running-on-kestrel">
+<h3>Running on Kestrel<a class="headerlink" href="#running-on-kestrel" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/blob/main/kynema-sgf/regression_tools/kestrel/submit_convective_turbine_chain.sh"><code class="docutils literal notranslate"><span class="pre">submit_convective_turbine_chain.sh</span></code></a>
+submits the precursor and both turbine cases as one chain of jobs, downloads
+and sets up the OpenFAST model, points it at the build’s ROSCO library, and
+fills in the precursor with
+<a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/blob/main/kynema-sgf/regression_tools/prepare_boundary_restart.py"><code class="docutils literal notranslate"><span class="pre">prepare_boundary_restart.py</span></code></a>.
+See <a class="reference external" href="https://github.com/Kynema/kynema-benchmarks/blob/main/kynema-sgf/regression_tools/README.md">regression_tools</a> for the build and
+Python environment it uses.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">KYNEMA_SGF_EXE</span><span class="o">=</span>&lt;kynema_sgf<span class="w"> </span>from<span class="w"> </span>the<span class="w"> </span>build&gt;
+<span class="nb">export</span><span class="w"> </span><span class="nv">REGRESSION_PYTHON</span><span class="o">=</span>&lt;venv<span class="w"> </span>python&gt;<span class="w"> </span><span class="nv">AMRWIND_FRONTEND</span><span class="o">=</span>&lt;amr-wind-frontend&gt;
+<span class="nv">RUN_ROOT</span><span class="o">=</span>/scratch/<span class="nv">$USER</span>/regression/&lt;month&gt;<span class="w"> </span><span class="nv">QOS</span><span class="o">=</span>standby<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>../../regression_tools/kestrel/submit_convective_turbine_chain.sh
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">FULL_BENCHMARK=1</span></code> leaves out the regression overrides and runs the full
+benchmark. Each turbine case runs on 10 nodes (1040 ranks) by default. The
+monthly run has 16,134 steps of about 1.7 s on the high-bandwidth nodes
+(<code class="docutils literal notranslate"><span class="pre">PARTITION=hbw</span></code>), about 8 h and 8,000 core-hours, or about 11 h on standard
+nodes, within the one-day limit of the normal and standby QOS.</p>
+<p>The runs write checkpoints every 250 s, only for continuing a stopped job.
+Resubmitting a turbine job continues the flow from its latest checkpoint, but
+the turbine needs more: for the OpenFAST case, set
+<code class="docutils literal notranslate"><span class="pre">Actuator.T0.openfast_start_time</span></code> to the checkpoint time and
+<code class="docutils literal notranslate"><span class="pre">Actuator.T0.openfast_restart_file</span></code> to the OpenFAST checkpoint written with it.
+For the Kynema-FMB case, set <code class="docutils literal notranslate"><span class="pre">Actuator.T0.kynema_fmb_restart_step</span></code> to the step
+in the name of its checkpoint (<code class="docutils literal notranslate"><span class="pre">kynema_fmb_&lt;step&gt;_T0.chk</span></code>, steps counted from
+the turbine start), written with each flow checkpoint.</p>
+<p>Postprocess the monthly run with the default window:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>../postprocessing_common/postprocess_nrel5mw_alm.py<span class="w"> </span>&lt;run<span class="w"> </span>directory&gt;<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--amrwind-frontend<span class="w"> </span>&lt;amr-wind-frontend&gt;
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

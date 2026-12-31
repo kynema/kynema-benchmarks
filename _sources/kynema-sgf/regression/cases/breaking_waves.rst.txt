@@ -1,0 +1,8 @@
+Breaking waves
+==============
+
+.. raw:: html
+
+   <div id="kr-case" data-case="breaking_waves"></div>
+   <script src="../../../_static/regression/summary.js"></script>
+   <script src="../../../_static/regression/case_breaking_waves.js"></script>

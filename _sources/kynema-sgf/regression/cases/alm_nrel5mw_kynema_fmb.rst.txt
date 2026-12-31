@@ -1,0 +1,8 @@
+NREL 5MW actuator line, Kynema-FMB
+==================================
+
+.. raw:: html
+
+   <div id="kr-case" data-case="alm_nrel5mw_kynema_fmb"></div>
+   <script src="../../../_static/regression/summary.js"></script>
+   <script src="../../../_static/regression/case_alm_nrel5mw_kynema_fmb.js"></script>
