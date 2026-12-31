@@ -1,7 +1,7 @@
 <!-- This file is automatically compiled into the website. Please copy linked files into .website_src/ paths to enable website rendering -->
 
 # NREL Phase VI Rotor
-ExaWind simulations are performed for NREL’s Unsteady Aerodynamics Experiment Phase VI rotor [1]. The experimental conditions of the rotor are summarized below:
+Kynema simulations are performed for NREL’s Unsteady Aerodynamics Experiment Phase VI rotor [1]. The experimental conditions of the rotor are summarized below:
 
 - Tested in the 80 X 120 ft wind tunnel at NASA Ames Research Center 
 - Two bladed rotor with a diameter of 10.529 m 
@@ -32,7 +32,7 @@ The tunnel’s turbulence intensity was reported to be below 0.5%, but the preci
     - $k_\infty$=0.033750, $\omega_\infty$=245.071186
 
 ## CFD mesh generation
-The near-body (Nalu-Wind) mesh was created using Pointwise from the CAD model. The two blades are connected with a cylinder at the center, while other components such as the spinner or tower were not included in the CFD mesh.
+The near-body (Kynema-UGF) mesh was created using Pointwise from the CAD model. The two blades are connected with a cylinder at the center, while other components such as the spinner or tower were not included in the CFD mesh.
 
 - Mesh topology: O-O typed structured mesh
 - 500 points in the chordwise direction
@@ -41,13 +41,13 @@ The near-body (Nalu-Wind) mesh was created using Pointwise from the CAD model. T
 - Wall-normal growth rate: 1.15 
 - Total cell counts: 23,192,978
 
-Off-body (AMR-Wind) mesh was generated using the built-in capability of AMR-Wind. Off-body mesh information is summarized below 
+Off-body (Kynema-SGF) mesh was generated using the built-in capability of Kynema-SGF. Off-body mesh information is summarized below 
 
 - Mesh topology: Cartesian with AMR
 - Domain in x= -100 to 150m, y=-100m to 100m, z=-100m to 100m
 - Initial grid size: 0.78125m
 - Finest cell size: 0.1953 m with 4 AMR levels
-   - See detail ranges of the mesh refinement in [static_box.txt](https://github.com/Kynema/kynema-benchmarks/blob/main/exawind/NREL_Phase_VI_Turbine/RANS/u_7/input_files/static_box.txt)
+   - See detail ranges of the mesh refinement in [static_box.txt](https://github.com/Kynema/kynema-benchmarks/blob/main/kynema-driver/NREL_Phase_VI_Turbine/RANS/u_7/input_files/static_box.txt)
 - Total cell counts: 45,527,040
 
 ## Results
@@ -60,13 +60,13 @@ The rotor simulations are performed in four sequential stages with reduced time 
 
 This approach was particularly important for the wind speed of 15 m/s to achieve the time-step size conevergence, which exhibits highly separated flow, with the sectional angle of attack distribution ranging between 15° and 35°.
 
-The figure below compares the rotor performance (thrust and torque) against experimental data and available other numerical results [2]. The experimental error is indicated by the black uncertainty bar at the top of each `Experiment` column. For the Nalu-Wind results, the rotor performance was averaged over the last one revolution.
+The figure below compares the rotor performance (thrust and torque) against experimental data and available other numerical results [2]. The experimental error is indicated by the black uncertainty bar at the top of each `Experiment` column. For the Kynema-UGF results, the rotor performance was averaged over the last one revolution.
 
 ![Cf](figures_and_scripts/PhaseVi.png)
 
 For the thrust, the transition simulations predict slightly higher values than the fully turbulent simulations, although the differences are minor. For the torque, both fully turbulent and transition simulation results fall within the standard deviation of the experimental measurements. At 7 m/s, the transition simulation predicts slightly higher torque than the fully turbulent simulations due to lower drag from more laminar flow. On the other hand, at 15 m/s, the fully turbulent simulations predict higher torque. This could be attributed to higher turbulent eddy viscosity in the fully turbulent simulation, resulting in more attached flow on the blade section. Overall, both fully turbulent and transition simulations provide reasonable predictions.
 
-The simulations were performed using 1,440 cores on NREL's Kestrel HPC cluster: 1152 cores for Nalu-Wind, and 288 cores for AMR-Wind. The transition simulations took approximately 55 hours for the total 8 revolutions. 
+The simulations were performed using 1,440 cores on NREL's Kestrel HPC cluster: 1152 cores for Kynema-UGF, and 288 cores for Kynema-SGF. The transition simulations took approximately 55 hours for the total 8 revolutions. 
 
 ## References
 
