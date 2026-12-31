@@ -10,6 +10,13 @@ and hosting external contributions.
 
 Benchmark problems are grouped by the program used to perform the simulation. For each problem included in the repository, the files required to run the case are included in an `input_files` directory, information about the latest run is contained in a `run_info` directory, and output data is compiled in a `performance` directory. Run information primarily includes the headers of log files, which capture the git hash/version recently used to run each specific example, and the footers of log files, which display profiling data and the number of time steps taken. Performance broadly includes both measured results from the simulation, such as physical quantities of interest, and computational timing information. README files provide synopses of each case and the resources used.
 
+# Links to codes
+
+- [Kynema-driver](https://github.com/kynema/kynema-driver)
+- [Kynema-SGF](https://github.com/kynema/kynema-sgf)
+- [Kynema-UGF](https://github.com/kynema/kynema-ugf)
+- [Kynema-FMB](https://github.com/kynema/kynema-fmb)
+
 # References
 
 To cite the cases and data from this repository, please use the following references (which contain the published versions of the cases and results):
